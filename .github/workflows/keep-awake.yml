@@ -28,8 +28,9 @@ jobs:
 
       - name: Call keep_alive() in Supabase
         run: |
-          URL=$(grep -oE "https://[a-z0-9]+\.supabase\.co" supabase-config.js | head -1)
-          KEY=$(grep -oE "anonKey: *'[^']+'" supabase-config.js | sed -E "s/anonKey: *'([^']+)'/\1/")
+          CFG=$(grep -vE '^\s*//' supabase-config.js) # skip the comment lines (they hold example values)
+          URL=$(echo "$CFG" | grep -oE "https://[a-z0-9]+\.supabase\.co" | head -1)
+          KEY=$(echo "$CFG" | grep -oE "anonKey: *'[^']+'" | head -1 | sed -E "s/anonKey: *'([^']+)'/\1/")
           for attempt in 1 2 3; do
             code=$(curl -s -o out.json -w '%{http_code}' -X POST "$URL/rest/v1/rpc/keep_alive" \
               -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{}')

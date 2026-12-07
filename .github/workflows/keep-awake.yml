@@ -1,0 +1,49 @@
+name: Keep Supabase awake
+
+# Supabase pauses free-plan projects after about a week without use, which stops the
+# teacher portal and Admin page from signing in ("Could not reach the server").
+# This job uses the database every 2 days so the LearnReach project never counts as unused.
+# If it fails, the project has probably been paused anyway: GitHub emails the repo owner,
+# and the fix is Supabase → LearnReach → Resume project.
+
+on:
+  schedule:
+    - cron: "17 5 */2 * *" # every 2 days at 08:17 Nairobi time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write # lets the job keep its own schedule switched on (see last step)
+
+jobs:
+  ping:
+    name: Use the database
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: supabase-config.js
+          sparse-checkout-cone-mode: false
+
+      - name: Call keep_alive() in Supabase
+        run: |
+          URL=$(grep -oE "https://[a-z0-9]+\.supabase\.co" supabase-config.js | head -1)
+          KEY=$(grep -oE "anonKey: *'[^']+'" supabase-config.js | sed -E "s/anonKey: *'([^']+)'/\1/")
+          for attempt in 1 2 3; do
+            code=$(curl -s -o out.json -w '%{http_code}' -X POST "$URL/rest/v1/rpc/keep_alive" \
+              -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{}')
+            echo "Attempt $attempt: HTTP $code $(cat out.json)"
+            [ "$code" = "200" ] && exit 0
+            sleep 30
+          done
+          echo "::error::Supabase did not answer. The LearnReach project may be paused: open Supabase and click Resume project."
+          exit 1
+
+      # GitHub switches off scheduled jobs in a repository after 60 days without new commits.
+      # Switching this one on again each run keeps it going even when nobody commits.
+      - name: Keep this schedule switched on
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/keep-awake.yml/enable" || true

@@ -548,6 +548,48 @@ video.lesson-video { width: 100%; max-width: 100%; border-radius: var(--r); back
 @media (max-width: 760px), (orientation: portrait) { .sc-why { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: no-preference) { .sc-why { animation: whyIn .45s cubic-bezier(.2, .9, .3, 1.2) both; } @keyframes whyIn { from { opacity: 0; transform: translateY(18px) scale(.97); } } }
 .sc-pic.g1 svg { max-height: 60vh; }
+/* Grade 1 shape hunt */
+.sc-vis.hunt-vis { grid-template-columns: 1fr; gap: 10px; }
+.sc-vis.hunt-vis p.big { order: -1; font-size: clamp(1.05rem, 2.2vw, 1.6rem); margin: 0; }
+.g1-hunt { display: flex; flex-direction: column; gap: 10px; padding: clamp(8px, 1.4vw, 16px); }
+.hunt-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.hunt-tab { all: unset; cursor: pointer; font-weight: 800; font-size: clamp(.95rem, 1.6vw, 1.15rem); padding: 8px 18px; border-radius: 999px; background: #fff; border: 3px solid #e1d7bf; color: #14302d; }
+.hunt-tab[aria-pressed="true"] { background: #136f63; border-color: #136f63; color: #fff; }
+.hunt-tab:focus-visible { outline: 3px solid #e08a14; outline-offset: 2px; }
+.hunt-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
+.hunt-bar .hunt-prompt { flex: 1 1 auto; justify-content: center; }
+.hunt-prompt { margin: 0; font-weight: 800; font-size: clamp(1.2rem, 2.6vw, 2rem); color: #14302d; display: flex; align-items: center; gap: 10px; }
+.hunt-ic svg { display: block; }
+.hunt-tally { display: flex; gap: 6px; }
+.hunt-t { width: 42px; height: 42px; border-radius: 50%; background: #fff; display: grid; place-items: center; border: 3px dashed #cfc6ae; opacity: .55; filter: grayscale(1); }
+.hunt-t.got { opacity: 1; filter: none; border: 3px solid #1f7a4d; }
+.g1-hunt .hunt-svg { max-height: max(220px, min(54vh, calc(100vh - 370px))); width: auto; max-width: 100%; margin: 0 auto; border-radius: 16px; touch-action: manipulation; }
+.hunt-obj { cursor: pointer; outline: none; }
+.hunt-hl { stroke: transparent; transition: stroke .2s; }
+.hunt-obj:hover .hunt-hl { stroke: rgb(20 48 45 / .25); stroke-dasharray: 8 6; }
+.hunt-obj:focus-visible .hunt-hl { stroke: #136f63; stroke-dasharray: 8 6; }
+.hunt-obj.found .hunt-hl { stroke: var(--hl); stroke-dasharray: none; filter: drop-shadow(0 0 6px #fff); }
+.hunt-obj.hint .hunt-hl { stroke: #f6c453; stroke-dasharray: none; }
+.hunt-bub, .hunt-confetti { pointer-events: none; }
+.hunt-bub rect { fill: #fff; stroke-width: 3; } .hunt-bub text { font-weight: 800; font-size: 17px; font-family: var(--display), sans-serif; }
+.hunt-bub.ok rect { stroke: #1f7a4d; } .hunt-bub.ok text { fill: #1f7a4d; } .hunt-bub.no rect { stroke: #b3261e; } .hunt-bub.no text { fill: #b3261e; }
+.hunt-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
+.screen .sc-vis.hunt-vis p.big { font-size: clamp(1rem, 1.8vw, 1.35rem); }
+.hunt-msg { margin: 0; font-weight: 700; font-size: clamp(1rem, 2vw, 1.35rem); color: #14302d; }
+.hunt-msg.no { color: #b3261e; } .hunt-msg.ok { color: #1f7a4d; }
+.hunt-next { margin-left: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .hunt-obj, .hunt-bub { transform-box: fill-box; transform-origin: center; }
+  .hunt-obj.bounce { animation: huntBounce .6s cubic-bezier(.3, 1.6, .5, 1); }
+  .hunt-obj.shake { animation: huntShake .45s; }
+  .hunt-obj.hint .hunt-hl { animation: huntHint 1s infinite; }
+  .hunt-bub { animation: huntPop .3s cubic-bezier(.3, 1.6, .5, 1); }
+  .hunt-t.got { animation: huntPop .4s cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes huntBounce { 30% { transform: scale(1.18); } 60% { transform: scale(.94); } }
+  @keyframes huntShake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+  @keyframes huntHint { 50% { stroke-opacity: .2; } }
+  @keyframes huntPop { from { transform: scale(.3); opacity: 0; } }
+}
 .sc-qfb { font-size: clamp(1rem, 2.2vw, 1.4rem); font-weight: 700; margin: 0; }
 .sc-qfb.ok { color: #1f7a4d; } .sc-qfb.no { color: #b3261e; }
 /* age groups */
@@ -3807,7 +3849,177 @@ const G1 = (() => {
 })();
 const motionOK = () => { try { return !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return true; } };
 const restartSvg = (d) => queueMicrotask(() => d.querySelectorAll('svg.g1a').forEach((s) => { try { s.setCurrentTime(0); s.unpauseAnimations(); } catch {} }));
-function g1Pic(lessonId, idx) { const f = motionOK() && G1.lessons[lessonId] && G1.lessons[lessonId][idx]; if (!f) return null; const d = el('div', 'sc-pic g1'); d.innerHTML = f(); restartSvg(d); return d; }
+// ---------- Maths Grade 1, first slide: interactive shape hunt at school, at home and at the market ----------
+// The class takes turns: the screen asks "Find a triangle!", a girl taps it. Right → it glows and says its name.
+// Wrong → it wiggles and says what shape it is and what a triangle looks like. Two misses → the answer starts to glow.
+const HUNT = (() => {
+  const KIND = {
+    circle: { en: 'circle', sw: 'duara', c: '#f6c453', d: '#b07d00', hint: { en: 'A circle is round, with no corners.', sw: 'Duara ni la mviringo, halina pembe.' } },
+    triangle: { en: 'triangle', sw: 'pembetatu', c: '#e57b5a', d: '#b3401f', hint: { en: 'A triangle has 3 sides and 3 corners.', sw: 'Pembetatu ina pande 3 na pembe 3.' } },
+    square: { en: 'square', sw: 'mraba', c: '#5aa9e6', d: '#1f63a8', hint: { en: 'A square has 4 sides, all the same.', sw: 'Mraba una pande 4 zilizo sawa.' } },
+    rectangle: { en: 'rectangle', sw: 'mstatili', c: '#7cc58b', d: '#23753a', hint: { en: 'A rectangle has 2 long sides and 2 short sides.', sw: 'Mstatili una pande 2 ndefu na 2 fupi.' } },
+  };
+  const icon = (k, s = 26) => {
+    const K = KIND[k], st = 'fill="' + K.c + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"';
+    const b = k === 'circle' ? '<circle cx="15" cy="15" r="12" ' + st + '/>' : k === 'triangle' ? '<path d="M15 3 L27 26 L3 26 Z" ' + st + '/>' : k === 'square' ? '<rect x="4" y="4" width="22" height="22" ' + st + '/>' : '<rect x="1" y="8" width="28" height="15" ' + st + '/>';
+    return '<svg viewBox="0 0 30 30" width="' + s + '" height="' + s + '" aria-hidden="true">' + b + '</svg>';
+  };
+  const S = 'stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"';
+  const loop = (attr, vals, dur, extra = '') => '<animate attributeName="' + attr + '" values="' + vals + '" dur="' + dur + 's" repeatCount="indefinite" ' + extra + '/>';
+  const rot = (vals, dur, begin = 0) => '<animateTransform attributeName="transform" type="rotate" values="' + vals + '" dur="' + dur + 's" begin="' + begin + 's" repeatCount="indefinite"/>';
+  const move = (vals, dur, begin = 0, add = '') => '<animateTransform attributeName="transform" type="translate" values="' + vals + '" dur="' + dur + 's" begin="' + begin + 's" repeatCount="indefinite" ' + add + '/>';
+  const at = (x, y, s, inner) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' + inner + '</g>';
+  const cloud = (y, dur, begin, s = 1) => '<g opacity=".95">' + move('-160 ' + y + ';720 ' + y, dur, begin) + '<g transform="scale(' + s + ')"><ellipse cx="40" cy="20" rx="40" ry="16" fill="#fff"/><ellipse cx="62" cy="10" rx="24" ry="16" fill="#fff"/><ellipse cx="24" cy="12" rx="18" ry="12" fill="#fff"/></g></g>';
+  const sun = (x, y, r = 26) => '<g transform="translate(' + x + ' ' + y + ')"><g>' + rot('0;360', 20) + Array.from({ length: 10 }, (_, i) => '<line x1="0" y1="' + -(r + 6) + '" x2="0" y2="' + -(r + 16) + '" stroke="#f2b632" stroke-width="5" stroke-linecap="round" transform="rotate(' + i * 36 + ')"/>').join('') + '</g></g>';
+  const smoke = (x, y) => [0, 1.3, 2.6].map((b) => '<circle cx="' + x + '" cy="' + y + '" r="9" fill="#d9d9d9" opacity="0">' + loop('cy', y + ';' + (y - 90), 3.9, 'begin="' + b + 's"') + loop('r', '8;20', 3.9, 'begin="' + b + 's"') + loop('opacity', '0;.8;0', 3.9, 'begin="' + b + 's"') + '</circle>').join('');
+
+  // objects: id, kind, label, svg (drawn in scene coordinates), hl (outline drawn when found), bubble anchor
+  const SCENES = [
+    { key: 'school', name: { en: 'At school', sw: 'Shuleni' }, prompts: ['triangle', 'circle', 'square', 'rectangle'],
+      bg: '<rect width="600" height="340" fill="#cdeeff"/>' + cloud(30, 34, 0) + cloud(70, 46, -20, .8) +
+        '<path d="M0 262 Q150 236 300 258 T600 252 V340 H0Z" fill="#8cc865"/><rect y="290" width="600" height="50" fill="#d9b98a"/>' +
+        '<rect x="185" y="140" width="230" height="122" fill="#f3d9a4" ' + S + '/>' + '<text x="300" y="275" text-anchor="middle" font-size="13" font-weight="800" fill="' + INK + '">SHULE</text>' +
+        '<line x1="545" y1="96" x2="545" y2="292" stroke="#6b6b6b" stroke-width="5"/>' +
+        '<g transform="translate(510 230)"><g>' + rot('-3 40 60;3 40 60;-3 40 60', 4) + IC.tree() + '</g></g>' +
+        at(18, 200, .95, '<g>' + move('0 0;0 -5;0 0', .9) + IC.girl('#b5476b') + '</g>'),
+      objs: [
+        { id: 'sun', kind: 'circle', label: { en: 'the sun', sw: 'jua' }, svg: sun(70, 62) + '<circle cx="70" cy="62" r="26" fill="#f6c453" ' + S + '/>', hl: '<circle cx="70" cy="62" r="33"/>', b: [70, 118] },
+        { id: 'roof', kind: 'triangle', label: { en: 'the roof', sw: 'paa' }, svg: '<path d="M170 140 L300 70 L430 140 Z" fill="#c0504d" ' + S + '/>', hl: '<path d="M162 144 L300 62 L438 144 Z"/>', b: [380, 92] },
+        { id: 'clock', kind: 'circle', label: { en: 'the clock', sw: 'saa' }, svg: '<circle cx="300" cy="113" r="17" fill="#fff" ' + S + '/><line x1="300" y1="113" x2="300" y2="101" stroke="' + INK + '" stroke-width="3" stroke-linecap="round">' + rot('0 300 113;360 300 113', 6) + '</line><line x1="300" y1="113" x2="308" y2="113" stroke="' + INK + '" stroke-width="3" stroke-linecap="round">' + rot('0 300 113;360 300 113', 72) + '</line>', hl: '<circle cx="300" cy="113" r="23"/>', b: [300, 50] },
+        { id: 'win1', kind: 'square', label: { en: 'the window', sw: 'dirisha' }, svg: '<rect x="205" y="160" width="44" height="44" fill="#a9d8f5" ' + S + '/><path d="M227 160 V204 M205 182 H249" stroke="' + INK + '" stroke-width="2.5"/>', hl: '<rect x="199" y="154" width="56" height="56" rx="4"/>', b: [227, 228] },
+        { id: 'win2', kind: 'square', label: { en: 'the window', sw: 'dirisha' }, svg: '<rect x="351" y="160" width="44" height="44" fill="#a9d8f5" ' + S + '/><path d="M373 160 V204 M351 182 H395" stroke="' + INK + '" stroke-width="2.5"/>', hl: '<rect x="345" y="154" width="56" height="56" rx="4"/>', b: [373, 228] },
+        { id: 'door', kind: 'rectangle', label: { en: 'the door', sw: 'mlango' }, svg: '<rect x="281" y="192" width="38" height="70" fill="#8a5a2b" ' + S + '/><circle cx="311" cy="228" r="3" fill="#f6c453"/>', hl: '<rect x="275" y="186" width="50" height="82" rx="4"/>', b: [300, 176] },
+        { id: 'flag', kind: 'rectangle', label: { en: 'the flag', sw: 'bendera' }, svg: '<path d="M547 100 H597 V130 H547 Z" fill="#2f9e5b" ' + S + '>' + loop('d', 'M547 100 H597 V130 H547 Z;M547 100 Q572 92 597 100 V130 Q572 122 547 130 Z;M547 100 Q572 108 597 100 V130 Q572 138 547 130 Z;M547 100 H597 V130 H547 Z', 2) + '</path>', hl: '<rect x="541" y="94" width="58" height="42" rx="4"/>', b: [560, 160] },
+        { id: 'ball', kind: 'circle', label: { en: 'the ball', sw: 'mpira' }, svg: '<g>' + move('0 0;0 -58;0 0', 1.4, 0, 'calcMode="spline" keyTimes="0;.5;1" keySplines=".2 .8 .4 1;.6 0 .8 .2"') + '<g class="hunt-hl" fill="none" stroke-width="6"><circle cx="128" cy="270" r="22"/></g><circle cx="128" cy="270" r="16" fill="#f2f2f2" ' + S + '/><path d="M114 264 Q128 272 142 264 M118 280 Q128 274 138 280" fill="none" stroke="#d64545" stroke-width="3"/></g>', hl: '', b: [128, 316] },
+      ] },
+    { key: 'home', name: { en: 'At home', sw: 'Nyumbani' }, prompts: ['circle', 'triangle', 'rectangle', 'square'],
+      bg: '<rect width="600" height="340" fill="#d8efff"/>' + cloud(40, 40, -8) + '<rect y="250" width="600" height="90" fill="#e3c48f"/>' +
+        '<rect x="320" y="150" width="210" height="110" fill="#e8b27c" ' + S + '/>' +
+        '<line x1="20" y1="116" x2="250" y2="116" stroke="#7a4a26" stroke-width="3"/><line x1="20" y1="110" x2="20" y2="262" stroke="#7a4a26" stroke-width="5"/><line x1="250" y1="110" x2="250" y2="262" stroke="#7a4a26" stroke-width="5"/>' +
+        '<g transform="translate(130 232)"><path d="M-14 42 Q-8 18 -2 42 Q4 14 10 42 Q14 26 18 42Z" fill="#f28c28">' + loop('opacity', '1;.55;1', .5) + '</path><path d="M-6 42 Q0 28 6 42Z" fill="#f6c453"/><path d="M-26 4 Q0 -4 26 4 L20 30 Q0 38 -20 30 Z" fill="#3d3d3d" ' + S + '/><g fill="#9e9e9e" ' + S + '><ellipse cx="-24" cy="40" rx="11" ry="8"/><ellipse cx="24" cy="40" rx="11" ry="8"/><ellipse cx="0" cy="46" rx="10" ry="6"/></g></g>' + smoke(130, 222) +
+        '<rect x="160" y="270" width="140" height="10" fill="#8a5a2b" ' + S + '/><line x1="172" y1="280" x2="172" y2="316" stroke="#8a5a2b" stroke-width="6"/><line x1="288" y1="280" x2="288" y2="316" stroke="#8a5a2b" stroke-width="6"/>' +
+        '<g>' + move('-90 0;250 0;250 0;-90 0', 16) + at(0, 262, .7, IC.goat()) + '</g>' + at(470, 262, .6, IC.cat()),
+      objs: [
+        { id: 'sun', kind: 'circle', label: { en: 'the sun', sw: 'jua' }, svg: sun(540, 50, 22) + '<circle cx="540" cy="50" r="22" fill="#f6c453" ' + S + '/>', hl: '<circle cx="540" cy="50" r="29"/>', b: [540, 100] },
+        { id: 'roof', kind: 'triangle', label: { en: 'the roof', sw: 'paa' }, svg: '<path d="M305 150 L425 82 L545 150 Z" fill="#9b6b3a" ' + S + '/><path d="M345 142 L425 96 M385 146 L425 112 M465 142 L425 96 M505 146 L425 112" stroke="#6f4824" stroke-width="2.5" fill="none"/>', hl: '<path d="M297 154 L425 74 L553 154 Z"/>', b: [470, 74] },
+        { id: 'window', kind: 'square', label: { en: 'the window', sw: 'dirisha' }, svg: '<rect x="342" y="170" width="44" height="44" fill="#a9d8f5" ' + S + '/><path d="M364 170 V214 M342 192 H386" stroke="' + INK + '" stroke-width="2.5"/>', hl: '<rect x="336" y="164" width="56" height="56" rx="4"/>', b: [364, 240] },
+        { id: 'door', kind: 'rectangle', label: { en: 'the door', sw: 'mlango' }, svg: '<rect x="440" y="186" width="42" height="74" fill="#5b3a1d" ' + S + '/><circle cx="474" cy="224" r="3" fill="#f6c453"/>', hl: '<rect x="434" y="180" width="54" height="86" rx="4"/>', b: [461, 170] },
+        { id: 'kanga', kind: 'square', label: { en: 'the kanga cloth', sw: 'kanga' }, svg: '<g>' + rot('-5 100 116;5 100 116;-5 100 116', 3) + '<rect x="70" y="116" width="60" height="60" fill="#f2a516" ' + S + '/><rect x="80" y="126" width="40" height="40" fill="none" stroke="#c0504d" stroke-width="4"/><circle cx="100" cy="146" r="7" fill="#c0504d"/></g>', hl: '<rect x="64" y="110" width="72" height="72" rx="4"/>', b: [100, 200] },
+        { id: 'towel', kind: 'rectangle', label: { en: 'the towel', sw: 'taulo' }, svg: '<g>' + rot('4 190 116;-4 190 116;4 190 116', 3.4) + '<rect x="160" y="116" width="60" height="34" fill="#7cc5d8" ' + S + '/><line x1="160" y1="142" x2="220" y2="142" stroke="#fff" stroke-width="3"/></g>', hl: '<rect x="154" y="110" width="72" height="46" rx="4"/>', b: [190, 176] },
+        { id: 'plate', kind: 'circle', label: { en: 'the plate', sw: 'sahani' }, svg: '<circle cx="200" cy="258" r="14" fill="#fff" ' + S + '/><circle cx="200" cy="258" r="8" fill="#f0d79a"/>', hl: '<circle cx="200" cy="258" r="20"/>', b: [200, 330] },
+        { id: 'mandazi', kind: 'triangle', label: { en: 'the mandazi', sw: 'andazi' }, svg: '<path d="M250 268 L262 246 L274 268 Z" fill="#d9a04f" ' + S + '/>', hl: '<path d="M242 272 L262 236 L282 272 Z"/>', b: [262, 330] },
+      ] },
+    { key: 'market', name: { en: 'At the market', sw: 'Sokoni' }, prompts: ['rectangle', 'circle', 'square', 'triangle'],
+      bg: '<rect width="600" height="340" fill="#cfeeff"/>' + cloud(26, 38, -12, .9) + '<rect y="240" width="600" height="100" fill="#d9b98a"/>' +
+        '<g stroke="#7a4a26" stroke-width="6"><line x1="40" y1="80" x2="40" y2="250"/><line x1="290" y1="80" x2="290" y2="250"/><line x1="330" y1="90" x2="330" y2="250"/><line x1="570" y1="90" x2="570" y2="250"/></g>' +
+        '<path d="M30 78 H300 L290 98 H40 Z" fill="#2f9e5b" ' + S + '/><path d="M320 88 H580 L570 108 H330 Z" fill="#c0504d" ' + S + '/>' +
+        at(44, 116, .95, '<g>' + move('0 0;0 -3;0 0', 1.2) + IC.woman() + '</g>') + '<rect x="40" y="200" width="230" height="16" fill="#8a5a2b" ' + S + '/>' +
+        at(470, 236, .8, IC.basket()) + at(484, 250, .32, IC.mango()) + at(506, 252, .32, IC.mango()) + at(380, 262, .6, IC.chicken()) +
+        '<g>' + move('640 0;-120 0', 14) + at(0, 210, .95, '<g>' + move('0 0;0 -4;0 0', .5) + IC.girl('#5a4fb0') + at(58, 40, .45, IC.basket()) + '</g>') + '</g>' +
+        '<g><circle cx="250" cy="192" r="10" fill="#f28c28" ' + S + '>' + loop('cx', '250;262;290;330;330', 5, 'keyTimes="0;.15;.35;.6;1"') + loop('cy', '192;192;232;232;232', 5, 'keyTimes="0;.15;.35;.6;1"') + loop('opacity', '1;1;1;0;0', 5, 'keyTimes="0;.15;.35;.6;1"') + '</circle></g>',
+      objs: [
+        { id: 'oranges', kind: 'circle', label: { en: 'the oranges', sw: 'machungwa' }, svg: [[150, 190], [172, 190], [194, 190], [216, 190], [161, 171], [183, 171], [205, 171], [172, 152], [194, 152], [183, 133]].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="11" fill="#f28c28" ' + S + '/>').join(''), hl: '<path d="M134 202 L183 118 L232 202 Z" stroke-dasharray="6 6"/><circle cx="183" cy="171" r="56"/>', b: [183, 236] },
+        { id: 'crate', kind: 'rectangle', label: { en: 'the crate', sw: 'kreti' }, svg: '<rect x="80" y="244" width="110" height="50" fill="#c9954f" ' + S + '/><path d="M80 260 H190 M80 278 H190" stroke="#7a4a26" stroke-width="3"/>' + [96, 118, 140, 162].map((x) => '<circle cx="' + x + '" cy="238" r="10" fill="#e04b3a" ' + S + '/>').join(''), hl: '<rect x="74" y="238" width="122" height="62" rx="4"/>', b: [135, 320] },
+        { id: 'kanga', kind: 'square', label: { en: 'the kanga cloth', sw: 'kanga' }, svg: '<g>' + rot('-4 400 108;4 400 108;-4 400 108', 3) + '<rect x="360" y="140" width="80" height="80" fill="#5aa9e6" ' + S + '/><rect x="372" y="152" width="56" height="56" fill="none" stroke="#f6c453" stroke-width="5"/><circle cx="400" cy="180" r="10" fill="#f6c453"/><line x1="400" y1="108" x2="400" y2="140" stroke="' + INK + '" stroke-width="2"/></g>', hl: '<rect x="354" y="134" width="92" height="92" rx="4"/>', b: [400, 248] },
+        { id: 'bunting', kind: 'triangle', label: { en: 'the little flag', sw: 'kibendera' }, svg: '<path d="M330 112 Q450 132 570 112" fill="none" stroke="' + INK + '" stroke-width="2"/>' + [355, 395, 435, 475, 515, 548].map((x, i) => '<g>' + rot('-8 ' + x + ' 118;8 ' + x + ' 118;-8 ' + x + ' 118', 1.6, i * .2) + '<path d="M' + (x - 12) + ' ' + (118 + (i % 2)) + ' L' + (x + 12) + ' ' + (118 + (i % 2)) + ' L' + x + ' ' + (142 + (i % 2)) + ' Z" fill="' + ['#e57b5a', '#f6c453', '#7cc58b', '#5aa9e6'][i % 4] + '" ' + S + '/></g>').join(''), hl: '<path d="M338 112 Q450 132 562 112 L556 146 Q450 162 344 146 Z"/>', b: [450, 74] },
+        { id: 'sign', kind: 'rectangle', label: { en: 'the sign', sw: 'kibao' }, svg: '<line x1="130" y1="78" x2="130" y2="62" stroke="' + INK + '" stroke-width="3"/><line x1="200" y1="78" x2="200" y2="62" stroke="' + INK + '" stroke-width="3"/><rect x="105" y="30" width="120" height="34" rx="3" fill="#fff6d8" ' + S + '/><text x="165" y="55" text-anchor="middle" font-size="22" font-weight="800" fill="#b3401f">SOKO</text>', hl: '<rect x="99" y="24" width="132" height="46" rx="5"/>', b: [165, 10] },
+        { id: 'coin', kind: 'circle', label: { en: 'the coin', sw: 'sarafu' }, svg: '<circle cx="250" cy="226" r="9" fill="#e0b13a" ' + S + '>' + loop('r', '9;10.5;9', 1.2) + '</circle>', hl: '<circle cx="250" cy="226" r="16"/>', b: [250, 266] },
+      ] },
+  ];
+
+  let AC = null;
+  const tone = (notes) => { try { AC ||= new (window.AudioContext || window.webkitAudioContext)(); notes.forEach(([f, t0, d]) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001, AC.currentTime + t0); g.gain.exponentialRampToValueAtTime(.18, AC.currentTime + t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + t0 + d); o.connect(g).connect(AC.destination); o.start(AC.currentTime + t0); o.stop(AC.currentTime + t0 + d + .05); }); } catch {} };
+  const yay = () => tone([[523, 0, .15], [659, .12, .15], [784, .24, .3]]);
+  const boo = () => tone([[220, 0, .25], [196, .2, .3]]);
+  const fanfare = () => tone([[523, 0, .15], [659, .15, .15], [784, .3, .15], [1047, .45, .5]]);
+
+  const kn = (k) => KIND[k][lang] || KIND[k].en;
+  const say = (en, sw) => (lang === 'sw' ? sw : en);
+  // one shared state per lesson opening so moving to the next slide and back keeps progress
+  const state = { scene: 0, prog: SCENES.map(() => ({ p: 0, found: {}, miss: 0, done: false })) };
+  const reset = () => { state.scene = 0; state.prog = SCENES.map(() => ({ p: 0, found: {}, miss: 0, done: false })); };
+
+  function build() {
+    const box = el('div', 'sc-pic g1 g1-hunt'); box.id = 'hunt';
+    const tabs = el('div', 'hunt-tabs'); tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', say('Places', 'Mahali'));
+    const bar = el('div', 'hunt-bar'); const prompt = el('p', 'hunt-prompt'); prompt.id = 'hunt-prompt'; prompt.setAttribute('aria-live', 'polite');
+    const tally = el('div', 'hunt-tally'); bar.append(tabs, prompt, tally);
+    const stage = el('div', 'hunt-stage'); const foot = el('div', 'hunt-foot'); const msg = el('p', 'hunt-msg'); msg.id = 'hunt-msg'; msg.setAttribute('role', 'status');
+    const next = el('button', 'btn sun hunt-next'); next.type = 'button'; next.id = 'hunt-next'; next.hidden = true;
+    foot.append(msg, next);
+    box.append(bar, stage, foot);
+
+    const drawTabs = () => {
+      tabs.replaceChildren();
+      SCENES.forEach((sc, i) => { const b = el('button', 'hunt-tab'); b.type = 'button'; b.id = 'hunt-tab-' + sc.key; b.setAttribute('aria-pressed', String(state.scene === i)); b.textContent = (state.prog[i].done ? '✓ ' : '') + say(sc.name.en, sc.name.sw); b.addEventListener('click', () => { state.scene = i; draw(); }); tabs.append(b); });
+    };
+    const drawBar = () => {
+      const sc = SCENES[state.scene], pr = state.prog[state.scene];
+      if (pr.done) { prompt.innerHTML = '★ ' + escX(say('Well done!', 'Hongera!')) + ' ★'; if (!msg.textContent) { msg.className = 'hunt-msg ok'; msg.textContent = say('You found all 4 shapes ' + sc.name.en.toLowerCase() + '.', 'Umepata maumbo yote 4 ' + sc.name.sw.toLowerCase() + '.'); } }
+      else { const k = sc.prompts[pr.p]; prompt.innerHTML = '<span class="hunt-ic">' + icon(k, 40) + '</span>' + escX(say('Find a ' + kn(k) + '!', 'Tafuta ' + kn(k) + '!')); }
+      tally.innerHTML = sc.prompts.map((k) => '<span class="hunt-t' + (Object.values(pr.found).includes(k) ? ' got' : '') + '" title="' + kn(k) + '">' + icon(k, 30) + '</span>').join('');
+      const last = state.scene === SCENES.length - 1;
+      next.hidden = !pr.done; next.textContent = last ? say('★ Play again', '★ Cheza tena') : say('Next: ', 'Ifuatayo: ') + say(SCENES[state.scene + 1].name.en, SCENES[state.scene + 1].name.sw) + ' →';
+    };
+    const bubble = (svg, o, text, cls) => {
+      svg.querySelector('.hunt-bub')?.remove();
+      const [bx, by] = o.b, w = Math.max(90, text.length * 10.5 + 26);
+      const x = Math.min(Math.max(bx - w / 2, 4), 596 - w), y = Math.min(Math.max(by - 20, 4), 300);
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'hunt-bub ' + cls);
+      g.innerHTML = '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="34" rx="17"/><text x="' + (x + w / 2) + '" y="' + (y + 23) + '" text-anchor="middle">' + escX(text) + '</text>';
+      svg.append(g);
+    };
+    const tap = (o, node, svg) => {
+      const sc = SCENES[state.scene], pr = state.prog[state.scene];
+      if (pr.done || pr.found[o.id]) { bubble(svg, o, say('A ' + kn(o.kind) + '!', kn(o.kind) + '!'), 'ok'); node.classList.remove('bounce'); void node.getBBox(); node.classList.add('bounce'); return; }
+      const want = sc.prompts[pr.p];
+      if (o.kind === want) {
+        pr.found[o.id] = o.kind; pr.p++; pr.miss = 0; yay();
+        node.classList.add('found'); node.classList.remove('bounce'); void node.getBBox(); node.classList.add('bounce');
+        svg.querySelectorAll('.hint').forEach((n) => n.classList.remove('hint'));
+        bubble(svg, o, say('Yes! ' + cap(o.label.en) + ' is a ' + kn(o.kind) + '.', 'Ndiyo! ' + cap(o.label.sw) + ' ni ' + kn(o.kind) + '.'), 'ok');
+        msg.textContent = ''; msg.className = 'hunt-msg';
+        if (pr.p >= sc.prompts.length && state.scene === SCENES.length - 1) { msg.className = 'hunt-msg ok'; msg.textContent = say('Shapes are everywhere: at school, at home and at the market!', 'Maumbo yako kila mahali: shuleni, nyumbani na sokoni!'); }
+        if (pr.p >= sc.prompts.length) { pr.done = true; setTimeout(fanfare, 450); confetti(svg); }
+        drawTabs(); drawBar();
+        if (!pr.done && narrate) speak([say('Find a ' + kn(sc.prompts[pr.p]) + '!', 'Tafuta ' + kn(sc.prompts[pr.p]) + '!')], lang);
+      } else {
+        pr.miss++; boo();
+        node.classList.remove('shake'); void node.getBBox(); node.classList.add('shake');
+        bubble(svg, o, say('That is a ' + kn(o.kind) + '.', 'Hiyo ni ' + kn(o.kind) + '.'), 'no');
+        msg.className = 'hunt-msg no';
+        msg.textContent = say('Not quite. ' + cap(o.label.en) + ' is a ' + kn(o.kind) + '. ' + KIND[want].hint.en + ' Try again!', 'Bado kidogo. ' + cap(o.label.sw) + ' ni ' + kn(o.kind) + '. ' + KIND[want].hint.sw + ' Jaribu tena!');
+        if (pr.miss >= 2) sc.objs.forEach((x) => { if (x.kind === want && !pr.found[x.id]) svg.querySelector('[data-obj="' + x.id + '"]')?.classList.add('hint'); });
+      }
+    };
+    const confetti = (svg) => {
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'hunt-confetti');
+      const cols = ['#e57b5a', '#f6c453', '#5aa9e6', '#7cc58b', '#b5476b'];
+      let s = ''; for (let i = 0; i < 40; i++) { const x = 15 * i + (i % 3) * 4, d = 1.6 + (i % 5) * .35, sh = i % 4; const c = cols[i % 5];
+        const shape = sh === 0 ? '<circle r="6" fill="' + c + '"/>' : sh === 1 ? '<path d="M0 -7 L7 6 L-7 6Z" fill="' + c + '"/>' : sh === 2 ? '<rect x="-6" y="-6" width="12" height="12" fill="' + c + '"/>' : '<rect x="-8" y="-4" width="16" height="8" fill="' + c + '"/>';
+        s += '<g><animateTransform attributeName="transform" type="translate" values="' + x + ' -20;' + (x + (i % 2 ? 30 : -30)) + ' 360" dur="' + d + 's" begin="indefinite" fill="freeze"/><g>' + '<animateTransform attributeName="transform" type="rotate" values="0;' + (i % 2 ? 360 : -360) + '" dur="' + d + 's" begin="indefinite" fill="freeze"/>' + shape + '</g></g>'; }
+      g.innerHTML = s; svg.append(g); g.querySelectorAll('animateTransform').forEach((a) => { try { a.beginElement(); } catch {} });
+      setTimeout(() => g.remove(), 3600);
+    };
+    const draw = () => {
+      const sc = SCENES[state.scene], pr = state.prog[state.scene];
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 600 340'); svg.setAttribute('class', 'g1a hunt-svg');
+      svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', say('A picture ' + sc.name.en.toLowerCase() + '. Tap the shapes.', 'Picha ' + sc.name.sw.toLowerCase() + '. Gusa maumbo.'));
+      svg.innerHTML = sc.bg + sc.objs.map((o) => '<g class="hunt-obj' + (pr.found[o.id] ? ' found' : '') + '" style="--hl:' + KIND[o.kind].d + '" data-obj="' + o.id + '" tabindex="0" role="button" aria-label="' + escX(say(o.label.en, o.label.sw)) + '"><g class="hunt-hl" fill="none" stroke-width="6" stroke-linejoin="round">' + o.hl + '</g>' + o.svg + '</g>').join('');
+      stage.replaceChildren(svg);
+      sc.objs.forEach((o) => { const n = svg.querySelector('[data-obj="' + o.id + '"]'); const go = (e) => { e.stopPropagation(); tap(o, n, svg); }; n.addEventListener('click', go); n.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } }); });
+      msg.textContent = ''; msg.className = 'hunt-msg';
+      drawTabs(); drawBar();
+      try { if (!motionOK()) { svg.pauseAnimations(); svg.setCurrentTime(0); } } catch {}
+    };
+    next.addEventListener('click', () => { if (state.scene === SCENES.length - 1) { reset(); } else state.scene++; draw(); });
+    draw();
+    return box;
+  }
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  return { build, reset, SCENES, KIND };
+})();
+function g1Pic(lessonId, idx) { if (lessonId === 'num4' && idx === 0) return HUNT.build(); const f = motionOK() && G1.lessons[lessonId] && G1.lessons[lessonId][idx]; if (!f) return null; const d = el('div', 'sc-pic g1'); d.innerHTML = f(); restartSvg(d); return d; }
 function g1Explain(qid) { const f = G1.explain[qid]; if (!f) return null; const d = el('div', 'sc-pic g1 sc-xpic'); d.innerHTML = f(); restartSvg(d); return d; }
 
 // ---- classroom scenes ----
@@ -3864,6 +4076,7 @@ function bodyWithQuestions(l) {
   return l.body.flatMap((p, i) => [{ kind: 'text', p }, ...(at[i] || []).map(qSlide)]);
 }
 function present(id) {
+  if (id === 'num4') HUNT.reset();
   stopSpeech();
   const l = lesson(id); scLesson = l; const m = mod(l.mod);
   slides = [{ kind: 'title' }, ...(l.tl && tlHasMedia(l) ? [{ kind: 'embed' }] : videoUrls[id] ? [{ kind: 'video' }] : []), ...bodyWithQuestions(l),  ...(actFor(id) ? [{ kind: 'act' }] : [])];
@@ -3897,7 +4110,7 @@ function drawSlide() {
     st.append(el('span', 'eyebrow', '★ ' + t('actBtn')), el('h2', null, tx(a.title)), el('p', 'big', t('actStartSlide')), btn(t('actStart'), 'sun', () => openActivity(a.id, l.id, sid, sid ? eligibleFor(l.id).filter((g) => regState[g.id] && regState[g.id] !== 'a') : null)));
   } else if (s.kind === 'text') {
     const pic = slidePic(l.id, l.body.indexOf(s.p));
-    if (pic) { const v = el('div', 'sc-vis'); v.append(pic, el('p', 'big', s.p)); st.append(el('span', 'eyebrow', modLabel(m)), v); }
+    if (pic) { const v = el('div', 'sc-vis' + (pic.classList.contains('g1-hunt') ? ' hunt-vis' : '')); v.append(pic, el('p', 'big', s.p)); st.append(el('span', 'eyebrow', modLabel(m)), v); }
     else st.append(el('span', 'eyebrow', modLabel(m)), el('p', 'big', s.p));
   } else {
     st.append(el('span', 'eyebrow', t('question')), el('h2', null, s.q.text));

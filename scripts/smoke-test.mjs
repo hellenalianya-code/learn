@@ -63,6 +63,16 @@ try {
     const kinds = await p.evaluate(() => slides.map((x) => x.kind).join(','));
     check(/text,q/.test(kinds) && kinds.indexOf('q') < kinds.lastIndexOf('text'), `portal: questions come after each part of the lesson (${kinds})`);
     await p.click('#sc-next');
+    check(await p.isVisible('#hunt') && (await p.textContent('#hunt-prompt')).includes('triangle'), 'portal: Shapes around us opens with a shape hunt (Find a triangle!)');
+    await p.locator('#hunt [data-obj="door"]').click({ force: true });
+    check((await p.textContent('#hunt-msg')).includes('rectangle'), 'portal: a wrong tap in the hunt says what shape it is');
+    await p.locator('#hunt [data-obj="roof"]').click({ position: { x: 120, y: 100 } });
+    check((await p.textContent('#hunt-prompt')).includes('circle') && (await p.locator('#hunt [data-obj="roof"].found').count()) === 1, 'portal: finding the roof moves on to the next shape');
+    for (const id of ['clock', 'win1', 'door']) await p.locator(`#hunt [data-obj="${id}"]`).click({ force: true });
+    check(await p.isVisible('#hunt-next'), 'portal: finding all 4 shapes at school unlocks the home scene');
+    await p.click('#hunt-next');
+    check((await p.getAttribute('#hunt-tab-home', 'aria-pressed')) === 'true', 'portal: the hunt moves to the home scene');
+    await p.click('#sc-next');
     check((await p.locator('#sc-stage svg.g1a').count()) === 1, 'portal: Grade 1 Maths slides are animated');
     await p.click('#sc-next'); await p.click('#sc-next');
     if (await p.evaluate(() => slides[si].kind === 'q')) {

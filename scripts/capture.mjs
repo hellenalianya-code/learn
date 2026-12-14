@@ -56,13 +56,15 @@ try {
   await p.click('#tab-modules'); await p.click('#subj-maths'); await p.click('#grade-maths-4'); await p.waitForTimeout(400); await still(p, 'module-journey');
   await p.click('#tab-modules');
   await p.click('#subj-english'); await p.click('#grade-english-4');
-  await p.locator('.lesson-row', { hasText: 'The solar radio' }).locator('.acts .btn').first().click(); // "The solar radio"
+  await p.locator('.lesson-row', { hasText: 'The solar radio' }).locator('.acts .btn').first().click(); // "The solar radio": Start class → register
+  await p.click('#reg-all'); await p.click('#reg-start');
   await p.click('#sc-next'); await still(p, 'classroom-screen');
   await p.click('#sc-close');
   // lesson pictures: the cover of "Our five senses" and a counted market sum (wait for the pop-in animation)
   await p.click('#tab-modules'); await p.click('#subj-science'); await p.click('#grade-science-1');
   await p.evaluate(() => { narrate = false; });
   await p.locator('.lesson-row', { hasText: 'Our five senses' }).locator('.acts .btn').first().click();
+  await p.click('#reg-all'); await p.click('#reg-start');
   await p.waitForTimeout(3000); await still(p, 'lesson-cover');
   await p.click('#sc-close');
   await p.evaluate(() => { narrate = false; present('num2'); }); await p.click('#sc-next'); await p.click('#sc-next');
@@ -97,12 +99,13 @@ try {
   await p.click('#grade-science-1'); await g1.step(p, 1.4);
   await p.evaluate(() => { narrate = false; });
   await p.locator('.lesson-row', { hasText: 'Our five senses' }).locator('.acts .btn').first().click();
+  await p.click('#reg-all'); await p.click('#reg-start');
   await p.waitForTimeout(2600); await g1.step(p, 2.6); // cover: the senses pop in one by one
   for (let i = 0; i < 4; i++) { await p.click('#sc-next'); await p.waitForTimeout(2000); await g1.step(p, 2.2); }
   for (let i = 0; i < 1; i++) await p.click('#sc-next');
   await p.click('#sc-next'); await g1.step(p, 1.6); // question slide
-  const reveal = p.locator('#sc-stage .btn');
-  if (await reveal.count()) { await reveal.click(); await g1.step(p, 2.4); }
+  if (await p.locator('#sc-o-0').count()) { await p.click('#sc-o-0'); await g1.step(p, 1.2); }
+  if (await p.locator('#sc-reveal').count()) { await p.click('#sc-reveal'); await g1.step(p, 2.4); }
   await g1.save();
   await p.close();
 

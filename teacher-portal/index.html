@@ -524,6 +524,40 @@ video.lesson-video { width: 100%; max-width: 100%; border-radius: var(--r); back
 .screen.scened .sc-pic { box-shadow: 0 8px 26px rgb(20 48 45 / .18); }
 .screen.scened .screen-opts div { background: rgb(255 255 255 / .82); border-color: rgb(20 48 45 / .2); }
 .screen.scened .screen-opts div.ans { border-color: #e08a14; background: #fde9c4; }
+/* class picks an answer on the screen, then the teacher reveals it */
+.screen-opts button.sc-opt { all: unset; box-sizing: border-box; cursor: pointer; border: 3px solid rgb(20 48 45 / .2); background: rgb(255 255 255 / .88); border-radius: 16px; padding: 14px 18px; font-size: clamp(1.1rem, 2.6vw, 1.8rem); font-weight: 700; display: flex; align-items: center; gap: 12px; transition: transform .12s, background .12s; }
+.screen-opts button.sc-opt:hover:not(:disabled) { transform: translateY(-2px); }
+.screen-opts button.sc-opt:focus-visible { outline: 3px solid #136f63; outline-offset: 3px; }
+.screen-opts button.sc-opt .sc-l { flex: none; width: 1.8em; height: 1.8em; border-radius: 50%; display: grid; place-items: center; background: #e3efe9; color: #14302d; font-size: .8em; }
+.screen-opts button.sc-opt[aria-pressed="true"] { border-color: #2f6fd1; background: #e4eefc; }
+.screen-opts button.sc-opt[aria-pressed="true"] .sc-l { background: #2f6fd1; color: #fff; }
+.screen-opts button.sc-opt .sc-tag { margin-left: auto; font-size: .62em; font-weight: 800; white-space: nowrap; }
+.screen-opts button.sc-opt.ans { border-color: #1f7a4d; background: #e2f5e9; }
+.screen-opts button.sc-opt.ans .sc-l { background: #1f7a4d; color: #fff; }
+.screen-opts button.sc-opt.no { border-color: #b3261e; background: #fbe3e1; }
+.screen-opts button.sc-opt.no .sc-l { background: #b3261e; color: #fff; }
+.screen-opts button.sc-opt:disabled { cursor: default; }
+#sc-reveal, #sc-again { align-self: flex-start; }
+.sc-why { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: clamp(12px, 2vw, 28px); align-items: center; background: rgb(255 255 255 / .9); border-radius: 20px; padding: clamp(10px, 1.6vw, 20px); box-shadow: 0 6px 20px rgb(20 48 45 / .14); }
+.sc-why.nopic { grid-template-columns: 1fr; }
+.sc-why .sc-pic { box-shadow: none; padding: 6px; }
+.sc-why .sc-pic svg { max-height: 30vh; }
+.sc-why-txt p { margin: 0 0 10px; font-size: clamp(1rem, 2vw, 1.35rem); line-height: 1.35; color: #14302d; }
+.sc-why-txt p:last-child { margin-bottom: 0; }
+.sc-why-no b { color: #b3261e; } .sc-why-ok b { color: #1f7a4d; }
+@media (max-width: 760px), (orientation: portrait) { .sc-why { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: no-preference) { .sc-why { animation: whyIn .45s cubic-bezier(.2, .9, .3, 1.2) both; } @keyframes whyIn { from { opacity: 0; transform: translateY(18px) scale(.97); } } }
+.sc-pic.g1 svg { max-height: 60vh; }
+.sc-qfb { font-size: clamp(1rem, 2.2vw, 1.4rem); font-weight: 700; margin: 0; }
+.sc-qfb.ok { color: #1f7a4d; } .sc-qfb.no { color: #b3261e; }
+/* age groups */
+.age-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.age-pills button { all: unset; cursor: pointer; font-weight: 700; font-size: .85rem; padding: 6px 14px; border-radius: 999px; border: 2px solid var(--line); background: #fff; color: var(--ink); }
+.age-pills button[aria-pressed="true"] { border-color: var(--teal); background: var(--teal-soft); color: var(--teal); }
+.age-pills button:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.age-pills button b { font-weight: 800; opacity: .7; margin-left: 4px; }
+.ageg { font-size: .75rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; white-space: nowrap; display: inline-block; }
+.ageg.u10 { background: #fff1c9; color: #7a5300; } .ageg.a10 { background: #dcefff; color: #1c5aa8; } .ageg.a13 { background: #e6f6e8; color: #1f6b35; } .ageg.a15 { background: #f6e3f3; color: #8a2f7c; } .ageg.a18 { background: #ece8f9; color: #4b3a9a; }
 .screen.scened .screen-stage h2, .screen.scened .screen-stage p.big { text-shadow: 0 1px 0 rgb(255 255 255 / .6); }
 .screen.scened #qz-step, .screen.scened #act-step { background: rgb(255 255 255 / .85); padding: 4px 12px; border-radius: 999px; font-weight: 700; }
 
@@ -1263,7 +1297,7 @@ button.ex-girl:focus-visible { outline: 3px solid #e08a14; }
           <p class="label" id="class-line">Lodwar Girls' Club · Ages 10–17</p>
           <h1><span data-t="hello">Hello</span>, <span id="teacher-name">Mr Ekai</span></h1>
         </div>
-        <button class="btn sun" id="next-lesson" type="button"><span data-t="presentNext">Present next lesson</span></button>
+        <button class="btn sun" id="next-lesson" type="button"><span data-t="startNext">▶ Start next class</span></button>
       </div>
       <div class="stats">
         <div class="stat"><span class="muted small" data-t="sLearners">Girls enrolled</span><b id="st-learners">0</b></div>
@@ -1285,9 +1319,10 @@ button.ex-girl:focus-visible { outline: 3px solid #e08a14; }
       <div class="stack">
         <div class="row"><h2 data-t="learnersH">Learners</h2><div class="row"><span class="pp-sync" id="class-sync"></span><button class="btn sm ghost" id="close-term" type="button" data-t="ctBtn">Close term</button><button class="btn sm" id="add-pupil" type="button" data-t="addPupil">＋ Add pupil</button></div></div>
         <div class="field stu-search"><label for="stu-search" data-t="stuSearch">Search by name</label><input id="stu-search" type="search" autocomplete="off"></div>
+        <div class="stack" style="gap:6px"><span class="label" data-t="agH">Age group</span><div class="age-pills" id="age-pills" role="group" aria-label="Age group"></div></div>
         <div class="tw">
           <table>
-            <thead><tr><th data-t="hName">Name</th><th class="n" data-t="hGender">Age</th><th class="n" data-t="hLevel">Level</th><th data-t="hAtt">Attendance</th></tr></thead>
+            <thead><tr><th data-t="hName">Name</th><th class="n" data-t="hGender">Age</th><th data-t="agH">Age group</th><th class="n" data-t="hLevel">Level</th><th data-t="hAtt">Attendance</th></tr></thead>
             <tbody id="class-rows"></tbody>
           </table>
         </div>
@@ -1363,10 +1398,10 @@ button.ex-girl:focus-visible { outline: 3px solid #e08a14; }
       </div>
       <p class="small muted" data-t="regHint">Tap Present, Late or Absent for each girl. Late still counts as attending.</p>
       <div class="reg-list" id="reg-list"></div>
+      <p class="small muted" id="reg-start-hint" data-t="startClassHint">Starts the clock and opens the lesson on the classroom screen. Questions and any step-by-step activity are part of the lesson.</p>
       <div class="row" style="justify-content:flex-start">
-        <button class="btn" id="reg-start" type="button" data-t="startClass">Start class</button>
-        <button class="btn sun" id="reg-present" type="button" data-t="regPresent">▶ Present this lesson</button>
-        <button class="btn rose" id="reg-act" type="button" hidden>★ <span data-t="actBtn">Step-by-step activity</span></button>
+        <button class="btn sun" id="reg-start" type="button" data-t="startClassBtn">▶ Start class</button>
+        <button class="btn sun" id="reg-present" type="button" data-t="backToLesson" hidden>▶ Back to the lesson</button>
         <button class="btn" id="reg-save" type="button" data-t="regSave">Save register</button>
         <button class="btn rose" id="reg-end" type="button" data-t="endClass">End class</button>
       </div>
@@ -1659,10 +1694,11 @@ const SEED_Q = [
   {"id":"m2","lesson":"num3","text":{"en":"What does the sign − mean?","sw":"Alama − inamaanisha nini?"},"type":"mc","opts":{"en":["Take away","Add","Share"],"sw":["Kutoa","Kujumlisha","Kugawa"]},"a":0},
   {"id":"m3","lesson":"num3","text":"12 − 5 = ?","type":"mc","opts":["17","6","7"],"a":2},
   {"id":"m4","lesson":"num3","text":{"en":"Nakai had 15 sweets and gave away 6. How many are left?","sw":"Nakai alikuwa na peremende 15 akatoa 6. Zimebaki ngapi?"},"type":"mc","opts":{"en":["9","21","8"],"sw":["9","21","8"]},"a":0},
-  {"id":"m5","lesson":"num4","text":{"sw":"Pembetatu ina pande ngapi?","en":"How many sides does a triangle have?"},"type":"mc","opts":{"sw":["Nne","Tatu","Tano"],"en":["Four","Three","Five"]},"a":1},
-  {"id":"m6","lesson":"num4","text":{"sw":"Ni kitu kipi kina umbo la duara?","en":"Which thing is shaped like a circle?"},"type":"mc","opts":{"sw":["Sahani","Mlango","Kitabu"],"en":["A plate","A door","A book"]},"a":0},
-  {"id":"m7","lesson":"num4","text":{"sw":"Umbo lipi lina pande nne zilizo sawa?","en":"Which shape has four equal sides?"},"type":"mc","opts":{"sw":["Mstatili","Pembetatu","Mraba"],"en":["Rectangle","Triangle","Square"]},"a":2},
-  {"id":"m8","lesson":"num4","text":{"sw":"Duara lina pembe ngapi?","en":"How many corners does a circle have?"},"type":"mc","opts":{"sw":["Mbili","Hakuna","Nne"],"en":["Two","None","Four"]},"a":1},
+  {"id":"m5","lesson":"num4","text":{"sw":"Pembetatu ina pande ngapi?","en":"How many sides does a triangle have?"},"type":"mc","opts":{"sw":["Nne","Tatu","Tano"],"en":["Four","Three","Five"]},"a":1,"after":2,"why":{"en":["Four sides is a square or a rectangle. Count the sides of a triangle: 1, 2, 3.","Yes! Count the sides: 1, 2, 3. A triangle has three sides.","Five sides is too many. Trace a triangle with your finger and count: 1, 2, 3."],"sw":["Pande nne ni za mraba au mstatili. Hesabu pande za pembetatu: 1, 2, 3.","Ndiyo! Hesabu pande: 1, 2, 3. Pembetatu ina pande tatu.","Pande tano ni nyingi mno. Fuata pembetatu kwa kidole chako na uhesabu: 1, 2, 3."]}},
+  {"id":"m6","lesson":"num4","text":{"sw":"Ni kitu kipi kina umbo la duara?","en":"Which thing is shaped like a circle?"},"type":"mc","opts":{"sw":["Sahani","Mlango","Kitabu"],"en":["A plate","A door","A book"]},"a":0,"after":1,"why":{"en":["Yes! A plate is round, just like a circle.","A door has straight sides and four corners. It is a rectangle, not a circle.","A book has straight sides and four corners. It is a rectangle. A circle is round with no corners."],"sw":["Ndiyo! Sahani ni ya mviringo, kama duara.","Mlango una pande zilizonyooka na pembe nne. Ni mstatili, si duara.","Kitabu kina pande zilizonyooka na pembe nne. Ni mstatili. Duara ni la mviringo bila pembe."]}},
+  {"id":"m7","lesson":"num4","text":{"sw":"Umbo lipi lina pande nne zilizo sawa?","en":"Which shape has four equal sides?"},"type":"mc","opts":{"sw":["Mstatili","Pembetatu","Mraba"],"en":["Rectangle","Triangle","Square"]},"a":2,"after":3,"why":{"en":["A rectangle has four sides, but two are long and two are short. They are not all the same.","A triangle has only three sides, not four.","Yes! All four sides of a square are the same length."],"sw":["Mstatili una pande nne, lakini mbili ni ndefu na mbili ni fupi. Hazilingani zote.","Pembetatu ina pande tatu tu, si nne.","Ndiyo! Pande zote nne za mraba zina urefu sawa."]}},
+  {"id":"m8","lesson":"num4","text":{"sw":"Duara lina pembe ngapi?","en":"How many corners does a circle have?"},"type":"mc","opts":{"sw":["Mbili","Hakuna","Nne"],"en":["Two","None","Four"]},"a":1,"after":1,"why":{"en":["A circle has no corners at all. Run your finger round a plate: it never turns a corner.","Yes! A circle is round all the way, so it has no corners.","Four corners belong to a square or a rectangle. A circle is round, with no corners."],"sw":["Duara halina pembe hata moja. Zungusha kidole kwenye sahani: hakigeuki pembe.","Ndiyo! Duara ni la mviringo kote, kwa hiyo halina pembe.","Pembe nne ni za mraba au mstatili. Duara ni la mviringo, halina pembe."]}},
+  {"id":"m9","lesson":"num4","text":{"en":"A door is shaped like a …","sw":"Mlango una umbo gani?"},"type":"mc","opts":{"en":["Circle","Triangle","Rectangle"],"sw":["Duara","Pembetatu","Mstatili"]},"a":2,"after":3,"why":{"en":["A circle is round, but a door has straight sides and corners.","A triangle has three sides. A door has four sides.","Yes! A door has four sides: two long and two short. That is a rectangle."],"sw":["Duara ni la mviringo, lakini mlango una pande zilizonyooka na pembe.","Pembetatu ina pande tatu. Mlango una pande nne.","Ndiyo! Mlango una pande nne: mbili ndefu na mbili fupi. Huo ni mstatili."]}},
   {"id":"e1","lesson":"lit4","text":"What do you say in the morning?","type":"mc","opts":["Good night","Good morning","Goodbye"],"a":1},
   {"id":"e2","lesson":"lit4","text":"Which sentence introduces you correctly?","type":"mc","opts":["My name is Akiru.","Name my is Akiru.","Akiru is name."],"a":0},
   {"id":"e3","lesson":"lit4","text":"How do you ask someone's name?","type":"mc","opts":["Where is your name?","Who your name?","What is your name?"],"a":2},
@@ -1691,9 +1727,10 @@ const SEED_Q = [
   {"id":"w8","lesson":"self1","text":{"en":"What can you say to yourself after a mistake?","sw":"Unaweza kujiambia nini baada ya kukosea?"},"type":"mc","opts":{"en":["I am stupid","I can try again","I will never learn"],"sw":["Mimi ni mjinga","Naweza kujaribu tena","Sitajifunza kamwe"]},"a":1},
   {"id":"w9","lesson":"self2","text":{"sw":"Lengo kubwa hufikiwaje?","en":"How is a big goal reached?"},"type":"mc","opts":{"sw":["Kwa hatua ndogo kila siku","Kwa kusubiri tu","Kwa kuacha shule"],"en":["With small steps every day","By just waiting","By leaving school"]},"a":0},
   {"id":"w10","lesson":"self2","text":{"sw":"Ukipata changamoto, unaweza kufanya nini?","en":"If you meet a challenge, what can you do?"},"type":"mc","opts":{"sw":["Kukata tamaa","Kuficha tatizo","Kuzungumza na mtu mzima unayemwamini"],"en":["Give up","Hide the problem","Talk to an adult you trust"]},"a":2},
-  {"id":"mg1","lesson":"num5","type":"mc","text":{"en":"What number comes after 13?","sw":"Namba gani inafuata 13?"},"opts":{"en":["12","14","15"],"sw":["12","14","15"]},"a":1},
-  {"id":"mg2","lesson":"num5","type":"mc","text":{"en":"Count: ● ● ● ● ● ● ●. How many?","sw":"Hesabu: ● ● ● ● ● ● ●. Ni ngapi?"},"opts":{"en":["6","7","8"],"sw":["6","7","8"]},"a":1},
-  {"id":"mg3","lesson":"num5","type":"mc","text":{"en":"Which number is bigger?","sw":"Namba ipi ni kubwa zaidi?"},"opts":{"en":["18","11","9"],"sw":["18","11","9"]},"a":0},
+  {"id":"mg1","lesson":"num5","type":"mc","text":{"en":"What number comes after 13?","sw":"Namba gani inafuata 13?"},"opts":{"en":["12","14","15"],"sw":["12","14","15"]},"a":1,"after":2,"why":{"en":["12 comes before 13, not after. Count on: 12, 13, 14.","Yes! Count on one more: 13, 14.","15 comes after 14. The number just after 13 is 14."],"sw":["12 inakuja kabla ya 13, si baada. Hesabu mbele: 12, 13, 14.","Ndiyo! Ongeza moja: 13, 14.","15 inakuja baada ya 14. Namba inayofuata 13 ni 14."]}},
+  {"id":"mg2","lesson":"num5","type":"mc","text":{"en":"Count: ● ● ● ● ● ● ●. How many?","sw":"Hesabu: ● ● ● ● ● ● ●. Ni ngapi?"},"opts":{"en":["6","7","8"],"sw":["6","7","8"]},"a":1,"after":3,"why":{"en":["6 is one too few. Touch each dot as you count so you do not miss one.","Yes! Touch each dot once: 1, 2, 3, 4, 5, 6, 7.","8 is one too many. Touch each dot only once so you do not count one twice."],"sw":["6 ni pungufu kwa moja. Gusa kila nukta unapohesabu ili usiruke hata moja.","Ndiyo! Gusa kila nukta mara moja: 1, 2, 3, 4, 5, 6, 7.","8 ni zaidi kwa moja. Gusa kila nukta mara moja tu ili usihesabu mara mbili."]}},
+  {"id":"mg3","lesson":"num5","type":"mc","text":{"en":"Which number is bigger?","sw":"Namba ipi ni kubwa zaidi?"},"opts":{"en":["18","11","9"],"sw":["18","11","9"]},"a":0,"after":2,"why":{"en":["Yes! 18 is one ten and 8 more. That is the most.","11 is one ten and 1 more. 18 is one ten and 8 more, so 18 is bigger.","9 does not even reach ten. 18 is more than ten, so 18 is bigger."],"sw":["Ndiyo! 18 ni kumi moja na nane zaidi. Hiyo ndiyo nyingi zaidi.","11 ni kumi moja na moja zaidi. 18 ni kumi moja na nane zaidi, kwa hiyo 18 ni kubwa zaidi.","9 haifiki hata kumi. 18 ni zaidi ya kumi, kwa hiyo 18 ni kubwa zaidi."]}},
+  {"id":"mg4","lesson":"num5","type":"mc","text":{"en":"How many fingers are on one hand?","sw":"Mkono mmoja una vidole vingapi?"},"opts":{"en":["4","5","10"],"sw":["4","5","10"]},"a":1,"after":1,"why":{"en":["Count again and do not forget the thumb: 1, 2, 3, 4, 5.","Yes! One hand has 5 fingers. Two hands have 10.","10 is the fingers on two hands. One hand has 5."],"sw":["Hesabu tena na usisahau kidole gumba: 1, 2, 3, 4, 5.","Ndiyo! Mkono mmoja una vidole 5. Mikono miwili ina vidole 10.","10 ni vidole vya mikono miwili. Mkono mmoja una vidole 5."]}},
   {"id":"mg4","lesson":"num6","type":"mc","text":{"en":"4 groups of 3 make:","sw":"Makundi 4 ya 3 ni:"},"opts":{"en":["7","12","34"],"sw":["7","12","34"]},"a":1},
   {"id":"mg5","lesson":"num6","type":"mc","text":{"en":"5 × 2 = ?","sw":"5 × 2 = ?"},"opts":{"en":["10","7","52"],"sw":["10","7","52"]},"a":0},
   {"id":"mg6","lesson":"num6","type":"mc","text":{"en":"What does × mean?","sw":"Alama × inamaanisha nini?"},"opts":{"en":["Take away","Groups of","Share"],"sw":["Kutoa","Makundi ya","Kugawa"]},"a":1},
@@ -2155,6 +2192,17 @@ function attBarTd(a) {
   w.title = a.attended + ' / ' + a.eligible; w.setAttribute('aria-label', t('hAtt') + ' ' + v + '% (' + a.attended + ' / ' + a.eligible + ')');
   w.append(tr, el('b', null, v + '%')); td.append(w); return td;
 }
+const AGE_BANDS = [
+  { k: 'u10', min: 0, max: 9, en: 'Under 10', sw: 'Chini ya 10' },
+  { k: 'a10', min: 10, max: 12, en: '10–12', sw: '10–12' },
+  { k: 'a13', min: 13, max: 14, en: '13–14', sw: '13–14' },
+  { k: 'a15', min: 15, max: 17, en: '15–17', sw: '15–17' },
+  { k: 'a18', min: 18, max: 200, en: '18 and over', sw: '18 na zaidi' },
+];
+const ageBand = (age) => (age == null || isNaN(age) ? null : AGE_BANDS.find((b) => age >= b.min && age <= b.max) || null);
+const ageLabel = (b) => (b ? b[lang] || b.en : '–');
+const ageChip = (age) => { const b = ageBand(age); const c = el('span', 'ageg ' + (b ? b.k : ''), b ? ageLabel(b) : '–'); c.title = t('agH'); return c; };
+let stuBand = 'all';
 function renderClass() {
   renderCatchUp(); renderInsights();
   const wellMods = MODULES.filter((m) => m.area === 'well');
@@ -2172,12 +2220,22 @@ function renderClass() {
     const a = avgFor(s.id), lv = levelOf(a), tr = el('tr');
     const lvTd = el('td', 'n'); if (lv) lvTd.append(el('span', 'lvl ' + lv, lv)); else lvTd.textContent = '–';
     const nameTd = el('td'); const nb = el('button', 'namebtn', s.name); nb.type = 'button'; nb.dataset.pupil = s.id; nb.addEventListener('click', () => openPupil(s.id)); const nc = el('div', 'name-cell'); nc.append(avatarEl(s.name, rowByKey(s.id), 'mini-av'), nb); nameTd.append(nc);
-    tr.append(nameTd, el('td', 'n', s.age == null ? '–' : String(s.age)), lvTd, attBarTd(attStats(s)));
+    const agTd = el('td'); const bd = ageBand(s.age); if (bd) agTd.append(ageChip(s.age)); else agTd.textContent = '–';
+    tr.dataset.band = bd ? bd.k : 'none';
+    tr.append(nameTd, el('td', 'n', s.age == null ? '–' : String(s.age)), agTd, lvTd, attBarTd(attStats(s)));
     tb.append(tr);
   });
+  renderAgePills();
   filterStudents();
 }
-$('#next-lesson').addEventListener('click', () => { const up = upcoming()[0]; if (up) { present(up.lesson); return; } const n = LESSONS.find((l) => !presented.includes(l.id)); if (n) present(n.id); else toast(t('allDone')); });
+$('#next-lesson').addEventListener('click', () => { const up = upcoming()[0]; if (up) { openRegister(up.id); return; } const n = LESSONS.find((l) => !presented.includes(l.id)); if (n) startClassFor(n.id); else toast(t('allDone')); });
+// One "Start class" everywhere: use today's session for this lesson, or make one now, then take the register and start.
+function startClassFor(lessonId) {
+  const today = todayIso();
+  let x = sessions.find((y) => y.lesson === lessonId && y.date === today && !isDone(y));
+  if (!x) { const now = new Date(); x = { id: 's' + Date.now(), date: today, time: `${pad(now.getHours())}:${pad(now.getMinutes())}`, lesson: lessonId, place: '', status: 'planned', attendance: [], late: [] }; sessions.push(x); save(); renderSessions(); }
+  openRegister(x.id);
+}
 
 // ---------- Sessions and attendance ----------
 const pad = (n) => String(n).padStart(2, '0');
@@ -2300,7 +2358,7 @@ function sessionCard(x, withNames) {
     acts.append(btn(t('report'), 'sm', () => openReport(x.id)), btn(t('editRegister'), 'ghost sm', () => openRegister(x.id)));
     if (m.area === 'learn' && quizQs(x.lesson).length) acts.append(btn(t('classQuiz'), 'ghost sm', () => openQuiz(x.id)));
   } else {
-    acts.append(btn(x.startedAt ? t('resume') : t('startClass'), 'sm', () => openRegister(x.id)), btn('▶ ' + t('present'), 'ghost sm', () => present(x.lesson)));
+    acts.append(btn(x.startedAt ? t('resume') : t('startClassBtn'), 'sm', () => openRegister(x.id)));
   }
   const del = btn(t('del'), 'ghost sm');
   del.addEventListener('click', () => {
@@ -2790,14 +2848,13 @@ function renderRegister() {
     card.append(nm, seg); list.append(card);
   });
   count();
-  $('#reg-start').hidden = !!(x.startedAt || isDone(x));
+  $('#reg-start').hidden = !!(x.startedAt || isDone(x)); $('#reg-start-hint').hidden = $('#reg-start').hidden;
+  $('#reg-present').hidden = !(x.startedAt && !x.endedAt);
   $('#reg-end').hidden = !(x.startedAt && !x.endedAt);
   $('#reg-save').hidden = !!(x.startedAt && !x.endedAt);
   $('#reg-all').onclick = () => { girls.forEach((g) => { if (regState[g.id] === 'a') regState[g.id] = 'p'; }); renderRegister(); };
   $('#reg-none').onclick = () => { girls.forEach((g) => { regState[g.id] = 'a'; }); renderRegister(); };
   $('#reg-present').onclick = () => present(x.lesson);
-  $('#reg-act').hidden = !actFor(x.lesson);
-  $('#reg-act').onclick = () => openActivity(actFor(x.lesson).id, x.lesson, x.id, girls.filter((g) => regState[g.id] !== 'a'));
 }
 function writeRegister(x) {
   x.attendance = Object.keys(regState).filter((k) => regState[k] !== 'a'); x.late = Object.keys(regState).filter((k) => regState[k] === 'l');
@@ -2806,7 +2863,7 @@ function writeRegister(x) {
   const m = mod(lesson(x.lesson).mod);
   if (m.area === 'well') attendance[m.id] = [...new Set([...(attendance[m.id] || []), ...x.attendance])]; // feeds the wellbeing attendance view
 }
-$('#reg-start').addEventListener('click', () => { const x = regSession(); x.startedAt = new Date().toISOString(); writeRegister(x); save(); renderRegister(); tick(); renderSessions(); toast(t('classStartedToast')); });
+$('#reg-start').addEventListener('click', () => { const x = regSession(); x.startedAt = new Date().toISOString(); writeRegister(x); save(); renderRegister(); tick(); renderSessions(); toast(t('classStartedToast')); present(x.lesson); });
 $('#reg-save').addEventListener('click', () => {
   const x = regSession(); if (!x) return;
   writeRegister(x); x.status = 'done'; save();
@@ -2957,9 +3014,8 @@ function lessonRow(l, m) {
   open.addEventListener('click', () => openLesson(l.id));
   ttl.append(open, el('span', 'small muted', `${FORMAT[lang][l.format]} · ${LANGS[lang][l.lang]} · ${l.min} ${t('min')}${videoUrls[l.id] ? ' · ▶ ' + t('hasVideo') : ''}`));
   const acts = el('div', 'acts');
-  acts.append(btn('▶ ' + t('present'), 'sm' + (m.area === 'well' ? ' rose' : ''), () => present(l.id)));
+  acts.append(btn(t('startClassBtn'), 'sm' + (m.area === 'well' ? ' rose' : ''), () => startClassFor(l.id)));
   if (l.format === 'Reading') acts.append(btn('♪ ' + t('listen'), 'ghost sm', (e) => toggleListen(l, e.currentTarget)));
-  if (actFor(l.id)) acts.append(btn('★ ' + t('actShort'), 'ghost sm', () => openActivity(actFor(l.id).id, l.id, null, null)));
   r.append(ttl, acts); return r;
 }
 
@@ -3174,7 +3230,7 @@ function renderLesson(id) {
   else if (videoUrls[id]) { media = el('video', 'lesson-video'); media.controls = true; media.preload = 'metadata'; media.src = videoUrls[id]; media.setAttribute('playsinline', ''); }
   else { media = el('div', 'media' + (m.area === 'well' ? ' well' : '')); media.append(el('b', null, l.title), el('span', null, t(l.format === 'Video' ? 'mediaV' : l.format === 'Audio' ? 'mediaA' : 'mediaR')), el('span', null, t('noVideoYet'))); }
   const acts = el('div', 'row'); acts.style.justifyContent = 'flex-start';
-  acts.append(btn('▶ ' + t('present'), m.area === 'well' ? 'rose' : '', () => present(l.id)));
+  acts.append(btn(t('startClassBtn'), m.area === 'well' ? 'rose' : '', () => startClassFor(l.id)));
   acts.append(btn('♪ ' + t('listen'), 'ghost', (e) => toggleListen(l, e.currentTarget)));
   acts.append(btn(videoUrls[id] ? t('replaceVideo') : '+ ' + t('addVideo'), 'ghost', () => { videoFor = id; $('#video-file').click(); }));
   if (videoUrls[id]) acts.append(btn(t('removeVideo'), 'ghost', () => removeVideo(id)));
@@ -3548,7 +3604,211 @@ function lessonCover(l, eyebrow) {
   txt.append(el('span', 'eyebrow', eyebrow), el('h2', null, l.title), el('p', 'big', c.goal()));
   wrap.append(txt, pic); return wrap;
 }
-function slidePic(lessonId, idx) { const p = PICS[lessonId]; const f = p && p[idx]; if (!f) return null; const d = el('div', 'sc-pic'); d.innerHTML = f(); return d; }
+function slidePic(lessonId, idx) { const a = g1Pic(lessonId, idx); if (a) return a; const p = PICS[lessonId]; const f = p && p[idx]; if (!f) return null; const d = el('div', 'sc-pic'); d.innerHTML = f(); return d; }
+// ---------- Maths Grade 1: animated lesson scenes and answer explainers (SMIL, loop forever; static pictures when motion is reduced) ----------
+const G1 = (() => {
+  const ic = (n, x, y, s = 1, c) => g(IC[n](c), s, x, y);
+  const F = (sz) => ' font-size="' + sz + '" font-weight="800" style="font-family: var(--display), sans-serif"';
+  const T = (x, y, t, sz = 26, fill = INK, a = '') => '<text x="' + x + '" y="' + y + '" text-anchor="middle"' + F(sz) + ' fill="' + fill + '" ' + a + '>' + escX(t) + '</text>';
+  const SV = (inner, alt, vb = '0 0 480 300') => '<svg class="g1a" viewBox="' + vb + '" role="img" aria-label="' + escX(alt) + '">' + inner + '</svg>';
+  const pts = (D, P) => { P = P.slice(); if (P[0][0] > 0) P.unshift([0, P[0][1]]); if (P[P.length - 1][0] < D) P.push([D, P[P.length - 1][1]]); return P; };
+  const kt = (D, P) => 'dur="' + D + 's" repeatCount="indefinite" values="' + P.map((p) => p[1]).join(';') + '" keyTimes="' + P.map((p) => (Math.min(p[0], D) / D).toFixed(4)).join(';') + '"';
+  const A = (attr, D, P, x = '') => '<animate attributeName="' + attr + '" ' + kt(D, pts(D, P)) + ' ' + x + '/>';
+  const AT = (type, D, P, x = '') => '<animateTransform attributeName="transform" type="' + type + '" ' + kt(D, pts(D, P)) + ' ' + x + '/>';
+  // visible from t0 (fade in) until t1 (fade out); t1 >= D means stay till the loop restarts
+  const vis = (D, t0, t1 = D) => A('opacity', D, t1 >= D ? [[t0, 0], [t0 + .3, 1], [D - .25, 1], [D, 0]] : [[t0, 0], [t0 + .3, 1], [t1, 1], [t1 + .3, 0]]);
+  const pop = (D, t0, t1 = D) => AT('scale', D, t1 >= D ? [[t0, '0'], [t0 + .25, '1.18'], [t0 + .4, '1'], [D - .25, '1'], [D, '0']] : [[t0, '0'], [t0 + .25, '1.18'], [t0 + .4, '1'], [t1, '1'], [t1 + .25, '0']]);
+  // a group that pops in at (cx, cy)
+  const P = (cx, cy, D, t0, inner, t1) => '<g transform="translate(' + cx + ' ' + cy + ')"><g transform="scale(0)">' + pop(D, t0, t1) + '<g transform="translate(' + -cx + ' ' + -cy + ')">' + inner + '</g></g></g>';
+  const V = (D, t0, inner, t1) => '<g opacity="0">' + vis(D, t0, t1) + inner + '</g>';
+  // stroke drawn on between t0 and t1 (length L)
+  const draw = (D, t0, t1, L) => '<animate attributeName="stroke-dashoffset" ' + kt(D, pts(D, [[t0, L], [t1, 0], [D - .3, 0], [D, L]])) + '/>';
+  const badge = (x, y, t, c = '#2b59a8', r = 16) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c + '"/>' + T(x, y + r * .4, t, r * 1.15, '#fff');
+  const lab = (x, y, t, c = INK, sz = 22) => T(x, y, t, sz, c);
+  const bob = (D, amp = 6, per = 1.6, off = 0) => '<animateTransform attributeName="transform" type="translate" additive="sum" values="0 0;0 ' + -amp + ';0 0" dur="' + per + 's" begin="' + off + 's" repeatCount="indefinite"/>';
+  const GLOW = '#f6c453', OK = '#1f7a4d', BAD = '#b3261e', BLUE = '#2b59a8', ORANGE = '#c27a0e';
+
+  // ---- Shapes around us ----
+  const shapesIntro = () => {
+    const D = 8, items = [['circle', 30, LL('circle', 'duara'), 'roll'], ['triangle', 140, LL('triangle', 'pembetatu'), 'drop'], ['square', 250, LL('square', 'mraba'), 'slide'], ['rectangle', 360, LL('rectangle', 'mstatili'), 'rise']];
+    let s = '<rect x="0" y="236" width="480" height="64" fill="#f0e2c4"/>';
+    items.forEach(([n, x, l, how], i) => {
+      const t0 = .3 + i * .9, y = 120;
+      const enter = how === 'roll' ? AT('translate', D, [[t0, '-260 0'], [t0 + 1, '0 0'], [D - .3, '0 0'], [D, '0 0']])
+        : how === 'drop' ? AT('translate', D, [[t0, '0 -260'], [t0 + .6, '0 0'], [t0 + .75, '0 -26'], [t0 + .9, '0 0']])
+        : how === 'slide' ? AT('translate', D, [[t0, '320 0'], [t0 + .8, '0 0']]) : AT('translate', D, [[t0, '0 220'], [t0 + .7, '0 0']]);
+      const spin = how === 'roll' ? AT('rotate', D, [[t0, '-360 50 50'], [t0 + 1, '0 50 50']]) : '';
+      s += '<g opacity="0">' + vis(D, t0) + '<g>' + enter + '<g transform="translate(' + x + ' ' + y + ')"><g>' + bob(D, 7, 1.4 + i * .15, i * .2) + '<g>' + spin + ic(n, 0, 0, .95) + '</g></g></g></g>' +
+        V(D, t0 + 1, lab(x + 48, 262, l)) + '</g>';
+    });
+    s += V(D, 4.2, T(240, 52, LL('Shapes are everywhere!', 'Maumbo yako kila mahali!'), 30, BLUE));
+    return SV(s, LL('A circle, a triangle, a square and a rectangle arrive', 'Duara, pembetatu, mraba na mstatili vinaingia'));
+  };
+  const circleNoCorners = () => {
+    const D = 9, path = 'M150 50 A80 80 0 1 1 149.9 50';
+    let s = '<circle cx="150" cy="130" r="80" fill="#f6c453" stroke="' + INK + '" stroke-width="6" stroke-dasharray="503" stroke-dashoffset="503">' + draw(D, 0, 1.4, 503) + '</circle>';
+    s += '<g opacity="0">' + vis(D, 1.4, D) + '<circle r="11" fill="' + BAD + '"><animateMotion path="' + path + '" dur="2.6s" repeatCount="indefinite" begin="1.4s"/></circle></g>';
+    s += V(D, 1.8, T(150, 248, LL('Round and round.', 'Mzunguko tu.'), 22, BAD) + T(150, 278, LL('No corners!', 'Hakuna pembe!'), 26, BAD));
+    // examples
+    s += P(330, 70, D, 3.2, '<g><animateTransform attributeName="transform" type="rotate" values="0 330 70;360 330 70" dur="8s" repeatCount="indefinite"/>' + ic('sun', 280, 20, 1) + '</g>') + V(D, 3.4, lab(420, 78, LL('sun', 'jua'), INK, 20));
+    s += P(330, 150, D, 4.4, ic('plate', 290, 110, .8)) + V(D, 4.6, lab(420, 158, LL('plate', 'sahani'), INK, 20));
+    s += '<g opacity="0">' + vis(D, 5.6) + '<g>' + AT('translate', D, [[5.6, '160 0'], [7.6, '0 0']]) + '<g transform="translate(290 196)"><g>' + AT('rotate', D, [[5.6, '0 40 40'], [7.6, '-300 40 40']]) + ic('wheel', 0, 0, .8) + '</g></g></g></g>' + V(D, 7.6, lab(420, 245, LL('wheel', 'gurudumu'), INK, 20));
+    return SV(s, LL('A circle is drawn; a dot goes round it with no corners; sun, plate and a rolling wheel', 'Duara linachorwa; nukta inazunguka bila pembe; jua, sahani na gurudumu'));
+  };
+  const triangleSides = () => {
+    const D = 10, A1 = [140, 40], B1 = [230, 200], C1 = [50, 200];
+    const seg = (p, q, t0, c) => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]).toFixed(0); return '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" stroke="' + c + '" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + L + '" stroke-dashoffset="' + L + '">' + draw(D, t0, t0 + .8, L) + '</line>'; };
+    let s = '<path d="M140 40 L230 200 L50 200 Z" fill="#e57b5a" opacity="0">' + A('opacity', D, [[2.6, 0], [3, .35], [D - .3, .35], [D, 0]]) + '</path>';
+    s += seg(A1, B1, .2, BLUE) + seg(B1, C1, 1, BLUE) + seg(C1, A1, 1.8, BLUE);
+    s += P(204, 112, D, 1, badge(204, 112, '1')) + P(140, 228, D, 1.8, badge(140, 228, '2')) + P(76, 112, D, 2.6, badge(76, 112, '3'));
+    [[A1, 3.6], [B1, 4.2], [C1, 4.8]].forEach(([p, t], i) => { s += P(p[0], p[1], D, t, '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="14" fill="' + ORANGE + '" stroke="#fff" stroke-width="3">' + '<animate attributeName="r" values="14;19;14" dur="1s" begin="' + (t + .4) + 's" repeatCount="indefinite"/></circle>' + T(p[0], p[1] + 6, String(i + 1), 16, '#fff')); });
+    s += V(D, 2.8, T(140, 260, LL('3 sides', 'pande 3'), 26, BLUE)) + V(D, 5.2, T(140, 288, LL('3 corners', 'pembe 3'), 26, ORANGE));
+    s += P(360, 80, D, 6, ic('house', 310, 20, 1) + '<path d="M320 70 L360 34 L400 70 Z" fill="none" stroke="' + GLOW + '" stroke-width="6" stroke-linejoin="round"><animate attributeName="stroke-opacity" values="1;.2;1" dur="1s" repeatCount="indefinite"/></path>') + V(D, 6.2, lab(360, 140, LL('roof', 'paa'), INK, 20));
+    s += P(360, 210, D, 7.2, ic('chapati', 315, 160, .9)) + V(D, 7.4, lab(360, 268, LL('chapati slice', 'kipande cha chapati'), INK, 20));
+    return SV(s, LL('A triangle is drawn side by side: 3 sides, 3 corners; a roof and a slice of chapati', 'Pembetatu inachorwa: pande 3, pembe 3; paa na kipande cha chapati'));
+  };
+  const squareRect = () => {
+    const D = 11;
+    const side = (x1, y1, x2, y2, t0, c) => { const L = Math.hypot(x2 - x1, y2 - y1).toFixed(0); return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + c + '" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + L + '" stroke-dashoffset="' + L + '">' + draw(D, t0, t0 + .5, L) + '</line>'; };
+    const tick = (x, y, rot, t) => P(x, y, D, t, '<line x1="' + x + '" y1="' + (y - 10) + '" x2="' + x + '" y2="' + (y + 10) + '" stroke="' + BAD + '" stroke-width="5" stroke-linecap="round" transform="rotate(' + rot + ' ' + x + ' ' + y + ')"/>');
+    let s = '<rect x="40" y="50" width="120" height="120" fill="#5aa9e6" opacity="0">' + A('opacity', D, [[2, 0], [2.3, .45], [D - .3, .45], [D, 0]]) + '</rect>';
+    s += side(40, 50, 160, 50, 0, BLUE) + side(160, 50, 160, 170, .5, BLUE) + side(160, 170, 40, 170, 1, BLUE) + side(40, 170, 40, 50, 1.5, BLUE);
+    s += tick(100, 50, 0, 2.2) + tick(160, 110, 90, 2.4) + tick(100, 170, 0, 2.6) + tick(40, 110, 90, 2.8);
+    s += V(D, 2.6, T(100, 205, LL('square', 'mraba'), 26, BLUE)) + V(D, 3, T(100, 232, LL('4 equal sides', 'pande 4 sawa'), 20, BAD));
+    s += '<rect x="220" y="70" width="200" height="100" fill="#7cc58b" opacity="0">' + A('opacity', D, [[5.6, 0], [5.9, .45], [D - .3, .45], [D, 0]]) + '</rect>';
+    s += side(220, 70, 420, 70, 3.8, ORANGE) + side(420, 70, 420, 170, 4.4, BLUE) + side(420, 170, 220, 170, 4.8, ORANGE) + side(220, 170, 220, 70, 5.4, BLUE);
+    s += V(D, 4.4, T(320, 58, LL('long', 'ndefu'), 18, ORANGE)) + V(D, 4.9, T(452, 126, LL('short', 'fupi'), 18, BLUE));
+    s += V(D, 5.8, T(320, 200, LL('rectangle', 'mstatili'), 26, OK)) + V(D, 6.1, T(320, 224, LL('2 long, 2 short', 'ndefu 2, fupi 2'), 20, ORANGE));
+    s += P(290, 264, D, 7.4, ic('door', 262, 236, .56)) + P(360, 264, D, 8.2, ic('book', 332, 236, .56));
+    return SV(s, LL('A square with 4 equal sides and a rectangle with 2 long and 2 short sides; a door and a book', 'Mraba wenye pande 4 sawa na mstatili wenye pande 2 ndefu na 2 fupi; mlango na kitabu'), '0 0 480 300');
+  };
+  const shapeHunt = () => {
+    const D = 9;
+    let s = '<rect x="0" y="0" width="480" height="230" fill="#fbf1dc"/><rect x="0" y="230" width="480" height="70" fill="#d8b98a"/>';
+    const found = [['clock', 40, 40, .9, LL('circle', 'duara'), 2.2, 'circle'], ['window', 190, 40, 1, LL('rectangle', 'mstatili'), 4.4, 'rect'], ['door', 350, 110, 1.2, LL('rectangle', 'mstatili'), 6.6, 'rect']];
+    found.forEach(([n, x, y, sc, l, t]) => {
+      s += ic(n, x, y, sc);
+      s += '<g opacity="0">' + vis(D, t) + '<rect x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (100 * sc + 12) + '" height="' + (100 * sc + 12) + '" rx="16" fill="none" stroke="' + GLOW + '" stroke-width="7"><animate attributeName="stroke-opacity" values="1;.3;1" dur=".9s" repeatCount="indefinite"/></rect>' + '</g>';
+      s += P(x + 50 * sc, y - 14, D, t + .2, '<rect x="' + (x + 50 * sc - 62) + '" y="' + (y - 34) + '" width="124" height="34" rx="17" fill="' + OK + '"/>' + T(x + 50 * sc, y - 10, '✓ ' + l, 18, '#fff'));
+    });
+    s += '<g>' + AT('translate', D, [[0, '-90 0'], [7.6, '420 0'], [D, '420 0']]) + '<g transform="translate(0 168)"><g>' + bob(D, 6, .5) + ic('girl', 0, 0, 1, '#b5476b') + ic('search', 58, -6, .55) + '</g></g></g>';
+    return SV(s, LL('A girl walks round the classroom with a magnifier and finds a clock (circle), a window and a door (rectangles)', 'Msichana anatembea darasani na kupata saa (duara), dirisha na mlango (mistatili)'));
+  };
+  const drawShapes = () => {
+    const D = 10;
+    let s = '<rect x="20" y="10" width="440" height="280" rx="12" fill="#fff" stroke="' + INK + '" stroke-width="3"/>' + [60, 110, 160, 210, 260].map((y) => '<line x1="20" y1="' + y + '" x2="460" y2="' + y + '" stroke="#cfe0f2" stroke-width="2"/>').join('');
+    const shapes = [
+      ['M110 80 A45 45 0 1 1 109.9 80', 283, BLUE, 110, LL('circle', 'duara')],
+      ['M220 80 L265 165 L175 165 Z', 290, BAD, 220, LL('triangle', 'pembetatu')],
+      ['M290 85 H365 V160 H290 Z', 300, OK, 327, LL('square', 'mraba')],
+      ['M385 100 H450 V150 H385 Z', 230, ORANGE, 417, LL('rectangle', 'mstatili')],
+    ];
+    shapes.forEach(([d, L, c, lx, l], i) => {
+      const t0 = .3 + i * 2, t1 = t0 + 1.5;
+      s += '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="6" stroke-linejoin="round" stroke-dasharray="' + L + '" stroke-dashoffset="' + L + '">' + draw(D, t0, t1, L) + '</path>';
+      s += V(D, t1, T(lx, 205, l, i === 3 ? 15 : 18, c));
+      s += '<g opacity="0">' + A('opacity', D, [[t0, 0], [t0 + .05, 1], [t1, 1], [t1 + .1, 0]]) + '<g><animateMotion path="' + d + '" dur="' + D + 's" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;' + (t0 / D).toFixed(4) + ';' + (t1 / D).toFixed(4) + ';1"/>' + '<g transform="translate(-70 -76)">' + ic('pencil', 0, 0, .9) + '</g></g></g>';
+    });
+    s += V(D, 8.6, T(240, 262, LL('Write the name under each shape', 'Andika jina chini ya kila umbo'), 20, INK));
+    return SV(s, LL('A pencil draws a circle, a triangle, a square and a rectangle in an exercise book', 'Penseli inachora duara, pembetatu, mraba na mstatili kwenye daftari'));
+  };
+
+  // ---- Counting 1 to 20 ----
+  const tileXY = (n) => [40 + ((n - 1) % 10) * 44, (n <= 10 ? 160 : 290)];
+  const countTo20 = () => {
+    const D = 14, step = .55;
+    let s = '';
+    for (let n = 1; n <= 20; n++) {
+      const [x, y] = tileXY(n), t = .6 + (n - 1) * step;
+      s += '<rect x="' + (x - 19) + '" y="' + (y - 30) + '" width="38" height="44" rx="8" fill="#fff" stroke="' + INK + '" stroke-width="2.5">' + A('fill', D, [[t, '#fff'], [t, '#fde29a'], [D - .3, '#fde29a'], [D - .3, '#fff']], 'calcMode="discrete"') + '</rect>' + T(x, y, String(n), 24, n > 10 ? BLUE : INK);
+    }
+    // hen hops tile to tile
+    const P2 = [[0, '-40 0']];
+    for (let n = 1; n <= 20; n++) { const [x, y] = tileXY(n), t = .6 + (n - 1) * step, [px, py] = n === 1 ? [-40 + 20, 60] : tileXY(n - 1); const prev = n === 1 ? [-20, 150] : [px, py]; P2.push([t - step * .5, ((prev[0] + x) / 2 - 30) + ' ' + (Math.min(prev[1], y) - 125)]); P2.push([t, (x - 30) + ' ' + (y - 96)]); }
+    P2.push([D - .4, '406 194']); P2.push([D, '600 -80']);
+    s += '<g>' + AT('translate', D, P2) + ic('hen', 0, 0, .62) + '</g>';
+    // big counter
+    for (let n = 1; n <= 20; n++) { const t = .6 + (n - 1) * step; s += '<g opacity="0">' + A('opacity', D, n === 20 ? [[t, 0], [t, 1], [D - .3, 1], [D - .3, 0]] : [[t, 0], [t, 1], [t + step, 1], [t + step, 0]], 'calcMode="discrete"') + T(510, 235, String(n), 60, OK) + '</g>'; }
+    s += V(D, 11.8, T(240, 40, LL('We counted to 20!', 'Tumehesabu hadi 20!'), 28, BLUE));
+    return SV(s, LL('A hen hops along the numbers 1 to 20 while we count', 'Kuku anaruka juu ya namba 1 hadi 20 tunapohesabu'), '0 0 560 320');
+  };
+  const hand = (x, y, flip, D, t0, step) => {
+    // palm + 5 fingers; finger k rises at t0 + k*step
+    const fx = [-34, -17, 0, 17, 34], fl = [44, 58, 64, 58, 44];
+    let s = '<g transform="translate(' + x + ' ' + y + ')' + (flip ? ' scale(-1 1)' : '') + '">';
+    fx.forEach((dx, k) => {
+      const t = t0 + (k === 0 ? 4 : k - 1) * step; // thumb last
+      const L = fl[k], w = 15;
+      const fold = k === 0 ? '0 0' : '1 .22';
+      s += '<g transform="translate(' + dx + ' ' + (k === 0 ? 14 : 0) + ')' + (k === 0 ? ' rotate(-40)' : '') + '"><g>' + AT('scale', D, [[0, fold], [t, fold], [t + .25, '1 1'], [D - .4, '1 1'], [D, fold]]) + '<rect x="' + (-w / 2) + '" y="' + (-L) + '" width="' + w + '" height="' + (L + 10) + '" rx="7.5" fill="' + SKIN + '" stroke="' + INK + '" stroke-width="2.5"/></g></g>';
+    });
+    s += '<rect x="-44" y="-6" width="88" height="70" rx="26" fill="' + SKIN + '" stroke="' + INK + '" stroke-width="2.5"/></g>';
+    return s;
+  };
+  const fingers10 = () => {
+    const D = 9, step = .6;
+    let s = hand(130, 170, true, D, .5, step) + hand(350, 170, false, D, .5 + 5 * step, step);
+    for (let n = 1; n <= 10; n++) { const t = .5 + (n - 1) * step + .1; s += '<g opacity="0">' + A('opacity', D, n === 10 ? [[t, 0], [t, 1], [D - .4, 1], [D - .4, 0]] : [[t, 0], [t, 1], [t + step, 1], [t + step, 0]], 'calcMode="discrete"') + T(240, 80, String(n), 70, OK) + '</g>'; }
+    s += V(D, 6.8, T(240, 282, LL('10 fingers: one for each number', 'Vidole 10: kimoja kwa kila namba'), 22, BLUE));
+    return SV(s, LL('Two hands raise one finger at a time while we count to 10', 'Mikono miwili inainua kidole kimoja kimoja tunapohesabu hadi 10'));
+  };
+  const teens = () => {
+    const D = 13, step = .7, t0 = 1.4;
+    let s = '<g transform="translate(20 70)">' + ic('bundle', 0, 0, 1.3) + '</g>' + V(D, .2, T(85, 225, LL('1 ten', 'kumi 1'), 22, BAD));
+    for (let k = 1; k <= 10; k++) {
+      const t = t0 + (k - 1) * step, x = 150 + (k - 1) * 24;
+      s += '<g opacity="0">' + A('opacity', D, [[t, 0], [t + .15, 1], [D - .3, 1], [D, 0]]) + '<g>' + AT('translate', D, [[t, '0 -120'], [t + .3, '0 0'], [9, '0 0'], [9.8, (150 + 4.5 * 24 - x) * .55 + ' 0'], [D, (150 + 4.5 * 24 - x) * .55 + ' 0']]) + ic('stick', x - 50, 70, 1.3, null) + '</g></g>';
+      const tt = t + .15, lastK = k === 10;
+      s += '<g opacity="0">' + A('opacity', D, lastK ? [[tt, 0], [tt, 1], [9, 1], [9, 0]] : [[tt, 0], [tt, 1], [tt + step, 1], [tt + step, 0]], 'calcMode="discrete"') + T(300, 44, '10 + ' + k + ' = ' + (10 + k), 38, OK) + '</g>';
+    }
+    s += '<g opacity="0">' + A('opacity', D, [[9.6, 0], [9.9, 1], [D - .3, 1], [D, 0]]) + '<rect x="200" y="140" width="146" height="14" rx="4" fill="#d64545"/>' + T(272, 250, LL('another ten!', 'kumi nyingine!'), 22, BAD) + T(300, 44, '10 + 10 = 20', 38, OK) + T(300, 290, LL('2 tens make 20', 'kumi 2 ni 20'), 26, BLUE) + '</g>';
+    return SV(s, LL('One bundle of ten, then sticks are added one by one: 11, 12 ... 20, which makes another ten', 'Kifungu cha kumi, kisha vijiti vinaongezwa kimoja kimoja: 11, 12 ... 20, yaani kumi nyingine'));
+  };
+  const stones12 = () => {
+    const D = 12, step = .65, t0 = .6, xy = (k) => [50 + (k % 6) * 66, k < 6 ? 120 : 220];
+    let s = '';
+    for (let k = 0; k < 12; k++) {
+      const [x, y] = xy(k), t = t0 + k * step;
+      s += '<g>' + ic('stone', x - 30, y - 30, .6) + '<circle cx="' + x + '" cy="' + y + '" r="34" fill="none" stroke="' + GLOW + '" stroke-width="6" opacity="0">' + A('opacity', D, [[t, 0], [t, 1], [D - .3, 1], [D - .3, 0]], 'calcMode="discrete"') + '</circle></g>';
+      s += P(x, y - 46, D, t, badge(x, y - 46, String(k + 1), OK, 15));
+    }
+    const HP = [[0, '-60 40']]; for (let k = 0; k < 12; k++) { const [x, y] = xy(k), t = t0 + k * step; HP.push([t - .2, (x - 39) + ' ' + (y - 22)]); HP.push([t, (x - 39) + ' ' + (y - 9)]); HP.push([t + .2, (x - 39) + ' ' + (y - 22)]); }
+    HP.push([D - .3, '480 300']);
+    s += '<g>' + AT('translate', D, HP) + '<g transform="rotate(-20)">' + ic('finger', 0, 0, .8) + '</g></g>';
+    s += V(D, t0 + 12 * step, T(400, 40, '= 12', 40, OK));
+    s += V(D, 1, T(160, 34, LL('Touch each stone once', 'Gusa kila jiwe mara moja'), 22, BLUE), t0 + 12 * step - .3);
+    return SV(s, LL('A finger touches each of 12 stones once while we count', 'Kidole kinagusa kila jiwe kati ya 12 mara moja tunapohesabu'));
+  };
+  const claps = () => {
+    const D = 7, times = [.8, 1.8, 2.8];
+    const clap = (side) => { const sg = side < 0 ? -1 : 1; return '<g transform="translate(' + (240 + sg * 46) + ' 150)' + (sg < 0 ? ' scale(-1 1)' : '') + '"><g>' + AT('rotate', D, times.flatMap((t) => [[t - .3, '0 0 60'], [t, '-28 0 60'], [t + .3, '0 0 60']])) + ic('hand', -50, -50, 1.1) + '</g></g>'; };
+    let s = clap(-1) + clap(1);
+    times.forEach((t, i) => {
+      s += '<g opacity="0">' + A('opacity', D, [[t, 0], [t, 1], [t + .4, 0]]) + '<g stroke="' + GLOW + '" stroke-width="6" stroke-linecap="round">' + [[-70, -60], [0, -80], [70, -60], [-80, 0], [80, 0]].map(([dx, dy]) => '<line x1="' + (240 + dx * .55) + '" y1="' + (120 + dy * .55) + '" x2="' + (240 + dx) + '" y2="' + (120 + dy) + '"/>').join('') + '</g></g>';
+      s += P(140 + i * 100, 270, D, t + .05, badge(140 + i * 100, 270, String(i + 1), OK, 20));
+    });
+    s += V(D, 3.6, T(240, 40, LL('3 claps = 3', 'Makofi 3 = 3'), 34, BLUE));
+    return SV(s, LL('Hands clap three times and we count 1, 2, 3', 'Mikono inapiga makofi mara tatu tunahesabu 1, 2, 3'));
+  };
+
+  // ---- Answer explainers (shown after Reveal answer) ----
+  const XP = {
+    m5: () => triangleSides(),
+    m8: () => circleNoCorners(),
+    m6: () => { const D = 6; return SV(P(120, 120, D, .2, ic('plate', 50, 60, 1.4)) + '<ellipse cx="120" cy="138" rx="66" ry="40" fill="none" stroke="' + OK + '" stroke-width="6" stroke-dasharray="340" stroke-dashoffset="340">' + draw(D, .8, 2, 340) + '</ellipse>' + V(D, 2, T(120, 250, '✓ ' + LL('circle', 'duara'), 26, OK)) + P(300, 120, D, 2.6, ic('door', 255, 60, 1)) + P(410, 120, D, 3.2, ic('book', 365, 70, .9)) + V(D, 3.8, T(355, 250, '✗ ' + LL('rectangles', 'mistatili'), 26, BAD)), LL('A plate is round like a circle. A door and a book are rectangles.', 'Sahani ni duara. Mlango na kitabu ni mistatili.')); },
+    m7: () => squareRect(),
+    m9: () => squareRect(),
+    mg1: () => { const D = 6; let s = ''; [11, 12, 13, 14, 15].forEach((n, i) => { const x = 60 + i * 90; s += '<rect x="' + (x - 34) + '" y="150" width="68" height="64" rx="12" fill="' + (n === 14 ? '#e2f5e9' : '#fff') + '" stroke="' + (n === 14 ? OK : INK) + '" stroke-width="' + (n === 14 ? 5 : 3) + '"/>' + T(x, 196, String(n), 36, n === 13 ? BLUE : n === 14 ? OK : INK); }); s += '<path d="M240 140 Q285 70 330 140" fill="none" stroke="' + ORANGE + '" stroke-width="5" stroke-dasharray="130" stroke-dashoffset="130">' + draw(D, .6, 1.6, 130) + '</path>' + V(D, 1.6, T(285, 80, '+1', 30, ORANGE)) + V(D, 2.2, T(240, 270, LL('After 13 comes 14', 'Baada ya 13 ni 14'), 28, OK)) + '<g>' + AT('translate', D, [[.6, '218 60'], [1.1, '263 -6'], [1.6, '308 60'], [D - .3, '308 60']]) + ic('hen', 0, 0, .45) + '</g>'; return SV(s, LL('Hop one step on from 13 and you land on 14', 'Ruka hatua moja kutoka 13 unafika 14')); },
+    mg2: () => { const D = 8; let s = ''; for (let k = 0; k < 7; k++) { const x = 50 + k * 64, t = .5 + k * .6; s += '<circle cx="' + x + '" cy="140" r="22" fill="' + INK + '"/>' + '<circle cx="' + x + '" cy="140" r="30" fill="none" stroke="' + GLOW + '" stroke-width="6" opacity="0">' + A('opacity', D, [[t, 0], [t, 1], [D - .3, 1], [D - .3, 0]], 'calcMode="discrete"') + '</circle>' + P(x, 200, D, t, badge(x, 200, String(k + 1), OK, 17)); } s += V(D, 5, T(240, 270, LL('7 dots', 'nukta 7'), 34, OK)); return SV(s, LL('Count each dot once: 1 to 7', 'Hesabu kila nukta mara moja: 1 hadi 7')); },
+    mg3: () => { const D = 7; const bar = (n, x, c, t) => '<rect x="' + x + '" y="' + (240 - n * 10) + '" width="80" height="' + (n * 10) + '" rx="6" fill="' + c + '" transform="translate(0 0)"><animate attributeName="height" ' + kt(D, pts(D, [[t, 0], [t + .8, n * 10]])) + '/><animate attributeName="y" ' + kt(D, pts(D, [[t, 240], [t + .8, 240 - n * 10]])) + '/></rect>' + V(D, t + .8, T(x + 40, 270, String(n), 30, INK)); return SV(bar(9, 60, '#9db7d8', .3) + bar(11, 200, '#9db7d8', 1) + bar(18, 340, OK, 1.7) + V(D, 2.8, T(240, 40, LL('18 is the biggest', '18 ni kubwa zaidi'), 26, OK)), LL('Bars for 9, 11 and 18: 18 is the tallest', 'Nguzo za 9, 11 na 18: 18 ni ndefu zaidi'), '0 0 480 290'); },
+    mg4: () => { const D = 6; return SV(hand(240, 190, false, D, .4, .6) + V(D, 3.6, T(240, 60, LL('5 fingers on one hand', 'Vidole 5 kwenye mkono mmoja'), 28, OK)), LL('One hand: count the fingers 1 to 5', 'Mkono mmoja: hesabu vidole 1 hadi 5')); },
+  };
+  return { lessons: { num4: [shapesIntro, circleNoCorners, triangleSides, squareRect, shapeHunt, drawShapes], num5: [countTo20, fingers10, teens, stones12, claps] }, explain: XP };
+})();
+const motionOK = () => { try { return !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return true; } };
+const restartSvg = (d) => queueMicrotask(() => d.querySelectorAll('svg.g1a').forEach((s) => { try { s.setCurrentTime(0); s.unpauseAnimations(); } catch {} }));
+function g1Pic(lessonId, idx) { const f = motionOK() && G1.lessons[lessonId] && G1.lessons[lessonId][idx]; if (!f) return null; const d = el('div', 'sc-pic g1'); d.innerHTML = f(); restartSvg(d); return d; }
+function g1Explain(qid) { const f = G1.explain[qid]; if (!f) return null; const d = el('div', 'sc-pic g1 sc-xpic'); d.innerHTML = f(); restartSvg(d); return d; }
 
 // ---- classroom scenes ----
 const sceneOf = (l) => (!l || !l.grade ? 'life' : l.grade <= 2 ? 'savanna' : l.grade <= 4 ? 'village' : 'solar');
@@ -3595,15 +3855,23 @@ function setScene(box, key) {
   let s = box.querySelector(':scope > .scene'); if (!s) { s = el('div', 'scene'); s.setAttribute('aria-hidden', 'true'); box.prepend(s); }
   s.innerHTML = '<svg class="scene-sky" viewBox="0 0 1600 300" preserveAspectRatio="xMaxYMin slice">' + SKY[key]() + '</svg><svg class="scene-ground" viewBox="0 -90 1600 350" preserveAspectRatio="xMidYMax slice">' + GROUND[key]() + '</svg>';
 }
+// Questions come straight after the part of the lesson they test (q.after = paragraph index), so long classes stay lively.
+// Questions without a place are spread evenly through the lesson.
+function bodyWithQuestions(l) {
+  const qs = questions.filter((q) => q.lesson === l.id), B = l.body.length, at = {}, qSlide = (q) => ({ kind: 'q', q, shown: false, pick: null });
+  if (!B) return qs.map(qSlide);
+  qs.forEach((q, k) => { const i = Number.isInteger(q.after) ? Math.min(Math.max(q.after, 0), B - 1) : Math.max(0, Math.min(B - 1, Math.round((k + 1) * (B - 1) / qs.length))); (at[i] ||= []).push(q); });
+  return l.body.flatMap((p, i) => [{ kind: 'text', p }, ...(at[i] || []).map(qSlide)]);
+}
 function present(id) {
   stopSpeech();
   const l = lesson(id); scLesson = l; const m = mod(l.mod);
-  slides = [{ kind: 'title' }, ...(l.tl && tlHasMedia(l) ? [{ kind: 'embed' }] : videoUrls[id] ? [{ kind: 'video' }] : []), ...l.body.map((p) => ({ kind: 'text', p })), ...questions.filter((q) => q.lesson === id).map((q) => ({ kind: 'q', q, shown: false })), ...(actFor(id) ? [{ kind: 'act' }] : [])];
+  slides = [{ kind: 'title' }, ...(l.tl && tlHasMedia(l) ? [{ kind: 'embed' }] : videoUrls[id] ? [{ kind: 'video' }] : []), ...bodyWithQuestions(l),  ...(actFor(id) ? [{ kind: 'act' }] : [])];
   si = 0; $('#screen').classList.toggle('well', m.area === 'well'); $('#screen').hidden = false;
   if (!presented.includes(id)) { presented.push(id); save(); }
   drawSlide();
 }
-function askOne(q) { const l = lesson(q.lesson); scLesson = l; slides = [{ kind: 'q', q, shown: false }]; si = 0; $('#screen').classList.toggle('well', mod(l.mod).area === 'well'); $('#screen').hidden = false; drawSlide(); }
+function askOne(q) { const l = lesson(q.lesson); scLesson = l; slides = [{ kind: 'q', q, shown: false, pick: null }]; si = 0; $('#screen').classList.toggle('well', mod(l.mod).area === 'well'); $('#screen').hidden = false; drawSlide(); }
 function slideText(s) {
   if (s.kind === 'title') return COVERS[scLesson.id] ? [scLesson.title, COVERS[scLesson.id].goal()] : [scLesson.title];
   if (s.kind === 'video' || s.kind === 'embed') return [];
@@ -3634,10 +3902,39 @@ function drawSlide() {
   } else {
     st.append(el('span', 'eyebrow', t('question')), el('h2', null, s.q.text));
     if (s.q.type === 'mc') {
-      const g = el('div', 'screen-opts');
-      s.q.opts.forEach((o, i) => g.append(el('div', s.shown && i === s.q.a ? 'ans' : '', `${String.fromCharCode(65 + i)}. ${o}`)));
+      const L = (i) => String.fromCharCode(65 + i), g = el('div', 'screen-opts'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', t('scPicked'));
+      s.q.opts.forEach((o, i) => {
+        const b = el('button', 'sc-opt'); b.type = 'button'; b.id = 'sc-o-' + i; b.setAttribute('aria-pressed', String(s.pick === i));
+        b.append(el('span', 'sc-l', L(i)), el('span', null, o));
+        if (s.shown && i === s.q.a) { b.classList.add('ans'); b.append(el('span', 'sc-tag', '✓')); }
+        else if (s.shown && i === s.pick) { b.classList.add('no'); b.append(el('span', 'sc-tag', '✗')); }
+        else if (!s.shown && i === s.pick) b.append(el('span', 'sc-tag', t('scPicked')));
+        b.disabled = !!s.shown;
+        b.addEventListener('click', () => { if (s.shown) return; s.pick = s.pick === i ? null : i; drawSlide(); $('#sc-o-' + i)?.focus(); });
+        g.append(b);
+      });
       st.append(g);
-      if (!s.shown) st.append(btn(t('reveal'), 'sun', () => { s.shown = true; drawSlide(); }));
+      const fb = el('p', 'sc-qfb'); fb.setAttribute('role', 'status'); fb.id = 'sc-qfb';
+      const right = L(s.q.a) + '. ' + s.q.opts[s.q.a];
+      if (!s.shown) {
+        fb.textContent = s.pick == null ? t('scPick') : t('scChosen').replace('{x}', L(s.pick));
+        const rv = btn(t('reveal'), 'sun', () => { s.shown = true; drawSlide(); }); rv.id = 'sc-reveal';
+        st.append(fb, rv);
+      } else {
+        if (s.pick == null) fb.textContent = t('scNoPick').replace('{x}', right);
+        else if (s.pick === s.q.a) { fb.className = 'sc-qfb ok'; fb.textContent = t('scRight').replace('{x}', right); }
+        else { fb.className = 'sc-qfb no'; fb.textContent = t('scWrong').replace('{x}', right); }
+        const again = btn(t('scAgain'), 'ghost', () => { s.shown = false; s.pick = null; drawSlide(); }); again.id = 'sc-again';
+        const why = s.q.why ? pickLang(s.q.why) : null;
+        if (why && why.length) {
+          const box = el('div', 'sc-why'); box.id = 'sc-why'; const txt = el('div', 'sc-why-txt');
+          if (s.pick != null && s.pick !== s.q.a && why[s.pick]) { const w = el('p', 'sc-why-no'); w.append(el('b', null, t('scWhyNot').replace('{x}', L(s.pick)) + ' '), document.createTextNode(why[s.pick])); txt.append(w); }
+          if (why[s.q.a]) { const w = el('p', 'sc-why-ok'); w.append(el('b', null, t('scWhyYes').replace('{x}', L(s.q.a)) + ' '), document.createTextNode(why[s.q.a].replace(/^(Yes|Ndiyo)! /, ''))); txt.append(w); }
+          const pic = g1Explain(s.q.id); if (pic) box.append(pic); else box.classList.add('nopic');
+          box.append(txt); st.append(fb, box, again);
+          if (narrate) speak([...txt.querySelectorAll('p')].map((p) => p.textContent), l.lang);
+        } else st.append(fb, again);
+      }
     } else st.append(el('p', 'big', t('discuss')));
   }
   const dots = $('#sc-dots'); dots.replaceChildren(); slides.forEach((_, i) => dots.append(el('i', i === si ? 'on' : '')));
@@ -3650,7 +3947,7 @@ $('#sc-voice').addEventListener('click', () => { narrate = !narrate; drawSlide()
 $('#sc-full').addEventListener('click', () => { const s = $('#screen'); try { document.fullscreenElement ? document.exitFullscreen() : s.requestFullscreen?.().catch(() => {}); } catch {} });
 function closeScreen() { stopSpeech(); $('#sc-stage').querySelectorAll('video').forEach((v) => v.pause()); try { if (document.fullscreenElement) document.exitFullscreen(); } catch {} $('#screen').hidden = true; renderClass(); }
 $('#sc-close').addEventListener('click', closeScreen);
-document.addEventListener('keydown', (e) => { if ($('#screen').hidden) return; if (e.key === 'ArrowRight') $('#sc-next').click(); if (e.key === 'ArrowLeft') $('#sc-prev').click(); if (e.key === 'Escape') closeScreen(); });
+document.addEventListener('keydown', (e) => { if ($('#screen').hidden) return; { const sl = slides[si], k = e.key.toLowerCase(); if (sl && sl.kind === 'q' && sl.q.type === 'mc' && !sl.shown && !e.ctrlKey && !e.metaKey && !e.altKey && !/input|textarea|select/i.test(e.target.tagName)) { const i = 'abcd'.indexOf(k) >= 0 ? 'abcd'.indexOf(k) : '1234'.indexOf(k); if (i >= 0 && i < sl.q.opts.length) { sl.pick = i; drawSlide(); return; } } } if (e.key === 'ArrowRight') $('#sc-next').click(); if (e.key === 'ArrowLeft') $('#sc-prev').click(); if (e.key === 'Escape') closeScreen(); });
 
 // ---------- Gradebook ----------
 function studentDetail(mid, s) {
@@ -4102,7 +4399,7 @@ function gbCard(p, subj, term) {
   const r = rowByKey(p.id) || {}, open = gbOpen.has(p.id), card = el('article', 'gb-card' + (open ? ' open' : ''));
   const head = el('div', 'gb-head');
   const tg = el('button', 'gb-toggle'); tg.type = 'button'; tg.id = 'gb-t-' + p.id; tg.setAttribute('aria-expanded', String(open)); tg.setAttribute('aria-controls', 'gb-d-' + p.id);
-  const who = el('span', 'gb-who'); who.append(el('b', null, p.name), el('span', 'small muted', (levelIn(p.id) ? t('grade') + ' ' + levelIn(p.id) : '–') + (p.age != null ? ' · ' + p.age + ' ' + t('yrs') : '')));
+  const who = el('span', 'gb-who'); who.append(el('b', null, p.name), el('span', 'small muted', (levelIn(p.id) ? t('grade') + ' ' + levelIn(p.id) : '–') + (p.age != null ? ' · ' + p.age + ' ' + t('yrs') + (ageBand(p.age) ? ' (' + ageLabel(ageBand(p.age)) + ')' : '') : '')));
   tg.append(el('span', 'gb-chev', '›'), avatarEl(p.name, r, 'mini-av'), who); head.append(tg);
   const subjs = subj === 'all' ? GRADED : [subj];
   if (subj === 'all') {
@@ -4605,6 +4902,8 @@ ACTIVITIES.push(
         hint: L('8 × 6 is 6 eights: 8, 16, 24, 32, 40, 48.', '8 × 6 ni nane mara sita: 8, 16, 24, 32, 40, 48.'), cap: L('8 × 6 = 48. We need 48 tiles.', '8 × 6 = 48. Tunahitaji vigae 48.') },
     ] },
 );
+Object.assign(T.en, { agH: 'Age group', agAll: 'All ages', agNone: 'No age yet', ageGroupOf: 'age group', scPick: 'Let the class choose an answer, then reveal it.', scPicked: 'Class answer', scChosen: 'The class chose {x}. Tap Reveal answer when ready.', scRight: '✓ Well done! {x} is correct.', scWrong: '✗ Not quite. The answer is {x}.', scNoPick: 'The answer is {x}.', scAgain: 'Try again', scWhyNot: 'Why not {x}?', scWhyYes: 'Why {x} is right:', backToLesson: '▶ Back to the lesson', startNext: '▶ Start next class', startClassBtn: '▶ Start class', startClassHint: 'Starts the clock and opens the lesson on the classroom screen. Questions and any step-by-step activity are part of the lesson.' });
+Object.assign(T.sw, { agH: 'Kundi la umri', agAll: 'Umri wote', agNone: 'Umri haujawekwa', ageGroupOf: 'kundi la umri', scPick: 'Darasa lichague jibu, kisha onyesha jibu.', scPicked: 'Jibu la darasa', scChosen: 'Darasa limechagua {x}. Bonyeza Onyesha jibu ukiwa tayari.', scRight: '✓ Hongera! {x} ni sahihi.', scWrong: '✗ Bado kidogo. Jibu ni {x}.', scNoPick: 'Jibu ni {x}.', scAgain: 'Jaribu tena', scWhyNot: 'Kwa nini si {x}?', scWhyYes: 'Kwa nini {x} ni sahihi:', backToLesson: '▶ Rudi kwenye somo', startNext: '▶ Anza darasa linalofuata', startClassBtn: '▶ Anza darasa', startClassHint: 'Inaanza saa na kufungua somo kwenye skrini ya darasa. Maswali na shughuli ya hatua kwa hatua ni sehemu ya somo.' });
 Object.assign(T.en, { actBtn: 'Step-by-step activity', actShort: 'Activity', actWho: 'Who is doing this activity?', wholeClass: 'Whole class', orGirl: 'Or choose one girl', step: 'Step', actRight: 'Correct!', actWrong: 'Wrong, try again.', actNext: 'Next step →', actFinish: 'Finish', actAgain: '↻ Watch again', actRestart: 'Do it again', actStepsDone: 'Steps done', actFirstTry: 'Right first time', actWrongTries: 'Wrong tries', actWhen: 'When', actWhoH: 'Who', actResultsH: 'Step-by-step activity results', actNone: 'No one has done this activity yet.', actStepVideos: 'Step videos (optional)', actVideoNote: 'Each step plays a drawing of the step being done. Add your own short video for a step to play it instead. Videos stay on this device.', actSaved: 'Activity results saved', actStartSlide: 'Now let us practise, step by step.', actStart: '★ Start the activity', actPartial: 'not finished', actPick: 'Choose the right answer.', girlsText: "LearnReach clubs serve adolescent girls in marginalised communities. Wellbeing modules are delivered as video and audio sessions, with step-by-step activities. They are not graded. Quiz answers are never recorded; attendance and step-by-step activity results are saved on this device. Reproductive health is for ages 15 and over.", wellReport: 'Wellbeing sessions are not graded. Quiz answers are never recorded; attendance and step-by-step activity results are kept.' });
 Object.assign(T.sw, { actBtn: 'Shughuli ya hatua kwa hatua', actShort: 'Shughuli', actWho: 'Nani anafanya shughuli hii?', wholeClass: 'Darasa zima', orGirl: 'Au chagua msichana mmoja', step: 'Hatua', actRight: 'Sahihi!', actWrong: 'Si sahihi, jaribu tena.', actNext: 'Hatua inayofuata →', actFinish: 'Maliza', actAgain: '↻ Tazama tena', actRestart: 'Fanya tena', actStepsDone: 'Hatua zilizofanywa', actFirstTry: 'Sahihi mara ya kwanza', actWrongTries: 'Majaribio yasiyo sahihi', actWhen: 'Lini', actWhoH: 'Nani', actResultsH: 'Matokeo ya shughuli ya hatua kwa hatua', actNone: 'Bado hakuna aliyefanya shughuli hii.', actStepVideos: 'Video za hatua (si lazima)', actVideoNote: 'Kila hatua inaonyesha mchoro wa hatua ikifanywa. Ongeza video yako fupi ya hatua ili ionyeshwe badala yake. Video zinabaki kwenye kifaa hiki.', actSaved: 'Matokeo ya shughuli yamehifadhiwa', actStartSlide: 'Sasa tufanye mazoezi, hatua kwa hatua.', actStart: '★ Anza shughuli', actPartial: 'haijakamilika', actPick: 'Chagua jibu sahihi.', girlsText: 'Klabu za LearnReach zinahudumia wasichana balehe katika jamii zilizotengwa. Moduli za ustawi zinatolewa kwa video na sauti, pamoja na shughuli za hatua kwa hatua. Hazipewi alama. Majibu ya maswali hayahifadhiwi; mahudhurio na matokeo ya shughuli za hatua kwa hatua yanahifadhiwa kwenye kifaa hiki. Afya ya uzazi ni ya umri wa miaka 15 na zaidi.', wellReport: 'Vipindi vya ustawi havipewi alama. Majibu ya maswali hayahifadhiwi; mahudhurio na matokeo ya shughuli za hatua kwa hatua yanahifadhiwa.' });
 
@@ -5048,7 +5347,17 @@ function renderInsights() {
   tb.append(th, bd); tw.append(tb); c5.append(tw); box.append(c5);
 }
 // Students tab: search by name
-function filterStudents() { const q = ($('#stu-search').value || '').trim().toLowerCase(); let n = 0; document.querySelectorAll('#class-rows tr').forEach((tr) => { const hit = !q || tr.textContent.toLowerCase().includes(q); tr.hidden = !hit; if (hit) n++; }); $('#stu-none').hidden = n > 0; }
+function filterStudents() { const q = ($('#stu-search').value || '').trim().toLowerCase(); let n = 0; document.querySelectorAll('#class-rows tr').forEach((tr) => { const hit = (!q || tr.textContent.toLowerCase().includes(q)) && (stuBand === 'all' || tr.dataset.band === stuBand); tr.hidden = !hit; if (hit) n++; }); $('#stu-none').hidden = n > 0; }
+// Students tab: age groups (worked out from each girl's age, so nothing extra to enter)
+function renderAgePills() {
+  const box = $('#age-pills'); if (!box) return; box.replaceChildren();
+  const counts = {}; STUDENTS.forEach((s) => { const b = ageBand(s.age); const k = b ? b.k : 'none'; counts[k] = (counts[k] || 0) + 1; });
+  if (stuBand !== 'all' && !counts[stuBand]) stuBand = 'all';
+  const mk = (k, label, n) => { const b = el('button'); b.type = 'button'; b.id = 'age-' + k; b.append(document.createTextNode(label)); b.append(el('b', null, String(n))); b.setAttribute('aria-pressed', String(stuBand === k)); b.addEventListener('click', () => { stuBand = k; renderAgePills(); filterStudents(); }); box.append(b); };
+  mk('all', t('agAll'), STUDENTS.length);
+  AGE_BANDS.forEach((b) => { if (counts[b.k]) mk(b.k, ageLabel(b), counts[b.k]); });
+  if (counts.none) mk('none', t('agNone'), counts.none);
+}
 $('#stu-search').addEventListener('input', filterStudents);
 
 // ---- profile v2: class at school, learning now, progress, saved term reports ----
@@ -5477,7 +5786,7 @@ function renderPupil() {
   if (pupilKey && !p) { box.append(el('p', 'empty muted', t('ppMissing'))); return; }
   if (pupilEdit) { box.append(pupilForm(r)); return; }
   const head = el('div', 'stack'); const h = el('div', 'row');
-  const ht = el('div', 'pp-who'); const av = avatarEl(p.name, r); const nm = el('div'); nm.append(el('h1', null, p.name), el('p', 'muted', [p.age != null ? p.age + ' ' + t('yrs') : null, r.village].filter(Boolean).join(' · '))); ht.append(av, nm);
+  const ht = el('div', 'pp-who'); const av = avatarEl(p.name, r); const nm = el('div'); nm.append(el('h1', null, p.name), el('p', 'muted', [p.age != null ? p.age + ' ' + t('yrs') : null, r.village].filter(Boolean).join(' · '))); if (ageBand(p.age)) { const ag = el('p'); ag.style.margin = '4px 0 0'; ag.append(ageChip(p.age)); nm.append(ag); } ht.append(av, nm);
   const acts = el('div', 'row'); const ed = btn('✎ ' + t('ppEdit'), '', () => { pupilEdit = true; renderPupil(); }); ed.id = 'pp-edit'; acts.append(schoolPanel(r), ed);
   h.append(ht, acts); head.append(h);
   const chips = el('div', 'chips'); chips.append(el('span', 'chip ok', '● ' + t('ppActive'))); if (r.is_sample) chips.append(el('span', 'chip line', t('ppSample'))); if (r.pastoralist) chips.append(el('span', 'chip av', t('ppPastoralist'))); if (!r.consent) chips.append(el('span', 'chip warn', t('ppNoConsent')));

@@ -6,7 +6,7 @@ import { serve } from './serve.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
 const server = await serve(root);
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.PW_CHROME ? { executablePath: process.env.PW_CHROME } : {});
 const failures = [];
 const check = (ok, msg) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${msg}`); if (!ok) failures.push(msg); };
 
@@ -29,6 +29,15 @@ try {
     await p.fill('#p', '1234'); await p.click('#login-form button[type=submit]');
     check(await p.isVisible('#app'), 'portal: test account signs in');
     check((await p.locator('#class-rows tr').count()) > 0, 'portal: class list has learners');
+    await p.click('#tab-students');
+    const allRows = await p.locator('#class-rows tr').count();
+    check((await p.locator('#class-rows .ageg').count()) > 0, 'portal: each girl shows her age group');
+    const band = p.locator('#age-pills button:not(#age-all)').first();
+    await band.click();
+    const shown = await p.locator('#class-rows tr:not([hidden])').count();
+    check(shown > 0 && shown < allRows, `portal: age group filter narrows the list (${shown} of ${allRows})`);
+    await p.click('#age-all');
+    check((await p.locator('#class-rows tr:not([hidden])').count()) === allRows, 'portal: All ages shows every girl');
     await p.click('#tab-modules');
     check((await p.locator('#module-cards .tile').count()) >= 5, 'portal: subjects are listed');
     await p.click('#subj-maths');
@@ -36,10 +45,34 @@ try {
     await p.click('#grade-maths-4');
     check((await p.locator('.lesson-row').count()) >= 1, 'portal: lessons for the grade are listed');
     await p.locator('.lesson-row .acts .btn').first().click();
-    check(await p.isVisible('#screen'), 'portal: classroom screen opens');
+    check(await p.isVisible('#view-register') && await p.isVisible('#reg-start'), 'portal: Start class opens the register');
+    await p.click('#reg-all');
+    await p.click('#reg-start');
+    check(await p.isVisible('#screen'), 'portal: Start class starts the clock and opens the classroom screen');
     await p.click('#sc-next');
     check((await p.textContent('#sc-stage')).length > 0, 'portal: slides advance');
+    for (let k = 0; k < 40 && !(await p.locator('#sc-o-0').count()); k++) { if (await p.locator('#sc-next').textContent() === 'Close') break; await p.click('#sc-next'); }
+    if (await p.locator('#sc-o-0').count()) {
+      await p.click('#sc-o-1');
+      check((await p.getAttribute('#sc-o-1', 'aria-pressed')) === 'true' && !(await p.locator('#sc-o-0.ans, #sc-o-1.ans, #sc-o-2.ans, #sc-o-3.ans').count()), 'portal: the class picks an answer before it is shown');
+      await p.click('#sc-reveal');
+      check((await p.locator('#sc-stage .sc-opt.ans').count()) === 1 && (await p.textContent('#sc-qfb')).length > 0, 'portal: Reveal answer marks the right answer and the class pick');
+    } else check(false, 'portal: lesson has a question slide');
     await p.click('#sc-close');
+    await p.evaluate(() => present('num4'));
+    const kinds = await p.evaluate(() => slides.map((x) => x.kind).join(','));
+    check(/text,q/.test(kinds) && kinds.indexOf('q') < kinds.lastIndexOf('text'), `portal: questions come after each part of the lesson (${kinds})`);
+    await p.click('#sc-next');
+    check((await p.locator('#sc-stage svg.g1a').count()) === 1, 'portal: Grade 1 Maths slides are animated');
+    await p.click('#sc-next'); await p.click('#sc-next');
+    if (await p.evaluate(() => slides[si].kind === 'q')) {
+      const a = await p.evaluate(() => slides[si].q.a);
+      await p.click('#sc-o-' + (a === 0 ? 1 : 0)); await p.click('#sc-reveal');
+      check((await p.textContent('#sc-why')).includes('Why not'), 'portal: a wrong pick gets an explanation of why it is wrong');
+      check((await p.locator('#sc-why svg.g1a').count()) === 1, 'portal: the explanation has an animation');
+    } else check(false, 'portal: a question follows the circle part of Shapes around us');
+    await p.click('#sc-close');
+    check(await p.isVisible('#reg-present') && await p.isVisible('#reg-end'), 'portal: register shows Back to the lesson and End class while class runs');
     await p.click('#tab-grades');
     check((await p.locator('#grade-rows .gb-card').count()) > 0, 'portal: gradebook lists each girl with her grades');
     await p.locator('#grade-rows .gb-toggle').first().click();

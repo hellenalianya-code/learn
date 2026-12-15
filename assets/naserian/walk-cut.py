@@ -3,7 +3,7 @@ B=json.load(open('boxes.json'))
 bg=cv2.imread('bg.png').astype(int)
 sky=np.median(bg,axis=1)  # per row colour
 SUB=[109, 100, 125]
-S=0.6; L,R,T,BOT=185,215,140,712
+S=1.0; L,R,T,BOT=185,215,140,712
 cw,ch=int((L+R)*S),int((BOT-T)*S)
 seq=list(range(20,46))+list(range(46,84))
 cells=[]; info=[]
@@ -35,7 +35,10 @@ for i in seq:
     n,lab,st,_=cv2.connectedComponentsWithStats(m)
     k=1+np.argmax(st[1:,cv2.CC_STAT_AREA]); m=((lab==k)*255).astype(np.uint8)
     a=cv2.GaussianBlur(m,(3,3),0)
-    rgba=np.dstack([f,a])
+    # clean the video's compression blocks, then a light sharpen so he matches the drawn Naserian
+    fc=cv2.fastNlMeansDenoisingColored(f,None,3,3,5,15)
+    bl=cv2.GaussianBlur(fc,(0,0),1.1); fc=cv2.addWeighted(fc,1.55,bl,-.55,0)
+    rgba=np.dstack([fc,a])
     pad=cv2.copyMakeBorder(rgba,0,0,400,400,cv2.BORDER_CONSTANT,value=(0,0,0,0))
     c=pad[T:BOT, hx-L+400:hx+R+400]
     c=cv2.resize(c,(cw,ch),interpolation=cv2.INTER_AREA)
@@ -44,7 +47,7 @@ cols=10; rows=(len(cells)+cols-1)//cols
 sheet=np.zeros((rows*ch,cols*cw,4),np.uint8)
 for j,c in enumerate(cells): sheet[(j//cols)*ch:(j//cols+1)*ch,(j%cols)*cw:(j%cols+1)*cw]=c
 cv2.imwrite('nas-walk.png',sheet)
-for q in (70,80):
+for q in (86,92):
     cv2.imwrite(f'nas-walk-{q}.webp',sheet,[cv2.IMWRITE_WEBP_QUALITY,q])
 hx=[float(x) for x in info]
 json.dump(dict(cw=cw,ch=ch,cols=cols,n=len(cells),loop=26,ax=L*S,foot=(695-T)*S,scale=S,hx=hx,front_h=B[82]['h']*S),open('walk.json','w'))

@@ -608,7 +608,6 @@ video.lesson-video { width: 100%; max-width: 100%; border-radius: var(--r); back
 .g1-title { position: relative; }
 .nas-sprite { position: absolute; z-index: 3; pointer-events: none; background-repeat: no-repeat; will-change: transform; }
 .g1t-art.sprite .g1t-walk { opacity: 0; }
-.g1t-walk { transition: opacity .2s; }
 .nas-sprite::after { content: ''; position: absolute; z-index: -1; left: calc(var(--fx) - var(--rx)); top: calc(var(--foot) - var(--ry)); width: calc(var(--rx) * 2); height: calc(var(--ry) * 2); border-radius: 50%; background: rgb(20 48 45 / .13); }
 .g1-end .g1t-ic { background: #7cc58b; color: #fff; font-weight: 900; }
 .g1e-conf { animation: g1eFall 3.2s linear infinite; }
@@ -4509,11 +4508,11 @@ const G1_INTRO = {
   num5: { hi: { en: 'Habari! I am Naserian. Today we will count from 1 to 20!', sw: 'Habari! Mimi ni Naserian. Leo tutahesabu kutoka 1 hadi 20!' },
     goals: [['n10', 'Count to 10 on our fingers', 'Hesabu hadi 10 kwa vidole'], ['n20', 'Make 11 to 20 with a bundle of ten', 'Unda 11 hadi 20 kwa kifurushi cha kumi'], ['n12', 'Count things by touching each one once', 'Hesabu vitu kwa kugusa kila kimoja mara moja']] },
 };
-// Naserian's walk-in: frames cut from Vivanet's animation of him (15 Dec 2026), in naserian-walk.webp.
+// Naserian's walk-in: frames cut from Vivanet's animation of him (15 Dec 2026), in naserian-walk-hd.webp.
 // One step cycle (loop frames) repeats until he reaches his place, then he slows, turns to the class and the drawn Naserian takes over.
 // hx: where his head was in each frame of the source video, so he moves exactly as far as his feet step (no sliding).
-const NAS_WALK = {"cw":240,"ch":343,"cols":10,"n":64,"loop":26,"ax":111.0,"foot":333.0,"scale":0.6,"hx":[223.2,242.5,261.8,279.6,297.8,313.7,328.0,341.1,356.6,371.7,386.8,402.6,421.7,440.6,460.3,478.6,498.0,514.5,528.9,541.4,554.8,567.5,580.5,593.6,609.0,625.1,649.1,665.7,681.9,698.0,714.6,729.6,743.9,756.2,766.7,776.0,787.0,798.1,808.7,818.0,832.6,840.0,845.4,848.7,850.7,852.0,853.6,856.0,860.2,866.0,871.7,870.1,874.9,879.9,883.2,887.3,890.6,893.5,894.9,896.0,896.2,896.2,895.7,895.1],"front_h":321.0,"fx":126.0,"ftop":12,"fbot":324,"fh":312};
-const nasWalkImg = new Image(); nasWalkImg.src = 'naserian-walk.webp';
+const NAS_WALK = {"cw":400,"ch":572,"cols":10,"n":64,"loop":26,"ax":185.0,"foot":555.0,"scale":1.0,"hx":[223.2,242.5,261.8,279.6,297.8,313.7,328.0,341.1,356.6,371.7,386.8,402.6,421.7,440.6,460.3,478.6,498.0,514.5,528.9,541.4,554.8,567.5,580.5,593.6,609.0,625.1,649.1,665.7,681.9,698.0,714.6,729.6,743.9,756.2,766.7,776.0,787.0,798.1,808.7,818.0,832.6,840.0,845.4,848.7,850.7,852.0,853.6,856.0,860.2,866.0,871.7,870.1,874.9,879.9,883.2,887.3,890.6,893.5,894.9,896.0,896.2,896.2,895.7,895.1],"front_h":535.0,"fx":210.0,"ftop":20,"fbot":541,"fh":521};
+const nasWalkImg = new Image(); nasWalkImg.src = 'naserian-walk-hd.webp';
 function nasWalkCan() { return nasWalkImg.complete && nasWalkImg.naturalWidth > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches; }
 function nasWalkIn(box, art, done) {
   const W = NAS_WALK, nas = art.querySelector('.g1t-nas');
@@ -4529,15 +4528,15 @@ function nasWalkIn(box, art, done) {
     seq = loop.concat(seq); x0 = loop[0].x;
   }
   const sp = el('div', 'nas-sprite'); sp.setAttribute('aria-hidden', 'true');
-  sp.style.setProperty('--fx', W.fx * k + 'px'); sp.style.setProperty('--foot', W.fbot * k + 'px'); sp.style.setProperty('--rx', 46 * k + 'px'); sp.style.setProperty('--ry', 7 * k + 'px');
+  sp.style.setProperty('--fx', W.fx * k + 'px'); sp.style.setProperty('--foot', W.fbot * k + 'px'); sp.style.setProperty('--rx', 712 * k + 'px'); sp.style.setProperty('--ry', 12 * k + 'px');
   Object.assign(sp.style, { left: left + 'px', top: top + 'px', width: cw + 'px', height: ch + 'px', backgroundImage: 'url(' + nasWalkImg.src + ')', backgroundSize: (W.cols * cw) + 'px auto' });
   box.append(sp);
   const pos = (f) => -(f % W.cols) * cw + 'px ' + -Math.floor(f / W.cols) * ch + 'px';
   const kf = seq.map((q, i) => ({ offset: i / seq.length, transform: 'translateX(' + q.x + 'px)', backgroundPosition: pos(q.f), easing: 'steps(1, end)' }));
   kf.push({ offset: 1, transform: 'translateX(0px)', backgroundPosition: pos(seq[seq.length - 1].f) });
   const ms = seq.length * 1000 / 24; sp.animate(kf, { duration: ms, fill: 'forwards' });
-  sp.style.transition = 'opacity .25s';
-  setTimeout(() => { art.classList.remove('sprite'); sp.style.opacity = '0'; setTimeout(() => sp.remove(), 320); done && done(); }, ms);
+  // same size, same spot: a clean switch to the drawn Naserian (a fade would show both at once)
+  setTimeout(() => { art.classList.remove('sprite'); sp.remove(); done && done(); }, ms);
   return ms;
 }
 // The real walk inside an SVG scene: the cut-out frames replace the drawn Naserian while he walks (flip = his facing group, feet at 0,0).
@@ -4548,7 +4547,7 @@ const nasH = () => -Math.min(...['body', 'legb', 'legf', 'hand'].map((k) => NAS_
 function nasSprSMIL(fps = NAS_FPS) {
   const W = NAS_WALK, u = nasH() / W.fh, rows = Math.ceil(W.n / W.cols), dur = (W.loop / fps).toFixed(3) + 's';
   const xs = [], ys = []; for (let f = 0; f < W.loop; f++) { xs.push(-(f % W.cols) * W.cw); ys.push(-Math.floor(f / W.cols) * W.ch); }
-  return '<ellipse cx="0" cy="0" rx="' + 46 * u + '" ry="' + 7 * u + '" fill="rgb(20 48 45 / .13)"/><svg x="' + -W.ax * u + '" y="' + -W.foot * u + '" width="' + W.cw * u + '" height="' + W.ch * u + '" viewBox="0 0 ' + W.cw + ' ' + W.ch + '"><image href="naserian-walk.webp" width="' + W.cols * W.cw + '" height="' + rows * W.ch + '">' +
+  return '<ellipse cx="0" cy="0" rx="' + 77 * u + '" ry="' + 12 * u + '" fill="rgb(20 48 45 / .13)"/><svg x="' + -W.ax * u + '" y="' + -W.foot * u + '" width="' + W.cw * u + '" height="' + W.ch * u + '" viewBox="0 0 ' + W.cw + ' ' + W.ch + '"><image href="naserian-walk-hd.webp" width="' + W.cols * W.cw + '" height="' + rows * W.ch + '">' +
     '<animate attributeName="x" calcMode="discrete" values="' + xs.join(';') + '" dur="' + dur + '" repeatCount="indefinite"/><animate attributeName="y" calcMode="discrete" values="' + ys.join(';') + '" dur="' + dur + '" repeatCount="indefinite"/></image></svg>';
 }
 // how far he walks per second (in his own height units) when stepping at fps
@@ -4557,7 +4556,7 @@ function nasSprWalk(flip) {
   const W = NAS_WALK, root = flip.querySelector('.nas'); if (!root || !nasWalkCan()) return null;
   const u = nasH() / W.fh, rows = Math.ceil(W.n / W.cols);
   const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'nas-spr');
-  g.innerHTML = '<ellipse cx="0" cy="0" rx="' + 46 * u + '" ry="' + 7 * u + '" fill="rgb(20 48 45 / .13)"/><svg x="' + -W.ax * u + '" y="' + -W.foot * u + '" width="' + W.cw * u + '" height="' + W.ch * u + '" viewBox="0 0 ' + W.cw + ' ' + W.ch + '"><image href="' + nasWalkImg.src + '" width="' + W.cols * W.cw + '" height="' + rows * W.ch + '"/></svg>';
+  g.innerHTML = '<ellipse cx="0" cy="0" rx="' + 77 * u + '" ry="' + 12 * u + '" fill="rgb(20 48 45 / .13)"/><svg x="' + -W.ax * u + '" y="' + -W.foot * u + '" width="' + W.cw * u + '" height="' + W.ch * u + '" viewBox="0 0 ' + W.cw + ' ' + W.ch + '"><image href="' + nasWalkImg.src + '" width="' + W.cols * W.cw + '" height="' + rows * W.ch + '"/></svg>';
   const img = g.querySelector('image'), show = (f) => { img.setAttribute('x', -(f % W.cols) * W.cw); img.setAttribute('y', -Math.floor(f / W.cols) * W.ch); };
   root.style.opacity = 0; flip.append(g);
   let f = 0, timer = setInterval(() => { show(f); f = (f + 1) % W.loop; }, 1000 / NAS_FPS); show(0);

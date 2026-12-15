@@ -1,0 +1,84 @@
+name: Make lesson videos
+
+# Makes narrated lesson videos (MP4) from the lessons' own pictures, with Naserian presenting,
+# saves them in teacher-portal/video/ and redeploys the site. The lesson page then shows the video.
+# Run it from Actions → "Make lesson videos" → Run workflow and type lesson ids (e.g. g1m24, g1m25),
+# or list lesson ids in teacher-portal/video/make.txt (one per line) and push.
+# The narration is recorded first with ElevenLabs (the same voice as the slides; needs the secret ELEVENLABS_API_KEY).
+on:
+  workflow_dispatch:
+    inputs:
+      lessons:
+        description: "Lesson ids, comma separated (blank = the ones in teacher-portal/video/make.txt)"
+        required: false
+      lang:
+        description: "en (English) or sw (Kiswahili)"
+        required: false
+        default: "en"
+  push:
+    branches: [main]
+    paths: ["teacher-portal/video/make.txt"]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: video
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Which lessons
+        id: which
+        run: |
+          ids="${{ inputs.lessons }}"
+          if [ -z "$ids" ]; then ids=$(grep -v '^#' teacher-portal/video/make.txt | tr -s ' \n' ',' | sed 's/^,//;s/,$//'); fi
+          echo "Lessons: $ids"
+          echo "ids=$ids" >> "$GITHUB_OUTPUT"
+      - name: Record the narration
+        run: node scripts/voice-build.mjs
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          VOICE_EN: ${{ vars.VOICE_EN || 'Xb7hH8MSUJpSbSDYk0k2' }}
+          VOICE_SW: ${{ vars.VOICE_SW || vars.VOICE_EN || 'Xb7hH8MSUJpSbSDYk0k2' }}
+          MODEL: ${{ vars.ELEVENLABS_MODEL || 'eleven_v4' }}
+          TUNING: ${{ vars.VOICE_TUNING }}
+          VIDEO_IDS: ${{ steps.which.outputs.ids }}
+          LESSON_IDS: ${{ steps.which.outputs.ids }}
+          MAX_CHARS: "20000"
+      - name: Film the videos
+        run: node scripts/lesson-video.mjs "${{ steps.which.outputs.ids }}"
+        env:
+          VIDEO_LANG: ${{ inputs.lang || 'en' }}
+      - name: Keep a copy with this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: lesson-videos
+          path: teacher-portal/video
+          retention-days: 14
+      - name: Commit the videos and narration
+        id: commit
+        run: |
+          git config user.name "hellenalianya-code"
+          git config user.email "352138320+hellenalianya-code@users.noreply.github.com"
+          git add teacher-portal/video teacher-portal/voice
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          git commit -m "Lesson videos: ${{ steps.which.outputs.ids }}"
+          for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push && break; sleep 5; done
+          git status -sb | head -1 | grep -qv ahead
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Redeploy the site with the videos
+        if: steps.commit.outputs.changed == 'true'
+        run: gh workflow run ci.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}

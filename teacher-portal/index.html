@@ -590,6 +590,9 @@ video.lesson-video { width: 100%; max-width: 100%; border-radius: var(--r); back
 .g1t-float { transform-box: fill-box; transform-origin: center; }
 .g1t-art svg { display: block; width: 100%; max-height: 70vh; overflow: visible; }
 .g1t-say { position: absolute; top: 2%; left: 0; right: 0; margin: 0 auto; width: fit-content; max-width: 92%; background: #fff; border: 3px solid #14302d; border-radius: 22px; padding: 12px 20px; font-weight: 800; font-size: clamp(1.05rem, 2vw, 1.5rem); color: #14302d; text-align: center; }
+.g1-end .g1t-ic { background: #7cc58b; color: #fff; font-weight: 900; }
+.g1e-conf { animation: g1eFall 3.2s linear infinite; }
+@keyframes g1eFall { from { transform: translateY(0) rotate(0); } to { transform: translateY(470px) rotate(540deg); } }
 .g1t-say::after { content: ''; position: absolute; left: 50%; bottom: -16px; border: 12px solid transparent; border-top: 16px solid #14302d; transform: translateX(-50%); }
 .prac { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 40px); align-items: center; }
 .prac .act-art svg { max-height: 60vh; }
@@ -3281,7 +3284,7 @@ function lessonRow(l, m) {
   const r = el('div', 'lesson-row'); const ttl = el('div', 'ttl');
   const open = el('button', null, l.title); open.type = 'button'; open.style.cssText = 'all:unset;cursor:pointer;font-weight:700;color:var(--ink)';
   open.addEventListener('click', () => openLesson(l.id));
-  ttl.append(open, el('span', 'small muted', `${FORMAT[lang][l.format]} · ${LANGS[lang][l.lang]} · ${l.min} ${t('min')}${videoUrls[l.id] ? ' · ▶ ' + t('hasVideo') : ''}`));
+  ttl.append(open, el('span', 'small muted', `${FORMAT[lang][l.format]} · ${LANGS[lang][l.lang]} · ${l.min} ${t('min')}${lessonVideo(l.id) ? ' · ▶ ' + t('hasVideo') : ''}`));
   const acts = el('div', 'acts');
   acts.append(btn(t('startClassBtn'), 'sm' + (m.area === 'well' ? ' rose' : ''), () => startClassFor(l.id)));
   if (l.format === 'Reading') acts.append(btn('♪ ' + t('listen'), 'ghost sm', (e) => toggleListen(l, e.currentTarget)));
@@ -3501,16 +3504,17 @@ function renderLesson(id) {
   const l = lesson(id), m = mod(l.mod), box = $('#lesson-detail'); box.replaceChildren();
   const chips = el('div', 'chips');
   chips.append(el('span', 'chip' + (m.area === 'well' ? ' well' : ''), lessonTag(l)), el('span', 'chip', FORMAT[lang][l.format]), el('span', 'chip line', LANGS[lang][l.lang]), el('span', 'chip line', `${l.min} ${t('min')}`));
-  if (videoUrls[id]) chips.append(el('span', 'chip av', '▶ ' + t('hasVideo')));
+  if (lessonVideo(id)) chips.append(el('span', 'chip av', '▶ ' + t('hasVideo')));
   let media;
   if (l.tl && tlHasMedia(l)) { media = tlMediaEl(l); }
-  else if (videoUrls[id]) { media = el('video', 'lesson-video'); media.controls = true; media.preload = 'metadata'; media.src = videoUrls[id]; media.setAttribute('playsinline', ''); }
+  else if (lessonVideo(id)) { media = el('video', 'lesson-video'); media.controls = true; media.preload = 'metadata'; media.src = lessonVideo(id); media.setAttribute('playsinline', ''); }
   else { media = el('div', 'media' + (m.area === 'well' ? ' well' : '')); media.append(el('b', null, l.title), el('span', null, t(l.format === 'Video' ? 'mediaV' : l.format === 'Audio' ? 'mediaA' : 'mediaR')), el('span', null, t('noVideoYet'))); }
   const acts = el('div', 'row'); acts.style.justifyContent = 'flex-start';
   acts.append(btn(t('startClassBtn'), m.area === 'well' ? 'rose' : '', () => startClassFor(l.id)));
   acts.append(btn('♪ ' + t('listen'), 'ghost', (e) => toggleListen(l, e.currentTarget)));
   acts.append(btn(videoUrls[id] ? t('replaceVideo') : '+ ' + t('addVideo'), 'ghost', () => { videoFor = id; $('#video-file').click(); }));
   if (videoUrls[id]) acts.append(btn(t('removeVideo'), 'ghost', () => removeVideo(id)));
+  else if (builtinVideo(id)) { const src = builtinVideo(id), k = btn('⬇ ' + t('tlKeep'), 'ghost', async () => { k.disabled = true; try { const b = await (await fetch(src)).blob(); await idbDo('readwrite', (st) => st.put(b, id)); videoUrls[id] = URL.createObjectURL(b); toast(t('tlKept')); renderLesson(id); } catch { k.disabled = false; toast(t('videoFail')); } }); acts.append(k); }
   const body = el('div', 'body-text'); body.id = 'lesson-body'; l.body.forEach((p) => body.append(el('p', null, p)));
   const qs = el('div', 'stack'); qs.append(el('h3', null, t('lessonQ')));
   const list = questions.filter((q) => q.lesson === id);
@@ -3531,7 +3535,7 @@ function vKey(langName, text) {
 function voiceFile(langName, text) { const k = vKey(langName, text); return VOICE && VOICE.files && VOICE.files[k] ? 'voice/' + VOICE.files[k] : null; }
 fetch('voice/manifest.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((m) => { VOICE = m; }).catch(() => {});
 // Every text the portal narrates, for recording (used by scripts/voice-build.mjs; not called by the page itself).
-window.lrVoiceTexts = function () {
+window.lrVoiceTexts = function (videoIds) {
   // each text also lists the modules it belongs to, so a recording run can do one module first
   const out = new Map(), add = (langName, text, mods, lessonId) => {
     if (!text || !String(text).trim()) return; const k = vKey(langName, text);
@@ -3549,6 +3553,7 @@ window.lrVoiceTexts = function () {
         if (COVERS[l.id]) add(l.lang, COVERS[l.id].goal(), m, id);
         SEED_Q.filter((q) => q.lesson === l.id).forEach((q) => { add(l.lang, q.text, m, id); q.opts.forEach((o, i) => add(l.lang, String.fromCharCode(65 + i) + '. ' + o, m, id)); });
         const a = actFor(l.id); if (a) { add(l.lang, tx(a.title), m, id); add(l.lang, t('actStartSlide'), m, id); }
+        if ((videoIds || []).includes(id)) window.lrVideoPlan(id).scenes.forEach((sc) => [...sc.lines, ...(sc.think ? [sc.think] : []), ...(sc.reveal || [])].forEach((x) => add(l.lang, x, m, id)));
       }
       for (const a of ACTIVITIES) {
         const m = [...new Set(a.lessons.map((id) => (LESSONS.find((l) => l.id === id) || {}).mod).filter(Boolean))];
@@ -3559,6 +3564,37 @@ window.lrVoiceTexts = function () {
     }
   } finally { lang = was; }
   return [...out.values()];
+};
+// ---- lesson videos ----
+// Made by scripts/lesson-video.mjs (Actions → "Make lesson videos"), listed in video/manifest.json: { videos: { "<lesson>": { en: "<file>.mp4", sw: … } } }.
+// They stream from the site; "Keep for offline" saves one on the device like a teacher's own video.
+let VIDEOS = {};
+fetch('video/manifest.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((m) => { if (m && m.videos) { VIDEOS = m.videos; if (user) { renderModules(); if (!$('#view-lesson').hidden && currentLesson) renderLesson(currentLesson); } } }).catch(() => {});
+function builtinVideo(id) { if (window.LR_FILM) return null; const v = VIDEOS[id]; const f = v && (v[lang] || v.en || v.sw); return f ? 'video/' + f : null; }
+function lessonVideo(id) { return videoUrls[id] || builtinVideo(id); }
+// What a lesson video shows and says, scene by scene (the filming script and the narration recorder both read this).
+window.lrVideoPlan = function (id) {
+  const l = lesson(id), Lt = (i) => String.fromCharCode(65 + i), scenes = [{ kind: 'title', lines: [g1Hi(l), LL('Watch, listen, and answer the questions with me!', 'Tazama, sikiliza, na ujibu maswali pamoja nami!')] }];
+  bodyWithQuestions(l).forEach((s) => {
+    if (s.kind === 'text') scenes.push({ kind: 'text', p: s.p, lines: [s.p] });
+    else if (s.q.type === 'mc') {
+      const n = s.q.opts.length, letters = s.q.opts.map((_, i) => Lt(i)), list = letters.slice(0, -1).join(', ') + LL(' or ', ' au ') + letters[n - 1];
+      const why = s.q.why ? pickLang(s.q.why)[s.q.a] : '';
+      scenes.push({ kind: 'q', qid: s.q.id, lines: [s.q.text, ...s.q.opts.map((o, i) => Lt(i) + '. ' + o)], think: LL('Think! Is it ' + list + '?', 'Fikiria! Ni ' + list + '?'),
+        reveal: [Lt(s.q.a) + '. ' + s.q.opts[s.q.a] + '! ' + String(why || '').replace(/^(Yes|Ndiyo)! /, '')] });
+    }
+  });
+  scenes.push({ kind: 'end', lines: [LL('Well done, explorers! Today we learned: ', 'Hongera, wavumbuzi! Leo tumejifunza: ') + l.title + '. Kwaheri!'] });
+  return { id, lang, title: l.title, scenes };
+};
+// Filming: show one scene of the plan on the classroom screen.
+window.lrVideoShow = function (id, k, revealed) {
+  const plan = window.lrVideoPlan(id), sc = plan.scenes[k], l = lesson(id), st = $('#sc-stage');
+  if (k === 0 || !scLesson || scLesson.id !== id || $('#screen').hidden) present(id);
+  if (sc.kind === 'title') { si = 0; drawSlide(); return; }
+  if (sc.kind === 'end') { st.replaceChildren(g1End(l)); return; }
+  const i = slides.findIndex((s) => sc.kind === 'text' ? s.kind === 'text' && s.p === sc.p : s.kind === 'q' && s.q.id === sc.qid);
+  si = i; if (sc.kind === 'q') slides[i].shown = !!revealed; drawSlide();
 };
 // Lesson titles for the recording page (record.html)
 window.lrVoiceLessons = () => LESSONS.map((l) => ({ id: l.id, mod: l.mod, title: l.title, lang: l.lang, grade: l.grade }));
@@ -4436,6 +4472,7 @@ const G1_INTRO = {
   num5: { hi: { en: 'Habari! I am Naserian. Today we will count from 1 to 20!', sw: 'Habari! Mimi ni Naserian. Leo tutahesabu kutoka 1 hadi 20!' },
     goals: [['n10', 'Count to 10 on our fingers', 'Hesabu hadi 10 kwa vidole'], ['n20', 'Make 11 to 20 with a bundle of ten', 'Unda 11 hadi 20 kwa kifurushi cha kumi'], ['n12', 'Count things by touching each one once', 'Hesabu vitu kwa kugusa kila kimoja mara moja']] },
 };
+function g1Hi(l) { return G1_INTRO[l.id] ? pickLang(G1_INTRO[l.id].hi) : LL('Habari! I am Naserian. Today: ', 'Habari! Mimi ni Naserian. Leo: ') + l.title + '!'; }
 function g1Title(l, eb) {
   const I = G1_INTRO[l.id] || { hi: { en: 'Habari! I am Naserian. Today: ' + l.title + '!', sw: 'Habari! Mimi ni Naserian. Leo: ' + l.title + '!' }, goals: l.body.slice(0, 3).map((p, i) => ['n' + (i + 1), p, p]) }, box = el('div', 'g1-title');
   const txt = el('div', 'g1t-txt'); txt.append(el('span', 'eyebrow', eb), el('h2', null, l.title), el('p', 'g1t-with', LL('With ' + EXPLORER + ', our explorer', 'Pamoja na ' + EXPLORER + ', mvumbuzi wetu')));
@@ -4447,6 +4484,17 @@ function g1Title(l, eb) {
   if (I) { const say = el('p', 'g1t-say'); say.textContent = pickLang(I.hi); art.append(say); }
   setTimeout(() => { const n = art.querySelector('.nas'); if (n && art.isConnected) n.setAttribute('class', 'nas cheer'); }, 1700);
   setTimeout(() => { const n = art.querySelector('.nas'); if (n && art.isConnected) n.setAttribute('class', 'nas idle'); }, 4200);
+  box.append(txt, art); return box;
+}
+// Last page of a lesson video: Naserian cheers and the lesson's parts are ticked off.
+function g1End(l) {
+  const box = el('div', 'g1-title g1-end'), txt = el('div', 'g1t-txt');
+  txt.append(el('span', 'eyebrow', LL('Well done!', 'Hongera!')), el('h2', null, LL('Today we learned', 'Leo tumejifunza')));
+  const ul = el('ul', 'g1t-goals'); l.body.forEach((p, i) => { const li = el('li'); li.style.animationDelay = (.6 + i * .45) + 's'; li.append(el('span', 'g1t-ic', '✓'), el('span', null, p)); ul.append(li); }); txt.append(ul);
+  const art = el('div', 'g1t-art');
+  art.innerHTML = '<svg viewBox="0 0 420 430" role="img" aria-label="' + escX(EXPLORER) + '">' + Array.from({ length: 18 }, (_, i) => '<rect class="g1e-conf" x="' + (20 + (i * 53) % 380) + '" y="-20" width="10" height="16" rx="2" fill="' + ['#f2a33a', '#7cc58b', '#e0604f', '#4d9de0', '#f6d55c'][i % 5] + '" style="animation-delay:' + ((i * .37) % 2.4).toFixed(2) + 's"/>').join('') +
+    '<ellipse cx="215" cy="418" rx="110" ry="12" fill="rgb(20 48 45 / .12)"/><g class="g1t-nas">' + nasAt(215, 416, 1.62, 'cheer', -1) + '</g></svg>';
+  const say = el('p', 'g1t-say'); say.textContent = LL('Well done, explorers! Kwaheri!', 'Hongera, wavumbuzi! Kwaheri!'); art.append(say);
   box.append(txt, art); return box;
 }
 // The lesson's activity, as ordinary lesson slides: the class picks, the teacher reveals, Naserian reacts. Saved like an activity run.
@@ -4561,7 +4609,7 @@ function present(id) {
   if (id === 'num4') HUNT.reset();
   stopSpeech();
   const l = lesson(id); scLesson = l; const m = mod(l.mod);
-  slides = [{ kind: 'title' }, ...(l.tl && tlHasMedia(l) ? [{ kind: 'embed' }] : videoUrls[id] ? [{ kind: 'video' }] : []), ...bodyWithQuestions(l),  ...(actFor(id) ? [{ kind: 'act' }] : [])];
+  slides = [{ kind: 'title' }, ...(l.tl && tlHasMedia(l) ? [{ kind: 'embed' }] : lessonVideo(id) ? [{ kind: 'video' }] : []), ...bodyWithQuestions(l),  ...(actFor(id) ? [{ kind: 'act' }] : [])];
   if (isG1(lesson(id)) && actFor(id)) slides = [...slides.filter((x) => x.kind !== 'act'), ...actFor(id).steps.map((_, i) => ({ kind: 'prac', i, pick: null, shown: false }))];
   if (id === 'num4') { const i = slides.findIndex((x) => x.kind === 'text'); if (i > 0) { slides[i].pic = () => HUNT.build(['school']); slides.splice(i + 1, 0, { kind: 'text', p: LL('Shapes are at home and at the market too. Twende, let us go and look!', 'Maumbo yako nyumbani na sokoni pia. Twende tukaangalie!'), pic: () => HUNT.build(['home', 'market']) }); } }
   si = 0; $('#screen').classList.toggle('well', m.area === 'well'); $('#screen').hidden = false;
@@ -4584,11 +4632,11 @@ function drawSlide() {
   $('#sc-voice').textContent = t(narrate ? 'narrOn' : 'narrOff');
   if (s.kind === 'title') {
     const eb = `${FORMAT[lang][l.format]} · ${LANGS[lang][l.lang]} · ${l.min} ${t('min')}${m.minAge ? ' · ' + t('age15') : ''}`, cov = lessonCover(l, eb);
-    if (isG1(l) && !videoUrls[l.id]) st.append(g1Title(l, `${lessonTag(l)} · ${l.min} ${t("min")}`));
-    else if (cov) { st.append(cov); if (videoUrls[l.id]) cov.querySelector('.sc-cover-txt').append(el('p', 'muted', t('videoNext'))); }
-    else st.append(el('span', 'eyebrow', eb), el('h2', null, l.title), el('p', 'big', videoUrls[l.id] || (l.tl && tlHasMedia(l)) ? t('videoNext') : l.tl ? '' : t('mediaFile')));
+    if (isG1(l)) st.append(g1Title(l, `${lessonTag(l)} · ${l.min} ${t("min")}`));
+    else if (cov) { st.append(cov); if (lessonVideo(l.id)) cov.querySelector('.sc-cover-txt').append(el('p', 'muted', t('videoNext'))); }
+    else st.append(el('span', 'eyebrow', eb), el('h2', null, l.title), el('p', 'big', lessonVideo(l.id) || (l.tl && tlHasMedia(l)) ? t('videoNext') : l.tl ? '' : t('mediaFile')));
   } else if (s.kind === 'video') {
-    const v = el('video'); v.controls = true; v.src = videoUrls[l.id]; v.setAttribute('playsinline', ''); st.append(v);
+    const v = el('video'); v.controls = true; v.src = lessonVideo(l.id); v.setAttribute('playsinline', ''); st.append(v);
   } else if (s.kind === 'embed') {
     st.append(tlMediaEl(l, true));
   } else if (s.kind === 'prac') {

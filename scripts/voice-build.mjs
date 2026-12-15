@@ -11,6 +11,9 @@
 //   MODULES             record only these modules first, e.g. "kis" (Kiswahili) or "kis,lit"; blank = everything
 //   TUNING              voice settings, e.g. "speed=0.9,stability=0.6,similarity=0.8,style=0.1" (blank = the voice's own)
 //                       speed <1 is slower; stability 0–1 (higher = steadier); similarity 0–1; style 0–1. Changing it re-records.
+//   VIDEO_IDS           also record the narration of these lessons' videos, e.g. "g1m24" (videos already made, listed in
+//                       teacher-portal/video/manifest.json, are always kept)
+//   LESSON_IDS          record only these lessons' lines, e.g. "g1m24"; blank = everything
 //   DRY_RUN=1           only count what would be recorded; no key needed
 import { chromium } from 'playwright';
 import fs from 'fs';
@@ -35,13 +38,16 @@ for (const part of (env.TUNING || '').split(',').map((x) => x.trim()).filter(Boo
 }
 if (TUNE.speed !== undefined && (TUNE.speed < 0.7 || TUNE.speed > 1.2)) { console.error('TUNING: speed must be between 0.7 and 1.2'); process.exit(1); }
 const ONLY = (env.MODULES || '').split(',').map((x) => x.trim()).filter(Boolean);
+const LESSON_IDS = (env.LESSON_IDS || '').split(',').map((x) => x.trim()).filter(Boolean);
+const VMF = path.join(ROOT, 'teacher-portal', 'video', 'manifest.json');
+const VIDEO_IDS = [...new Set([...(env.VIDEO_IDS || '').split(',').map((x) => x.trim()).filter(Boolean), ...(fs.existsSync(VMF) ? Object.keys(JSON.parse(fs.readFileSync(VMF, 'utf8')).videos || {}) : [])])];
 
 if (!DRY && !KEY) { console.error('ELEVENLABS_API_KEY is not set. Add it under Settings → Secrets and variables → Actions.'); process.exit(1); }
 if (!DRY && !VOICE.en) { console.error('No voice ID. Set VOICE_EN (the Voice ID from the ElevenLabs Voice Library).'); process.exit(1); }
 
 // 1. Every text the portal narrates, straight from the page (window.lrVoiceTexts), so this list never drifts from the app.
 async function texts() {
-  const b = await chromium.launch(); const ctx = await b.newContext();
+  const b = await chromium.launch(process.env.PW_CHROME ? { executablePath: process.env.PW_CHROME } : {}); const ctx = await b.newContext();
   await ctx.addInitScript(() => { window.LR_DEMO = true; });
   await ctx.route('**/*', (r) => {
     const u = new URL(r.request().url());
@@ -53,7 +59,7 @@ async function texts() {
   const p = await ctx.newPage();
   await p.goto('http://lr.test/teacher-portal/'); await p.fill('#u', 'user1'); await p.fill('#p', '1234'); await p.click('#login-btn');
   await p.waitForFunction(() => typeof window.lrVoiceTexts === 'function');
-  const list = await p.evaluate(() => window.lrVoiceTexts());
+  const list = await p.evaluate((v) => window.lrVoiceTexts(v), VIDEO_IDS);
   const lessons = await p.evaluate(() => (window.lrVoiceLessons ? window.lrVoiceLessons() : []));
   await b.close(); return { list, lessons };
 }
@@ -84,8 +90,9 @@ const sig = (lang) => `${VOICE[lang]}|${MODEL}|${FORMAT}` + (tuneSig ? '|' + tun
 // A person's own recording (made "human:…", from scripts/voice-import.mjs) is never replaced by a machine voice.
 const human = (it) => String(old.made[it.key] || '').startsWith('human:') && old.files[it.key] && fs.existsSync(path.join(OUT, old.files[it.key]));
 const have = (it) => human(it) || old.files[it.key] && fs.existsSync(path.join(OUT, old.files[it.key])) && (DRY && !VOICE.en ? true : old.made[it.key] === sig(it.lang));
-const todo = list.filter((it) => !have(it) && (!ONLY.length || (it.mods || []).some((m) => ONLY.includes(m))));
+const todo = list.filter((it) => !have(it) && (!ONLY.length || (it.mods || []).some((m) => ONLY.includes(m))) && (!LESSON_IDS.length || (it.lessons || []).some((l) => LESSON_IDS.includes(l))));
 if (ONLY.length) console.log(`Only modules: ${ONLY.join(', ')}.`);
+if (LESSON_IDS.length) console.log(`Only lessons: ${LESSON_IDS.join(', ')}.`);
 const total = list.reduce((a, it) => a + it.text.length, 0), todoChars = todo.reduce((a, it) => a + it.text.length, 0);
 console.log(`${list.length} narrated texts (${total} characters). Already recorded: ${list.filter(have).length}. To record: ${todo.length} (${todoChars} characters).`);
 if (DRY) { console.log('Dry run: nothing sent.'); process.exit(0); }

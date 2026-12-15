@@ -68,6 +68,10 @@ try {
       check(n1 === 33, `portal: Grade 1 Maths has the whole year: ${n1} lessons`);
       const bad = await p.evaluate(() => LESSONS.filter((l) => l.mod === 'num' && l.grade === 1 && l.id.startsWith('g1m')).filter((l) => !G1V[l.id] || G1V[l.id].length !== l.body.length || questions.filter((q) => q.lesson === l.id).length !== 3).map((l) => l.id));
       check(!bad.length, 'portal: every new Grade 1 lesson has a picture for each part and 3 questions' + (bad.length ? ' (missing: ' + bad.join(', ') + ')' : ''));
+      const vp = await p.evaluate(() => { const pl = lrVideoPlan('g1m24'); return pl.scenes.map((x) => x.kind).join(',') + '|' + pl.scenes[2].reveal[0]; });
+      check(vp.startsWith('title,text,q,text,text,q,text,q,end|C. A bus! A bus is much longer'), 'portal: a lesson video plan has the intro, each part, each question with its answer, and the end (' + vp.slice(0, 60) + ')');
+      const vl = await p.evaluate(() => { VIDEOS = { g1m24: { en: 'g1m24-en.mp4' } }; const n = lrVoiceTexts(['g1m24']).length - lrVoiceTexts().length; renderLesson('g1m24'); const v = document.querySelector('#lesson-detail video'); const r = [n, v && v.getAttribute('src'), [...document.querySelectorAll('#lesson-detail .btn')].some((b) => b.textContent.includes('Keep for offline'))]; VIDEOS = {}; return r; });
+      check(vl[0] > 5 && vl[1] === 'video/g1m24-en.mp4' && vl[2], 'portal: a made lesson video shows on the lesson page with Keep for offline, and its narration is listed for recording (' + JSON.stringify(vl) + ')');
     }
     check(/prac,prac,prac,prac$/.test(kinds) && !kinds.includes('act') && (await p.evaluate(() => actFor('num4').id)) === 'm-shapes', 'portal: the shapes activity runs inside the lesson as practice slides');
     await p.click('#sc-next');

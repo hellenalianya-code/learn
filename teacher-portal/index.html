@@ -574,6 +574,48 @@ video.lesson-video { width: 100%; max-width: 100%; border-radius: var(--r); back
   @keyframes nasNo { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
   @keyframes nasPoint { 0%, 100% { transform: rotate(calc(var(--pt, -100deg) - var(--r0, 0deg))); } 50% { transform: rotate(calc(var(--pt, -100deg) - var(--r0, 0deg) + 7deg)); } }
 }
+/* Grade 1 Maths: full-page slides, Naserian's opening, practice slides */
+.screen-stage.g1wide { max-width: min(1560px, 96vw); }
+.g1wide .sc-vis.g1v { grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr); }
+.g1wide .sc-vis.g1v .sc-pic svg { max-height: 68vh; }
+.g1wide .sc-vis.g1v p.big { font-size: clamp(1.2rem, 2.4vw, 2.1rem); }
+.g1-title { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 48px); align-items: center; min-height: 66vh; }
+.g1-title h2 { font-size: clamp(2.2rem, 6vw, 4.6rem); margin: 6px 0 4px; }
+.g1t-with { font-size: clamp(1.1rem, 2.2vw, 1.6rem); font-weight: 700; color: #8a2f1c; margin: 0 0 18px; }
+.g1t-goals { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.g1t-goals li { display: flex; align-items: center; gap: 14px; background: rgb(255 255 255 / .86); border-radius: 18px; padding: 12px 18px; font-size: clamp(1.05rem, 2vw, 1.45rem); font-weight: 700; color: #14302d; box-shadow: 0 4px 14px rgb(20 48 45 / .1); }
+.g1t-ic { flex: none; width: 46px; height: 46px; border-radius: 50%; background: #fdf3dc; display: grid; place-items: center; }
+.g1t-ic b { font-size: 1.15rem; color: #1f7a4d; }
+.g1t-art { position: relative; }
+.g1t-float { transform-box: fill-box; transform-origin: center; }
+.g1t-art svg { display: block; width: 100%; max-height: 70vh; overflow: visible; }
+.g1t-say { position: absolute; top: 2%; left: 0; right: 0; margin: 0 auto; width: fit-content; max-width: 92%; background: #fff; border: 3px solid #14302d; border-radius: 22px; padding: 12px 20px; font-weight: 800; font-size: clamp(1.05rem, 2vw, 1.5rem); color: #14302d; text-align: center; }
+.g1t-say::after { content: ''; position: absolute; left: 50%; bottom: -16px; border: 12px solid transparent; border-top: 16px solid #14302d; transform: translateX(-50%); }
+.prac { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 40px); align-items: center; }
+.prac .act-art svg { max-height: 60vh; }
+.prac-r h2 { font-size: clamp(1.4rem, 3vw, 2.3rem); margin: 0 0 14px; }
+.prac-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.prac-opt { all: unset; box-sizing: border-box; cursor: pointer; background: #fff; border: 3px solid rgb(20 48 45 / .18); border-radius: 18px; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 800; font-size: clamp(1rem, 1.8vw, 1.3rem); color: #14302d; text-align: center; }
+.prac-opt .act-ico svg { width: 100%; max-height: 90px; }
+.prac-opt[aria-pressed="true"] { border-color: #2f6fd1; background: #e4eefc; }
+.prac-opt.ans { border-color: #1f7a4d; background: #e2f5e9; } .prac-opt.no { border-color: #b3261e; background: #fbe3e1; }
+.prac-opt:focus-visible { outline: 3px solid #136f63; outline-offset: 3px; }
+.prac-opt:disabled { cursor: default; }
+.prac-nas { display: flex; align-items: flex-end; gap: 6px; margin: 10px 0; }
+.prac-nas svg { width: clamp(70px, 8vw, 110px); flex: none; overflow: visible; }
+.prac-say { margin: 0 0 30px; background: #fff; border: 3px solid #14302d; border-radius: 18px 18px 18px 4px; padding: 10px 16px; font-weight: 800; font-size: clamp(1rem, 1.8vw, 1.3rem); color: #14302d; }
+.prac-why { background: rgb(255 255 255 / .9); border-radius: 18px; padding: 12px 16px; margin-bottom: 10px; }
+.prac-why p { margin: 0 0 6px; font-size: clamp(1rem, 1.8vw, 1.3rem); } .prac-done { font-weight: 800; color: #1f7a4d; }
+@media (max-width: 760px), (orientation: portrait) { .g1-title, .prac { grid-template-columns: 1fr; } .g1wide .sc-vis.g1v { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: no-preference) {
+  .g1t-walk { animation: g1tWalk 1.7s ease-out both; }
+  .g1t-float { animation: g1tFloat 4s ease-in-out infinite; }
+  .g1t-say { animation: huntPop .45s 1.8s cubic-bezier(.3, 1.6, .5, 1) both; }
+  .g1t-goals li { animation: g1tIn .5s ease-out both; }
+  @keyframes g1tWalk { from { transform: translateX(420px); } }
+  @keyframes g1tFloat { 50% { transform: translateY(-14px) rotate(6deg); } }
+  @keyframes g1tIn { from { opacity: 0; transform: translateX(-24px); } }
+}
 /* Grade 1 shape hunt */
 .sc-vis.hunt-vis { grid-template-columns: 1fr; gap: 10px; }
 .sc-vis.hunt-vis p.big { order: -1; font-size: clamp(1.05rem, 2.2vw, 1.6rem); margin: 0; }
@@ -4161,10 +4203,79 @@ const HUNT = (() => {
     return box;
   }
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-  return { build, reset, SCENES, KIND };
+  return { build, reset, SCENES, KIND, icon };
 })();
 function g1Pic(lessonId, idx) { const f = motionOK() && G1.lessons[lessonId] && G1.lessons[lessonId][idx]; if (!f) return null; const d = el('div', 'sc-pic g1'); d.innerHTML = f(); restartSvg(d); return d; }
 function nasFace36() { const b = NAS_IMG.body, id = 'nf' + (++nasN); return '<svg class="hunt-face" viewBox="-27 -216 54 54" width="30" height="30" aria-hidden="true"><clipPath id="' + id + '"><circle cx="0" cy="-189" r="26"/></clipPath><circle cx="0" cy="-189" r="26" fill="#fde9c4"/><image clip-path="url(#' + id + ')" href="' + b.src + '" x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" preserveAspectRatio="none"/></svg>'; }
+// Naserian opens each Grade 1 Maths lesson: he walks in, waves and says what we will learn today
+const G1_INTRO = {
+  num4: { hi: { en: 'Habari! I am Naserian. Today we will learn about shapes!', sw: 'Habari! Mimi ni Naserian. Leo tutajifunza kuhusu maumbo!' },
+    goals: [['triangle', 'Find shapes at school, at home and at the market', 'Tafuta maumbo shuleni, nyumbani na sokoni'], ['square', 'Count sides and corners', 'Hesabu pande na pembe'], ['circle', 'Draw a circle, a triangle, a square and a rectangle', 'Chora duara, pembetatu, mraba na mstatili']] },
+  num5: { hi: { en: 'Habari! I am Naserian. Today we will count from 1 to 20!', sw: 'Habari! Mimi ni Naserian. Leo tutahesabu kutoka 1 hadi 20!' },
+    goals: [['n10', 'Count to 10 on our fingers', 'Hesabu hadi 10 kwa vidole'], ['n20', 'Make 11 to 20 with a bundle of ten', 'Unda 11 hadi 20 kwa kifurushi cha kumi'], ['n12', 'Count things by touching each one once', 'Hesabu vitu kwa kugusa kila kimoja mara moja']] },
+};
+function g1Title(l, eb) {
+  const I = G1_INTRO[l.id], box = el('div', 'g1-title');
+  const txt = el('div', 'g1t-txt'); txt.append(el('span', 'eyebrow', eb), el('h2', null, l.title), el('p', 'g1t-with', LL('With ' + EXPLORER + ', our explorer', 'Pamoja na ' + EXPLORER + ', mvumbuzi wetu')));
+  if (I) { const ul = el('ul', 'g1t-goals'); ul.setAttribute('aria-label', LL('Today we will', 'Leo tuta')); I.goals.forEach(([ic, en, sw], i) => { const li = el('li'); li.style.animationDelay = (1.9 + i * .35) + 's'; const b = el('span', 'g1t-ic'); b.innerHTML = /^n/.test(ic) ? '<b>' + ic.slice(1) + '</b>' : HUNT.icon(ic, 34); li.append(b, el('span', null, LL(en, sw))); ul.append(li); }); txt.append(ul); }
+  const art = el('div', 'g1t-art'), shapes = ['circle', 'triangle', 'square', 'rectangle'];
+  art.innerHTML = '<svg viewBox="0 0 420 430" role="img" aria-label="' + escX(EXPLORER) + '">' +
+    shapes.map((k, i) => '<g class="g1t-float" style="animation-delay:' + (-i * 1.3) + 's"><g transform="translate(' + [40, 330, 60, 320][i] + ' ' + [70, 60, 250, 230][i] + ') scale(2)">' + HUNT.icon(k, 30).replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</g></g>').join('') +
+    '<ellipse cx="215" cy="418" rx="110" ry="12" fill="rgb(20 48 45 / .12)"/><g class="g1t-walk"><g class="g1t-nas">' + nasAt(215, 416, 1.62, 'walk', -1) + '</g></g></svg>';
+  if (I) { const say = el('p', 'g1t-say'); say.textContent = pickLang(I.hi); art.append(say); }
+  setTimeout(() => { const n = art.querySelector('.nas'); if (n && art.isConnected) n.setAttribute('class', 'nas cheer'); }, 1700);
+  setTimeout(() => { const n = art.querySelector('.nas'); if (n && art.isConnected) n.setAttribute('class', 'nas idle'); }, 4200);
+  box.append(txt, art); return box;
+}
+// The lesson's activity, as ordinary lesson slides: the class picks, the teacher reveals, Naserian reacts. Saved like an activity run.
+function drawPrac(l, s, st) {
+  const a = actFor(l.id), step = a.steps[s.i], n = a.steps.length, Lt = (i) => String.fromCharCode(65 + i);
+  s.order ||= shuffle(step.opts);
+  st.append(el('span', 'eyebrow', '★ ' + LL('Practise with ' + EXPLORER, 'Tujizoeze na ' + EXPLORER) + ' · ' + t('step') + ' ' + (s.i + 1) + ' / ' + n));
+  const main = el('div', 'prac'), right = el('div', 'prac-r');
+  main.append(artBox(s.shown ? a.scenes[s.i]() : step.ask ? step.ask() : s.i === 0 ? a.start() : a.scenes[s.i - 1](), s.shown), right);
+  right.append(el('h2', null, tx(step.q)));
+  const opts = el('div', 'prac-opts'); opts.setAttribute('role', 'group');
+  const right_ = s.order.findIndex((o) => o.ok);
+  s.order.forEach((o, i) => {
+    const b = el('button', 'prac-opt'); b.type = 'button'; b.id = 'pr-o-' + i; b.setAttribute('aria-pressed', String(s.pick === i));
+    if (ACT_ICONS[o.k]) { const ico = el('span', 'act-ico'); ico.innerHTML = actIcon(o.k); b.append(ico); }
+    b.append(el('span', 'prac-t', Lt(i) + '. ' + tx(o)));
+    if (s.shown && o.ok) b.classList.add('ans'); else if (s.shown && i === s.pick) b.classList.add('no');
+    b.disabled = s.shown; b.addEventListener('click', () => { s.pick = s.pick === i ? null : i; drawSlide(); $('#pr-o-' + i)?.focus(); });
+    opts.append(b);
+  });
+  right.append(opts);
+  const nasBox = el('div', 'prac-nas'), say = el('p', 'prac-say');
+  const pose = !s.shown ? 'idle' : s.pick === right_ ? 'cheer' : s.pick == null ? 'point' : 'no';
+  nasBox.innerHTML = '<svg viewBox="-70 -232 150 240" aria-hidden="true">' + NAS(pose, -60) + '</svg>';
+  if (!s.shown) {
+    say.textContent = s.pick == null ? LL('What do you think? Choose an answer!', 'Unafikiri nini? Chagua jibu!') : LL('You chose ' + Lt(s.pick) + '. Let us see!', 'Umechagua ' + Lt(s.pick) + '. Tuone!');
+    const rv = btn(t('reveal'), 'sun', () => revealPrac(l, s)); rv.id = 'pr-reveal'; nasBox.append(say); right.append(nasBox, rv);
+  } else {
+    const why = el('div', 'prac-why');
+    if (s.pick != null && s.pick !== right_) { const w = el('p', 'sc-why-no'); w.append(el('b', null, t('scWhyNot').replace('{x}', Lt(s.pick)) + ' '), document.createTextNode(tx(step.hint))); why.append(w); }
+    const ok = el('p', 'sc-why-ok'); ok.append(el('b', null, '✓ '), document.createTextNode(tx(step.cap))); why.append(ok);
+    if (s.i === n - 1) why.append(el('p', 'prac-done', '★ ' + tx(a.done)));
+    say.textContent = s.pick === right_ ? LL('Yes! We did it!', 'Ndiyo! Tumeweza!') : s.pick == null ? LL('Here is the answer!', 'Hili ndilo jibu!') : LL('Hmm… let us look again.', 'Mmm… tuangalie tena.');
+    nasBox.append(say);
+    const again = btn(t('scAgain'), 'ghost', () => { s.shown = false; s.pick = null; drawSlide(); }); again.id = 'pr-again';
+    right.append(nasBox, why, again);
+  }
+  st.append(main);
+}
+function revealPrac(l, s) {
+  const a = actFor(l.id), step = a.steps[s.i], picked = s.pick != null ? s.order[s.pick] : null;
+  s.shown = true;
+  const sid = regId && regSession() && regSession().lesson === l.id ? regId : null;
+  if (sid) {
+    if (!pracRun || pracRun.act !== a.id) { pracRun = { id: 'ar' + Date.now(), act: a.id, lesson: l.id, session: sid, mode: 'class', girl: null, at: new Date().toISOString(), end: null, steps: a.steps.map(() => ({ wrong: [], ok: false })), completed: false }; actRuns.push(pracRun); }
+    const r = pracRun.steps[s.i]; if (picked && !picked.ok && !r.wrong.includes(picked.k)) r.wrong.push(picked.k); r.ok = true;
+    pracRun.completed = pracRun.steps.every((x) => x.ok); pracRun.end = new Date().toISOString(); saveRuns();
+  }
+  drawSlide();
+  if (narrate) speak([...(picked && !picked.ok ? [tx(step.hint)] : []), tx(step.cap)], l.lang);
+}
 function g1Explain(qid) { const f = G1.explain[qid]; if (!f) return null; const d = el('div', 'sc-pic g1 sc-xpic'); d.innerHTML = f(); restartSvg(d); return d; }
 
 // ---- classroom scenes ----
@@ -4220,11 +4331,16 @@ function bodyWithQuestions(l) {
   qs.forEach((q, k) => { const i = Number.isInteger(q.after) ? Math.min(Math.max(q.after, 0), B - 1) : Math.max(0, Math.min(B - 1, Math.round((k + 1) * (B - 1) / qs.length))); (at[i] ||= []).push(q); });
   return l.body.flatMap((p, i) => [{ kind: 'text', p }, ...(at[i] || []).map(qSlide)]);
 }
+const G1_LESSONS = ['num4', 'num5'];
+const isG1 = (l) => !!l && G1_LESSONS.includes(l.id);
+let pracRun = null;
 function present(id) {
+  pracRun = null;
   if (id === 'num4') HUNT.reset();
   stopSpeech();
   const l = lesson(id); scLesson = l; const m = mod(l.mod);
   slides = [{ kind: 'title' }, ...(l.tl && tlHasMedia(l) ? [{ kind: 'embed' }] : videoUrls[id] ? [{ kind: 'video' }] : []), ...bodyWithQuestions(l),  ...(actFor(id) ? [{ kind: 'act' }] : [])];
+  if (G1_LESSONS.includes(id) && actFor(id)) slides = [...slides.filter((x) => x.kind !== 'act'), ...actFor(id).steps.map((_, i) => ({ kind: 'prac', i, pick: null, shown: false }))];
   if (id === 'num4') { const i = slides.findIndex((x) => x.kind === 'text'); if (i > 0) { slides[i].pic = () => HUNT.build(['school']); slides.splice(i + 1, 0, { kind: 'text', p: LL('Shapes are at home and at the market too. Twende, let us go and look!', 'Maumbo yako nyumbani na sokoni pia. Twende tukaangalie!'), pic: () => HUNT.build(['home', 'market']) }); } }
   si = 0; $('#screen').classList.toggle('well', m.area === 'well'); $('#screen').hidden = false;
   if (!presented.includes(id)) { presented.push(id); save(); }
@@ -4232,31 +4348,35 @@ function present(id) {
 }
 function askOne(q) { const l = lesson(q.lesson); scLesson = l; slides = [{ kind: 'q', q, shown: false, pick: null }]; si = 0; $('#screen').classList.toggle('well', mod(l.mod).area === 'well'); $('#screen').hidden = false; drawSlide(); }
 function slideText(s) {
-  if (s.kind === 'title') return COVERS[scLesson.id] ? [scLesson.title, COVERS[scLesson.id].goal()] : [scLesson.title];
+  if (s.kind === 'title') return isG1(scLesson) && G1_INTRO[scLesson.id] ? [pickLang(G1_INTRO[scLesson.id].hi)] : COVERS[scLesson.id] ? [scLesson.title, COVERS[scLesson.id].goal()] : [scLesson.title];
   if (s.kind === 'video' || s.kind === 'embed') return [];
   if (s.kind === 'act') return [tx(actFor(scLesson.id).title), t('actStartSlide')];
   if (s.kind === 'text') return [s.p];
+  if (s.kind === 'prac') return [tx(actFor(scLesson.id).steps[s.i].q)];
   return [s.q.text, ...s.q.opts.map((o, i) => `${String.fromCharCode(65 + i)}. ${o}`)];
 }
 function drawSlide() {
-  const l = scLesson, m = mod(l.mod), s = slides[si], st = $('#sc-stage'); st.replaceChildren();
+  const l = scLesson, m = mod(l.mod), s = slides[si], st = $('#sc-stage'); st.replaceChildren(); st.classList.toggle('g1wide', isG1(l));
   setScene($('#screen'), sceneOf(l));
   $('#sc-title').textContent = `${lessonTag(l)} · ${l.title}`;
   $('#sc-voice').textContent = t(narrate ? 'narrOn' : 'narrOff');
   if (s.kind === 'title') {
     const eb = `${FORMAT[lang][l.format]} · ${LANGS[lang][l.lang]} · ${l.min} ${t('min')}${m.minAge ? ' · ' + t('age15') : ''}`, cov = lessonCover(l, eb);
-    if (cov) { st.append(cov); if (videoUrls[l.id]) cov.querySelector('.sc-cover-txt').append(el('p', 'muted', t('videoNext'))); }
+    if (isG1(l) && !videoUrls[l.id]) st.append(g1Title(l, `${lessonTag(l)} · ${l.min} ${t("min")}`));
+    else if (cov) { st.append(cov); if (videoUrls[l.id]) cov.querySelector('.sc-cover-txt').append(el('p', 'muted', t('videoNext'))); }
     else st.append(el('span', 'eyebrow', eb), el('h2', null, l.title), el('p', 'big', videoUrls[l.id] || (l.tl && tlHasMedia(l)) ? t('videoNext') : l.tl ? '' : t('mediaFile')));
   } else if (s.kind === 'video') {
     const v = el('video'); v.controls = true; v.src = videoUrls[l.id]; v.setAttribute('playsinline', ''); st.append(v);
   } else if (s.kind === 'embed') {
     st.append(tlMediaEl(l, true));
+  } else if (s.kind === 'prac') {
+    drawPrac(l, s, st);
   } else if (s.kind === 'act') {
     const a = actFor(l.id), sid = regId && regSession() && regSession().lesson === l.id ? regId : null;
     st.append(el('span', 'eyebrow', '★ ' + t('actBtn')), el('h2', null, tx(a.title)), el('p', 'big', t('actStartSlide')), btn(t('actStart'), 'sun', () => openActivity(a.id, l.id, sid, sid ? eligibleFor(l.id).filter((g) => regState[g.id] && regState[g.id] !== 'a') : null)));
   } else if (s.kind === 'text') {
     const pic = s.pic ? s.pic() : slidePic(l.id, l.body.indexOf(s.p));
-    if (pic) { const v = el('div', 'sc-vis' + (pic.classList.contains('g1-hunt') ? ' hunt-vis' : '')); v.append(pic, el('p', 'big', s.p)); st.append(el('span', 'eyebrow', modLabel(m)), v); }
+    if (pic) { const v = el('div', 'sc-vis' + (pic.classList.contains('g1-hunt') ? ' hunt-vis' : pic.classList.contains('g1') ? ' g1v' : '')); v.append(pic, el('p', 'big', s.p)); st.append(el('span', 'eyebrow', modLabel(m)), v); }
     else st.append(el('span', 'eyebrow', modLabel(m)), el('p', 'big', s.p));
   } else {
     st.append(el('span', 'eyebrow', t('question')), el('h2', null, s.q.text));
@@ -4973,6 +5093,7 @@ const ACT_ICONS = {
   toilet: svgG('translate(64,52) scale(.75)', TOILET) + svgG('translate(30,20) scale(.28)', PAD()),
   clock: svgG('translate(84,48) scale(.75)', CLOCK) + svgG('translate(34,48) scale(.32)', PAD()),
 };
+ACT_ICONS.m1zero = '<text x="60" y="56" text-anchor="middle" font-size="34" font-weight="800" fill="#14302b">0</text>';
 const actIcon = (k) => `<svg viewBox="0 0 120 90" aria-hidden="true">${ACT_ICONS[k] || ''}</svg>`;
 
 // Big pictures (viewBox 0 0 320 220). padScene(i) is the picture after step i; with animate=true it plays that step.
@@ -5094,6 +5215,12 @@ const O = (k, en, sw, ok) => ({ k, en, sw, ok: !!ok });
 // Grade 1 scenes: 4 mangoes in a basket, then 2 more, then counting, then a round plate.
 const G1_BASKET = (n) => basketOf(160, 130, n, 190);
 const countUp = (pts, d0 = .2, step = .55, dy = -26) => pts.map(([x, y], i) => POP('<circle cx="' + x + '" cy="' + (y + dy) + '" r="12" fill="#136f63"/>' + TXT(x, y + dy + 1, String(i + 1), 15, '#fff'), d0 + i * step)).join('');
+const SH_GLOW = (d) => '<path d="' + d + '" fill="none" stroke="#f6c453" stroke-width="7" stroke-linejoin="round"/>';
+const SH_HOUSE = (hl) => g(IC.house(), 1.9, 65, 10) + (hl ? POP(SH_GLOW('M76 109 L160 29 L244 109 Z') + TXT(160, 200, LL('triangle', 'pembetatu'), 26, '#b3401f'), .2) : '');
+const SH_TRI = (hl) => '<path d="M160 30 L250 180 L70 180 Z" fill="#f2c2ae" stroke="#2b59a8" stroke-width="7" stroke-linejoin="round"/>' + (hl ? [[160, 30, '1', .2], [250, 180, '2', .8], [70, 180, '3', 1.4]].map(([x, y, n, d]) => POP('<circle cx="' + x + '" cy="' + y + '" r="17" fill="#c27a0e" stroke="#fff" stroke-width="3"/>' + TXT(x, y + 1, n, 20, '#fff'), d)).join('') + POP(TXT(160, 208, LL('3 corners', 'pembe 3'), 24, '#c27a0e'), 2) : '');
+const SH_PLATE = (hl) => g(IC.plate(), 2.2, 50, 0) + (hl ? POP('<ellipse cx="160" cy="123" rx="104" ry="62" fill="none" stroke="#1f7a4d" stroke-width="7"/>', .2) + POP(TXT(160, 205, LL('circle', 'duara'), 26, '#1f7a4d'), .8) : '');
+const SH_WIN = (hl) => '<rect x="85" y="18" width="150" height="150" fill="#cfe8f6" stroke="#14302b" stroke-width="6"/><path d="M160 18 V168 M85 93 H235" stroke="#14302b" stroke-width="5"/>' + (hl ? [[160, 18, 0], [235, 93, 90], [160, 168, 0], [85, 93, 90]].map(([x, y, r], i) => POP('<line x1="' + x + '" y1="' + (y - 12) + '" x2="' + x + '" y2="' + (y + 12) + '" stroke="#b3261e" stroke-width="6" stroke-linecap="round" transform="rotate(' + r + ' ' + x + ' ' + y + ')"/>', .2 + i * .35)).join('') + POP(TXT(160, 210, LL('square: 4 sides the same', 'mraba: pande 4 sawa'), 20, '#1f63a8'), 1.8) : '');
+const SH_SCENES = [() => SH_HOUSE(true), () => SH_TRI(true), () => SH_PLATE(true), () => SH_WIN(true)];
 const M1 = [
   () => G1_BASKET(4) + countUp(mangoSpots(160, 126, 4)) + POP(TXT(160, 205, '4', 28), 2.6),
   () => mangoSpots(160, 126, 6).map(([x, y], i) => i < 4 ? MANGO(x, y) : MOVE('k-dropin', MANGO(x, y), .2 + (i - 4) * .5)).join('') + BASKET(160, 130, 190) + POP(TXT(160, 205, '4 + 2 = 6', 24), 1.6),
@@ -5143,22 +5270,41 @@ const M6 = [
 ];
 
 ACTIVITIES.push(
-  { id: 'm-count', lessons: ['num4', 'num5'],
+  { id: 'm-shapes', lessons: ['num4'],
+    title: L("Naserian's shape walk", 'Matembezi ya maumbo ya Naserian'),
+    intro: L('Naserian is walking home from school. Let us help him name the shapes he sees.', 'Naserian anatembea kurudi nyumbani kutoka shuleni. Tumsaidie kutaja maumbo anayoyaona.'),
+    done: L('Well done! You named a triangle, a circle and a square.', 'Hongera! Umetaja pembetatu, duara na mraba.'),
+    start: () => SH_HOUSE(), scenes: SH_SCENES,
+    steps: [
+      { q: L('Naserian sees the roof of a house. Which shape is the roof?', 'Naserian anaona paa la nyumba. Paa ni umbo gani?'), ask: () => SH_HOUSE(),
+        opts: [O('m1triangle', 'Triangle', 'Pembetatu', 1), O('m1circle', 'Circle', 'Duara'), O('m1square', 'Square', 'Mraba')],
+        hint: L('The roof has 3 sides and 3 corners.', 'Paa lina pande 3 na pembe 3.'), cap: L('The roof is a triangle.', 'Paa ni pembetatu.') },
+      { q: L('How many corners does a triangle have?', 'Pembetatu ina pembe ngapi?'), ask: () => SH_TRI(false),
+        opts: [O('m1n3', '3', '3', 1), O('m1n4', '4', '4'), O('m1zero', 'None', 'Hakuna')],
+        hint: L('Touch each corner as you count: 1, 2, 3.', 'Gusa kila pembe unapohesabu: 1, 2, 3.'), cap: L('A triangle has 3 corners.', 'Pembetatu ina pembe 3.') },
+      { q: L('At home, Naserian eats from a round plate. Which shape is the plate?', 'Nyumbani, Naserian anakula kwenye sahani ya mviringo. Sahani ni umbo gani?'), ask: () => SH_PLATE(false),
+        opts: [O('m1circle', 'Circle', 'Duara', 1), O('m1triangle', 'Triangle', 'Pembetatu'), O('m1square', 'Square', 'Mraba')],
+        hint: L('A plate is round, with no corners.', 'Sahani ni ya mviringo, haina pembe.'), cap: L('The plate is a circle.', 'Sahani ni duara.') },
+      { q: L('The window has 4 sides, all the same. Which shape is it?', 'Dirisha lina pande 4 zilizo sawa. Ni umbo gani?'), ask: () => SH_WIN(false),
+        opts: [O('m1square', 'Square', 'Mraba', 1), O('m1triangle', 'Triangle', 'Pembetatu'), O('m1circle', 'Circle', 'Duara')],
+        hint: L('Count the sides: 4, and all the same. A triangle has 3; a circle has none.', 'Hesabu pande: 4, na zote sawa. Pembetatu ina 3; duara halina.'), cap: L('The window is a square.', 'Dirisha ni mraba.') },
+    ] },
+  { id: 'm-count', lessons: ['num5'],
     title: L('Counting mangoes at the market', 'Kuhesabu maembe sokoni'),
-    intro: L('Mama Wanjiru sells mangoes. Let us count them, step by step.', 'Mama Wanjiru anauza maembe. Tuyahesabu hatua kwa hatua.'),
+    intro: L('Naserian buys mangoes at the market. Let us count them, step by step.', 'Naserian ananunua maembe sokoni. Tuyahesabu hatua kwa hatua.'),
     done: L('Well done! You counted the mangoes and found the circle.', 'Hongera! Umehesabu maembe na kupata duara.'),
     start: () => G1_BASKET(4), scenes: M1,
     steps: [
       { q: L('How many mangoes are in the basket?', 'Kuna maembe mangapi kwenye kikapu?'),
         opts: [O('m1n4', '4', '4', 1), O('m1n3', '3', '3'), O('m1n6', '6', '6')],
         hint: L('Touch each mango as you count: 1, 2, 3, 4.', 'Gusa kila embe unapohesabu: 1, 2, 3, 4.'), cap: L('There are 4 mangoes.', 'Kuna maembe 4.') },
-      { q: L('Mama adds 2 more mangoes. Which basket shows this?', 'Mama anaongeza maembe 2. Kikapu kipi kinaonyesha hivyo?'),
+      { q: L('The seller adds 2 more mangoes. Which basket shows this?', 'Muuzaji anaongeza maembe 2. Kikapu kipi kinaonyesha hivyo?'),
         opts: [O('m1b6', 'The basket with more mangoes', 'Kikapu chenye maembe zaidi', 1), O('m1b4', 'The same basket as before', 'Kikapu kile kile cha mwanzo'), O('m1b2', 'The basket with fewer mangoes', 'Kikapu chenye maembe machache')],
         hint: L('4 mangoes and 2 more make more than 4.', 'Maembe 4 na mengine 2 ni zaidi ya 4.'), cap: L('4 and 2 more make 6.', '4 na 2 zaidi ni 6.') },
       { q: L('Count all the mangoes again. How many now?', 'Hesabu maembe yote tena. Ni mangapi sasa?'),
         opts: [O('m1n6', '6', '6', 1), O('m1n5', '5', '5'), O('m1n7', '7', '7')],
         hint: L('Start again from 1 and touch each mango once.', 'Anza tena kutoka 1 na gusa kila embe mara moja.'), cap: L('There are 6 mangoes now.', 'Sasa kuna maembe 6.') },
-      { q: L('Mama puts them on a round plate with no corners. Which shape is the plate?', 'Mama anayaweka kwenye sahani ya duara isiyo na pembe. Sahani ni umbo gani?'),
+      { q: L('Naserian puts them on a round plate with no corners. Which shape is the plate?', 'Naserian anayaweka kwenye sahani ya duara isiyo na pembe. Sahani ni umbo gani?'),
         opts: [O('m1circle', 'Circle', 'Duara', 1), O('m1triangle', 'Triangle', 'Pembetatu'), O('m1square', 'Square', 'Mraba')],
         hint: L('A plate is round. Which shape has no corners?', 'Sahani ni ya mviringo. Umbo lipi halina pembe?'), cap: L('The plate is a circle.', 'Sahani ni duara.') },
     ] },

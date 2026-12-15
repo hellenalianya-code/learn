@@ -62,6 +62,8 @@ try {
     await p.evaluate(() => present('num4'));
     const kinds = await p.evaluate(() => slides.map((x) => x.kind).join(','));
     check(/text,q/.test(kinds) && kinds.indexOf('q') < kinds.lastIndexOf('text'), `portal: questions come after each part of the lesson (${kinds})`);
+    check(await p.isVisible('#sc-stage .g1-title') && (await p.textContent('#sc-stage .g1-title')).includes('Naserian'), 'portal: Grade 1 Maths opens with Naserian introducing the lesson');
+    check(/prac,prac,prac,prac$/.test(kinds) && !kinds.includes('act') && (await p.evaluate(() => actFor('num4').id)) === 'm-shapes', 'portal: the shapes activity runs inside the lesson as practice slides');
     await p.click('#sc-next');
     check(await p.isVisible('#hunt') && (await p.textContent('#hunt-prompt')).includes('triangle'), 'portal: Shapes around us opens with a shape hunt (Find a triangle!)');
     await p.locator('#hunt [data-obj="door"]').click({ force: true });

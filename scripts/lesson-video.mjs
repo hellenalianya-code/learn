@@ -157,7 +157,9 @@ async function make(browser, server, id) {
   if (!ONLY && !ESPEAK) {
     const mf = path.join(OUTDIR, 'manifest.json');
     const m = fs.existsSync(mf) ? JSON.parse(fs.readFileSync(mf, 'utf8')) : { videos: {} };
-    (m.videos[id] ||= {})[LANG] = name;
+    const cur = m.videos[id];
+    if (cur && cur.made !== 'auto' && !process.env.FORCE) console.log(`${id}: kept the video already there (${cur[LANG] || Object.values(cur)[0]}); the new one is only in ${name}. FORCE=1 replaces it.`);
+    else { m.videos[id] = { ...(cur && cur.made === 'auto' ? cur : {}), [LANG]: name, made: 'auto' }; }
     fs.writeFileSync(mf, JSON.stringify(m, null, 1) + '\n');
   }
   console.log(`${id}: ${out} (${T.toFixed(0)} s, ${(fs.statSync(out).size / 1e6).toFixed(1)} MB)`);

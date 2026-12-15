@@ -40,7 +40,7 @@ if (TUNE.speed !== undefined && (TUNE.speed < 0.7 || TUNE.speed > 1.2)) { consol
 const ONLY = (env.MODULES || '').split(',').map((x) => x.trim()).filter(Boolean);
 const LESSON_IDS = (env.LESSON_IDS || '').split(',').map((x) => x.trim()).filter(Boolean);
 const VMF = path.join(ROOT, 'teacher-portal', 'video', 'manifest.json');
-const VIDEO_IDS = [...new Set([...(env.VIDEO_IDS || '').split(',').map((x) => x.trim()).filter(Boolean), ...(fs.existsSync(VMF) ? Object.keys(JSON.parse(fs.readFileSync(VMF, 'utf8')).videos || {}) : [])])];
+const VIDEO_IDS = [...new Set([...(env.VIDEO_IDS || '').split(',').map((x) => x.trim()).filter(Boolean), ...(fs.existsSync(VMF) ? Object.entries(JSON.parse(fs.readFileSync(VMF, 'utf8')).videos || {}).filter(([, v]) => v.made === 'auto').map(([k]) => k) : [])])];
 
 if (!DRY && !KEY) { console.error('ELEVENLABS_API_KEY is not set. Add it under Settings → Secrets and variables → Actions.'); process.exit(1); }
 if (!DRY && !VOICE.en) { console.error('No voice ID. Set VOICE_EN (the Voice ID from the ElevenLabs Voice Library).'); process.exit(1); }

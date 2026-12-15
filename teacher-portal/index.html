@@ -530,6 +530,7 @@ video.lesson-video { width: 100%; max-width: 100%; border-radius: var(--r); back
 .sc-opic svg { width: 100%; height: 100%; }
 .sc-lab { display: flex; align-items: center; gap: 12px; }
 .sc-opt.has-pic .sc-tag { position: absolute; top: 10px; right: 14px; }
+.sc-partvid video { width: min(100%, 860px); max-height: 62vh; border-radius: 18px; background: #000; box-shadow: 0 6px 18px rgb(20 48 45 / .18); }
 .sc-qhead { display: flex; align-items: center; gap: clamp(12px, 3vw, 40px); }
 .sc-qhead h2 { flex: 1; }
 .sc-qpic { flex: none; width: min(42%, 440px); height: clamp(150px, 28vh, 250px); background: #fdf8ee; border-radius: 18px; overflow: hidden; box-shadow: 0 4px 14px rgb(20 48 45 / .1); }
@@ -3586,6 +3587,9 @@ let VIDEOS = {};
 fetch('video/manifest.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((m) => { if (m && m.videos) { VIDEOS = m.videos; if (user) { renderModules(); if (!$('#view-lesson').hidden && currentLesson) renderLesson(currentLesson); } } }).catch(() => {});
 function builtinVideo(id) { if (window.LR_FILM) return null; const v = VIDEOS[id]; const f = v && (v[lang] || v.en || v.sw); return f ? 'video/' + f : null; }
 function lessonVideo(id) { return videoUrls[id] || builtinVideo(id); }
+// A video made for one part of a lesson ("part": index in video/manifest.json) plays inside that part's slide, not before the lesson.
+function partVideo(id, idx) { if (videoUrls[id]) return null; const v = VIDEOS[id]; return v && v.part === idx ? builtinVideo(id) : null; }
+function slideVideoFirst(id) { return videoUrls[id] || (builtinVideo(id) && !Number.isInteger((VIDEOS[id] || {}).part)); }
 // What a lesson video shows and says, scene by scene (the filming script and the narration recorder both read this).
 window.lrVideoPlan = function (id) {
   const l = lesson(id), Lt = (i) => String.fromCharCode(65 + i), scenes = [{ kind: 'title', lines: [g1Hi(l), LL('Watch, listen, and answer the questions with me!', 'Tazama, sikiliza, na ujibu maswali pamoja nami!')] }];
@@ -4636,7 +4640,7 @@ function present(id) {
   if (id === 'num4') HUNT.reset();
   stopSpeech();
   const l = lesson(id); scLesson = l; const m = mod(l.mod);
-  slides = [{ kind: 'title' }, ...(l.tl && tlHasMedia(l) ? [{ kind: 'embed' }] : lessonVideo(id) ? [{ kind: 'video' }] : []), ...bodyWithQuestions(l),  ...(actFor(id) ? [{ kind: 'act' }] : [])];
+  slides = [{ kind: 'title' }, ...(l.tl && tlHasMedia(l) ? [{ kind: 'embed' }] : slideVideoFirst(id) ? [{ kind: 'video' }] : []), ...bodyWithQuestions(l),  ...(actFor(id) ? [{ kind: 'act' }] : [])];
   if (isG1(lesson(id)) && actFor(id)) slides = [...slides.filter((x) => x.kind !== 'act'), ...actFor(id).steps.map((_, i) => ({ kind: 'prac', i, pick: null, shown: false }))];
   if (id === 'num4') { const i = slides.findIndex((x) => x.kind === 'text'); if (i > 0) { slides[i].pic = () => HUNT.build(['school']); slides.splice(i + 1, 0, { kind: 'text', p: LL('Shapes are at home and at the market too. Twende, let us go and look!', 'Maumbo yako nyumbani na sokoni pia. Twende tukaangalie!'), pic: () => HUNT.build(['home', 'market']) }); } }
   si = 0; $('#screen').classList.toggle('well', m.area === 'well'); $('#screen').hidden = false;
@@ -4698,8 +4702,11 @@ function drawSlide() {
     const a = actFor(l.id), sid = regId && regSession() && regSession().lesson === l.id ? regId : null;
     st.append(el('span', 'eyebrow', '★ ' + t('actBtn')), el('h2', null, tx(a.title)), el('p', 'big', t('actStartSlide')), btn(t('actStart'), 'sun', () => openActivity(a.id, l.id, sid, sid ? eligibleFor(l.id).filter((g) => regState[g.id] && regState[g.id] !== 'a') : null)));
   } else if (s.kind === 'text') {
-    const pic = s.pic ? s.pic() : slidePic(l.id, l.body.indexOf(s.p));
-    if (pic) { const v = el('div', 'sc-vis' + (pic.classList.contains('g1-hunt') ? ' hunt-vis' : pic.classList.contains('g1') ? ' g1v' : '')); v.append(pic, el('p', 'big', s.p)); st.append(el('span', 'eyebrow', modLabel(m)), v); }
+    const pv = !s.pic && partVideo(l.id, l.body.indexOf(s.p));
+    if (pv) { const v = el('div', 'sc-vis sc-partvid'), vid = el('video'); vid.src = pv; vid.controls = true; vid.autoplay = true; vid.setAttribute('playsinline', ''); v.append(vid, el('p', 'big', s.p)); st.append(el('span', 'eyebrow', modLabel(m)), v); }
+    const pic = pv ? null : s.pic ? s.pic() : slidePic(l.id, l.body.indexOf(s.p));
+    if (pv) {}
+    else if (pic) { const v = el('div', 'sc-vis' + (pic.classList.contains('g1-hunt') ? ' hunt-vis' : pic.classList.contains('g1') ? ' g1v' : '')); v.append(pic, el('p', 'big', s.p)); st.append(el('span', 'eyebrow', modLabel(m)), v); }
     else st.append(el('span', 'eyebrow', modLabel(m)), el('p', 'big', s.p));
   } else {
     const partPic = isG1(l) && !QPIC[s.q.id] && G1V[l.id] && Number.isInteger(s.q.after) ? slidePic(l.id, s.q.after) : null;
@@ -4745,7 +4752,7 @@ function drawSlide() {
   }
   const dots = $('#sc-dots'); dots.replaceChildren(); slides.forEach((_, i) => dots.append(el('i', i === si ? 'on' : '')));
   $('#sc-prev').disabled = si === 0; $('#sc-next').textContent = si === slides.length - 1 ? t('close') : t('next');
-  if (narrate && s.kind !== 'video') speak(slideText(s), l.lang); else stopSpeech();
+  if (narrate && s.kind !== 'video' && !st.querySelector('.sc-partvid')) speak(slideText(s), l.lang); else stopSpeech();
 }
 $('#sc-prev').addEventListener('click', () => { if (si > 0) { si--; drawSlide(); } });
 $('#sc-next').addEventListener('click', () => { $('#sc-stage').querySelectorAll('video').forEach((v) => v.pause()); if (si < slides.length - 1) { si++; drawSlide(); } else closeScreen(); });

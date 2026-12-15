@@ -7,7 +7,7 @@ const PAGE = new URL('index.html', self.registration.scope).href;
 const CONFIG = new URL('../supabase-config.js', self.registration.scope).href;
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll([PAGE, CONFIG]).catch(() => {})).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll([PAGE, CONFIG, new URL('naserian-walk.webp', self.registration.scope).href]).catch(() => {})).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('learnreach-portal-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
@@ -67,5 +67,7 @@ self.addEventListener('fetch', (e) => {
     if (u.pathname.endsWith('.mp3')) { e.respondWith(keepCopy(req)); return; }
     if (u.pathname.endsWith('manifest.json')) { e.respondWith(fromDeviceThenUpdate(e, new URL('voice/manifest.json', scope).href, false)); return; }
   }
+  // Naserian's walk-in frames: kept after the first download
+  if (u.origin === scope.origin && u.pathname === scope.pathname + 'naserian-walk.webp') { e.respondWith(keepCopy(req)); return; }
   if (/^(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)$/.test(u.hostname)) { e.respondWith(keepCopy(req)); }
 });

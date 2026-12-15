@@ -63,6 +63,9 @@ try {
     const kinds = await p.evaluate(() => slides.map((x) => x.kind).join(','));
     check(/text,q/.test(kinds) && kinds.indexOf('q') < kinds.lastIndexOf('text'), `portal: questions come after each part of the lesson (${kinds})`);
     check(await p.isVisible('#sc-stage .g1-title') && (await p.textContent('#sc-stage .g1-title')).includes('Naserian'), 'portal: Grade 1 Maths opens with Naserian introducing the lesson');
+    await p.waitForFunction(() => nasWalkImg.complete, null, { timeout: 5000 }).catch(() => {});
+    { const w = await p.evaluate(async () => { present('num4'); await new Promise((r) => setTimeout(r, 300)); const sp = document.querySelector('#sc-stage .nas-sprite'); return [!!sp, sp && sp.getAnimations().length > 0, nasWalkImg.naturalWidth]; });
+      check(w[0] && w[1] && w[2] > 1000, 'portal: Naserian walks in using the frames cut from the walking animation (' + JSON.stringify(w) + ')'); }
     {
       const n1 = await p.evaluate(() => LESSONS.filter((l) => l.mod === 'num' && l.grade === 1).length);
       check(n1 === 33, `portal: Grade 1 Maths has the whole year: ${n1} lessons`);

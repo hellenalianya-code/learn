@@ -78,7 +78,7 @@ async function make(browser, server, id) {
   for (const sc of plan.scenes) {
     const ev = []; let t = 0; const say = (a, gap) => { sounds.push({ f: a.f, at: T + t }); t += a.d + gap; };
     const A = sc.audio;
-    if (sc.kind === 'title') { t = 2.0; say(A[0], 0.6); say(A[1], 1.4); }
+    if (sc.kind === 'title') { t = 3.1; say(A[0], 0.6); say(A[1], 1.4); }
     else if (sc.kind === 'text') { t = 1.3; say(A[0], 2.4); }
     else if (sc.kind === 'end') { t = 1.0; say(A[0], 3.0); }
     else {

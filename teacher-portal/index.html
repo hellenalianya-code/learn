@@ -525,6 +525,15 @@ video.lesson-video { width: 100%; max-width: 100%; border-radius: var(--r); back
 .screen.scened .screen-opts div { background: rgb(255 255 255 / .82); border-color: rgb(20 48 45 / .2); }
 .screen.scened .screen-opts div.ans { border-color: #e08a14; background: #fde9c4; }
 /* class picks an answer on the screen, then the teacher reveals it */
+.screen-opts button.sc-opt.has-pic { flex-direction: column; justify-content: center; position: relative; padding: 12px 14px 14px; }
+.sc-opic { display: block; width: 100%; height: clamp(90px, 17vh, 150px); }
+.sc-opic svg { width: 100%; height: 100%; }
+.sc-lab { display: flex; align-items: center; gap: 12px; }
+.sc-opt.has-pic .sc-tag { position: absolute; top: 10px; right: 14px; }
+.sc-qhead { display: flex; align-items: center; gap: clamp(12px, 3vw, 40px); }
+.sc-qhead h2 { flex: 1; }
+.sc-qpic { flex: none; width: min(42%, 440px); height: clamp(150px, 28vh, 250px); background: #fdf8ee; border-radius: 18px; overflow: hidden; box-shadow: 0 4px 14px rgb(20 48 45 / .1); }
+.sc-qpic > * { width: 100%; height: 100%; display: block; }
 .screen-opts button.sc-opt { all: unset; box-sizing: border-box; cursor: pointer; border: 3px solid rgb(20 48 45 / .2); background: rgb(255 255 255 / .88); border-radius: 16px; padding: 14px 18px; font-size: clamp(1.1rem, 2.6vw, 1.8rem); font-weight: 700; display: flex; align-items: center; gap: 12px; transition: transform .12s, background .12s; }
 .screen-opts button.sc-opt:hover:not(:disabled) { transform: translateY(-2px); }
 .screen-opts button.sc-opt:focus-visible { outline: 3px solid #136f63; outline-offset: 3px; }
@@ -554,17 +563,22 @@ video.lesson-video { width: 100%; max-width: 100%; border-radius: var(--r); back
 .nas.point .nas-hand { transform: rotate(calc(var(--pt, -100deg) - var(--r0, 0deg))); }
 .nas.no .nas-hand { transform: rotate(-25deg); }
 @media (prefers-reduced-motion: no-preference) {
-  .nas.walk .nas-leg-f { animation: nasSwing .44s ease-in-out infinite alternate; }
-  .nas.walk .nas-leg-b { animation: nasSwing .44s ease-in-out infinite alternate-reverse; }
-  .nas.walk .nas-hand { animation: nasHandWalk .44s ease-in-out infinite alternate; }
-  .nas.walk .nas-body { animation: nasBob .22s ease-in-out infinite alternate; }
-  .nas.idle .nas-body { animation: nasBreathe 2.6s ease-in-out infinite; }
+  /* walking: the lower legs swing from the knee, the feet stay on the ground; the torso dips a little as each foot lands and leans into the step */
+  .nas.walk .nas-leg-f { animation: nasSwing .5s ease-in-out infinite alternate; }
+  .nas.walk .nas-leg-b { animation: nasSwing .5s ease-in-out infinite alternate-reverse; }
+  .nas.walk .nas-hand { animation: nasHandWalk .5s ease-in-out infinite alternate; }
+  .nas.walk .nas-torso { animation: nasStep .5s ease-in-out infinite; }
+  .nas.walk .nas-sway { animation: nasLean .5s ease-in-out infinite alternate; transform-origin: 0 0; }
+  .nas.idle .nas-torso, .nas.wave .nas-torso { animation: nasBreathe 2.6s ease-in-out infinite; }
+  .nas.wave .nas-hand { animation: nasWave .5s ease-in-out 4 alternate; }
+  @keyframes nasStep { 0%, 100% { transform: translateY(1.5px); } 50% { transform: translateY(-1.5px); } }
+  @keyframes nasLean { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
   .nas.idle .nas-hand { animation: nasLook 3.2s ease-in-out infinite; }
   .nas.cheer .nas-body { animation: nasJump .45s ease-in-out infinite alternate; }
   .nas.cheer .nas-hand { animation: nasWave .45s ease-in-out infinite alternate; }
   .nas.no .nas-sway { animation: nasNo .55s ease-in-out 2; }
   .nas.point .nas-hand { animation: nasPoint 1s ease-in-out .45s infinite; }
-  @keyframes nasSwing { from { transform: rotate(16deg); } to { transform: rotate(-16deg); } }
+  @keyframes nasSwing { from { transform: rotate(14deg); } to { transform: rotate(-14deg); } }
   @keyframes nasHandWalk { from { transform: rotate(-8deg); } to { transform: rotate(10deg); } }
   @keyframes nasBob { from { transform: translateY(0); } to { transform: translateY(-4px); } }
   @keyframes nasBreathe { 50% { transform: translateY(-2px); } }
@@ -611,11 +625,11 @@ video.lesson-video { width: 100%; max-width: 100%; border-radius: var(--r); back
 .prac-why p { margin: 0 0 6px; font-size: clamp(1rem, 1.8vw, 1.3rem); } .prac-done { font-weight: 800; color: #1f7a4d; }
 @media (max-width: 760px), (orientation: portrait) { .g1-title, .prac { grid-template-columns: 1fr; } .g1wide .sc-vis.g1v { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: no-preference) {
-  .g1t-walk { animation: g1tWalk 1.7s ease-out both; }
+  .g1t-walk { animation: g1tWalk 2.7s linear both; }
   .g1t-float { animation: g1tFloat 4s ease-in-out infinite; }
-  .g1t-say { animation: huntPop .45s 1.8s cubic-bezier(.3, 1.6, .5, 1) both; }
+  .g1t-say { animation: huntPop .45s 2.8s cubic-bezier(.3, 1.6, .5, 1) both; }
   .g1t-goals li { animation: g1tIn .5s ease-out both; }
-  @keyframes g1tWalk { from { transform: translateX(420px); } }
+  @keyframes g1tWalk { from { transform: translateX(340px); } }
   @keyframes g1tFloat { 50% { transform: translateY(-14px) rotate(6deg); } }
   @keyframes g1tIn { from { opacity: 0; transform: translateX(-24px); } }
 }
@@ -3738,6 +3752,19 @@ const IC = {
   fish: () => '<path d="M10 50 Q36 18 66 36 L90 20 L84 50 L90 80 L66 64 Q36 82 10 50Z" fill="#5aa9e6" stroke="#2b59a8" stroke-width="3"/><circle cx="28" cy="46" r="3" fill="' + INK + '"/><path d="M44 36 Q52 50 44 64" stroke="#2b59a8" stroke-width="2" fill="none"/>',
   hat: () => '<ellipse cx="50" cy="70" rx="44" ry="12" fill="#c9954f" stroke="' + INK + '" stroke-width="3"/><path d="M24 70 Q24 26 50 26 Q76 26 76 70Z" fill="#d6a865" stroke="' + INK + '" stroke-width="3"/><rect x="25" y="56" width="50" height="8" fill="#b5476b"/>',
   ink: () => '<rect x="26" y="34" width="48" height="56" rx="8" fill="#2a1d44" stroke="' + INK + '" stroke-width="3"/><rect x="38" y="20" width="24" height="16" fill="#7b8a87" stroke="' + INK + '" stroke-width="3"/><rect x="32" y="52" width="36" height="20" fill="#fff"/><text x="50" y="67" text-anchor="middle" font-size="12" font-weight="800" fill="#2a1d44" font-family="sans-serif">INK</text>',
+  spoon: () => '<g transform="rotate(-35 50 50)"><ellipse cx="50" cy="24" rx="14" ry="19" fill="#cfd8dc" stroke="' + INK + '" stroke-width="3"/><ellipse cx="46" cy="20" rx="4" ry="7" fill="#fff" opacity=".7"/><rect x="46" y="42" width="8" height="52" rx="4" fill="#cfd8dc" stroke="' + INK + '" stroke-width="3"/></g>',
+  bus: () => '<rect x="4" y="26" width="92" height="50" rx="8" fill="#f2b632" stroke="' + INK + '" stroke-width="3"/><rect x="4" y="54" width="92" height="7" fill="#2e7d4f"/>' + [10, 30, 50, 70].map((x) => '<rect x="' + x + '" y="33" width="15" height="15" rx="2" fill="#bfe3f7" stroke="' + INK + '" stroke-width="2"/>').join('') + '<rect x="84" y="33" width="9" height="26" rx="2" fill="#bfe3f7" stroke="' + INK + '" stroke-width="2"/><circle cx="24" cy="78" r="9" fill="#333" stroke="' + INK + '" stroke-width="3"/><circle cx="76" cy="78" r="9" fill="#333" stroke="' + INK + '" stroke-width="3"/><circle cx="24" cy="78" r="3" fill="#ccc"/><circle cx="76" cy="78" r="3" fill="#ccc"/>',
+  feather: () => '<g transform="rotate(30 50 50)"><path d="M50 6 Q74 30 66 62 Q60 82 50 88 Q40 82 34 62 Q26 30 50 6Z" fill="#f4f1ea" stroke="#9e9a90" stroke-width="3"/><path d="M50 14 V96" stroke="#9e9a90" stroke-width="3"/>' + [28, 40, 52, 64].map((y) => '<path d="M50 ' + y + ' L38 ' + (y + 8) + ' M50 ' + y + ' L62 ' + (y + 8) + '" stroke="#c9c5bb" stroke-width="2"/>').join('') + '</g>',
+  jerrycan: () => '<path d="M18 26 H70 L84 40 V92 H18 Z" fill="#f2b632" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/><rect x="28" y="12" width="26" height="16" rx="5" fill="none" stroke="' + INK + '" stroke-width="5"/><rect x="66" y="14" width="12" height="12" rx="2" fill="#c97a1a" stroke="' + INK + '" stroke-width="3"/><path d="M28 46 L72 82 M72 46 L28 82" stroke="#d89a1e" stroke-width="4"/>',
+  basin: () => '<path d="M6 40 H94 L82 80 Q80 86 72 86 H28 Q20 86 18 80 Z" fill="#4d9de0" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/><ellipse cx="50" cy="40" rx="44" ry="8" fill="#a9d3f5" stroke="' + INK + '" stroke-width="3"/>',
+  bucket: () => '<path d="M22 30 H78 L70 90 H30 Z" fill="#e0604f" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/><ellipse cx="50" cy="30" rx="28" ry="6" fill="#f29a8e" stroke="' + INK + '" stroke-width="3"/><path d="M22 30 Q50 -6 78 30" fill="none" stroke="' + INK + '" stroke-width="3"/>',
+  ruler: () => '<g transform="rotate(-20 50 50)"><rect x="4" y="38" width="92" height="24" rx="3" fill="#f6d55c" stroke="' + INK + '" stroke-width="3"/>' + Array.from({ length: 11 }, (_, i) => '<path d="M' + (10 + i * 8) + ' 38 v' + (i % 5 ? 7 : 12) + '" stroke="' + INK + '" stroke-width="2"/>').join('') + '</g>',
+  rainbow: () => ['#e0604f', '#f2a33a', '#f6d55c', '#7cc58b', '#4d9de0'].map((c, i) => '<path d="M' + (8 + i * 6) + ' 82 A' + (42 - i * 6) + ' ' + (42 - i * 6) + ' 0 0 1 ' + (92 - i * 6) + ' 82" fill="none" stroke="' + c + '" stroke-width="6"/>').join(''),
+  coin: () => '<circle cx="50" cy="50" r="34" fill="#d9a441" stroke="' + INK + '" stroke-width="3"/><circle cx="50" cy="50" r="25" fill="none" stroke="#b07f22" stroke-width="3"/><text x="50" y="59" text-anchor="middle" font-size="26" font-weight="800" fill="#7a5512">sh</text>',
+  note: () => '<rect x="4" y="26" width="92" height="48" rx="5" fill="#9fd2a8" stroke="' + INK + '" stroke-width="3"/><circle cx="50" cy="50" r="13" fill="#e6f4e8" stroke="#4f8a5b" stroke-width="2"/><text x="18" y="44" font-size="13" font-weight="800" fill="#2f5e39">50</text><text x="68" y="66" font-size="13" font-weight="800" fill="#2f5e39">50</text>',
+  feet: () => '<g fill="#5d4037"><ellipse cx="34" cy="64" rx="11" ry="18"/><ellipse cx="66" cy="34" rx="11" ry="18"/>' + [[26, 40], [32, 38], [38, 39], [43, 42], [58, 10], [64, 8], [70, 9], [75, 12]].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="3.6"/>').join('') + '</g>',
+  dot: (c = '#e0604f') => '<circle cx="50" cy="50" r="36" fill="' + c + '" stroke="' + INK + '" stroke-width="3"/>',
+  arrow: (d = 'left') => '<g transform="rotate(' + ({ left: 180, right: 0, up: -90, down: 90 }[d] || 0) + ' 50 50)"><path d="M12 42 H58 V24 L90 50 L58 76 V58 H12 Z" fill="#f2a33a" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/></g>',
   jug: () => '<path d="M28 20 H70 L66 90 H32 Z" fill="#c97a1a" stroke="' + INK + '" stroke-width="3"/><path d="M28 20 L18 12 H30" fill="#c97a1a" stroke="' + INK + '" stroke-width="3"/><path d="M68 34 Q90 36 86 56 Q82 70 66 70" fill="none" stroke="' + INK + '" stroke-width="5"/>',
   kite: () => '<path d="M50 6 L82 40 L50 78 L18 40 Z" fill="#e57b5a" stroke="' + INK + '" stroke-width="3"/><path d="M50 6 V78 M18 40 H82" stroke="' + INK + '" stroke-width="2"/><path d="M50 78 Q40 86 50 92 Q60 98 52 100" stroke="' + INK + '" stroke-width="2" fill="none"/>',
   leg: () => '<path d="M40 6 H62 L60 64 Q60 72 66 76 L86 82 Q92 86 88 92 H44 Q38 92 38 84 Z" fill="' + SKIN + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>',
@@ -3928,7 +3955,7 @@ const NAS_R0 = -169.7;
 function NAS(cls = '', pt = -100) {
   const P = NAS_IMG, img = (k) => '<image href="' + P[k].src + '" x="' + P[k].x + '" y="' + P[k].y + '" width="' + P[k].w + '" height="' + P[k].h + '" preserveAspectRatio="none"/>';
   const at = (k, c) => { const [px, py] = P.pivots[k]; return '<g transform="translate(' + px + ' ' + py + ')"><g class="' + c + '"><g transform="translate(' + -px + ' ' + -py + ')">' + img(k) + '</g></g></g>'; };
-  return '<g class="nas ' + cls + '" style="--pt:' + pt + 'deg;--r0:' + NAS_R0 + 'deg" aria-hidden="true"><g class="nas-sway"><g class="nas-body">' + at('legb', 'nas-leg-b') + at('legf', 'nas-leg-f') + img('body') + at('hand', 'nas-hand') + '</g></g></g>';
+  return '<g class="nas ' + cls + '" style="--pt:' + pt + 'deg;--r0:' + NAS_R0 + 'deg" aria-hidden="true"><g class="nas-sway"><g class="nas-body">' + at('legb', 'nas-leg-b') + at('legf', 'nas-leg-f') + '<g class="nas-torso">' + img('body') + at('hand', 'nas-hand') + '</g></g></g></g>';
 }
 // place Naserian with feet at (x, y), scale s, facing right (dir 1) or left (-1)
 const nasAt = (x, y, s, cls = '', dir = 1, pt) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s * dir + ' ' + s + ')">' + NAS(cls, pt) + '</g>';
@@ -4480,10 +4507,10 @@ function g1Title(l, eb) {
   const art = el('div', 'g1t-art'), shapes = ['circle', 'triangle', 'square', 'rectangle'];
   art.innerHTML = '<svg viewBox="0 0 420 430" role="img" aria-label="' + escX(EXPLORER) + '">' +
     shapes.map((k, i) => '<g class="g1t-float" style="animation-delay:' + (-i * 1.3) + 's"><g transform="translate(' + [40, 330, 60, 320][i] + ' ' + [70, 60, 250, 230][i] + ') scale(2)">' + HUNT.icon(k, 30).replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</g></g>').join('') +
-    '<ellipse cx="215" cy="418" rx="110" ry="12" fill="rgb(20 48 45 / .12)"/><g class="g1t-walk"><g class="g1t-nas">' + nasAt(215, 416, 1.62, 'walk', -1) + '</g></g></svg>';
+    '<g class="g1t-walk"><ellipse cx="215" cy="418" rx="70" ry="10" fill="rgb(20 48 45 / .12)"/><g class="g1t-nas">' + nasAt(215, 416, 1.62, 'walk', -1) + '</g></g></svg>';
   if (I) { const say = el('p', 'g1t-say'); say.textContent = pickLang(I.hi); art.append(say); }
-  setTimeout(() => { const n = art.querySelector('.nas'); if (n && art.isConnected) n.setAttribute('class', 'nas cheer'); }, 1700);
-  setTimeout(() => { const n = art.querySelector('.nas'); if (n && art.isConnected) n.setAttribute('class', 'nas idle'); }, 4200);
+  setTimeout(() => { const n = art.querySelector('.nas'); if (n && art.isConnected) n.setAttribute('class', 'nas wave'); }, 2700);
+  setTimeout(() => { const n = art.querySelector('.nas'); if (n && art.isConnected) n.setAttribute('class', 'nas idle'); }, 4900);
   box.append(txt, art); return box;
 }
 // Last page of a lesson video: Naserian cheers and the lesson's parts are ticked off.
@@ -4625,6 +4652,32 @@ function slideText(s) {
   if (s.kind === 'prac') return [tx(actFor(scLesson.id).steps[s.i].q)];
   return [s.q.text, ...s.q.opts.map((o, i) => `${String.fromCharCode(65 + i)}. ${o}`)];
 }
+// Pictures on the answers of Grade 1 questions, so children who cannot read yet can still choose.
+// One entry per answer, in the English order: icon names from IC, "name@size", "name:colour/direction", "a+b" for two things.
+const QPIC = {
+  g1m01q1: ['tomato', 'mango', 'leaf'], g1m01q2: ['stone+stone', 'stone@.55+stone@.55+stone@.55', 'mango'], g1m01q3: ['triangle', 'ball', 'plate'],
+  g1m02q1: ['book', 'goat', 'stone'], g1m02q2: ['cup', 'hat', 'egg'],
+  g1m03q1: ['goat@.55', 'goat@1', 'goat@.78'], g1m03q2: ['stick@1', 'stick@.72', 'stick@.45'],
+  g1m04q1: ['dot:#3b7dd8', 'dot:#e0604f', 'dot:#5fa04a'], g1m04q2: ['triangle', 'circle', 'square'], g1m04q3: ['dot:#e0604f', 'dot:#3b7dd8', 'dot:#ffffff'],
+  g1m11q1: ['snake', 'ruler', 'rainbow'], g1m11q2: ['door', 'stick', 'plate'],
+  g1m12q1: ['mango', 'stone', 'cup'],
+  g1m19q1: ['arrow:left', 'arrow:right', 'arrow:up'],
+  g1m23q1: ['triangle', 'circle', 'rectangle'], g1m23q2: ['rectangle', 'circle', 'triangle'], g1m23q3: ['triangle', 'square', 'circle'],
+  g1m24q1: ['pencil', 'spoon', 'bus'],
+  g1m25q1: ['clock', 'cup', 'hand'], g1m25q3: ['feet', 'cup', 'coin+coin'],
+  g1m26q1: ['leaf', 'stone@1.1', 'feather'], g1m26q2: ['arrow:down', 'arrow:up', 'arrow:right'],
+  g1m27q1: ['stone+stone', 'hand', 'cup+cup'],
+  g1m28q1: ['cup', 'spoon@.7', 'jerrycan'],
+  g1m29q1: ['stone', 'stick', 'cup'],
+  g1m32q1: ['stone+stone', 'coin+note', 'leaf+leaf'], g1m32q2: ['coin', 'note', 'coin'],
+  g1m33q3: ['note', 'coin', 'coin'],
+};
+function qPicSvg(spec) {
+  const items = spec.split('+'), w = 100 * items.length;
+  const inner = items.map((it, i) => { const [nm, sz] = it.split('@'), [name, arg] = nm.split(':'), sc = Number(sz) || 1; if (!IC[name]) return '';
+    return g(IC[name](arg), sc, i * 100 + 50 - 50 * sc, 100 - 100 * sc - (1 - sc) * 6); }).join('');
+  return '<svg viewBox="0 0 ' + w + ' 100" aria-hidden="true">' + inner + '</svg>';
+}
 function drawSlide() {
   const l = scLesson, m = mod(l.mod), s = slides[si], st = $('#sc-stage'); st.replaceChildren(); st.classList.toggle('g1wide', isG1(l));
   setScene($('#screen'), sceneOf(l));
@@ -4649,12 +4702,16 @@ function drawSlide() {
     if (pic) { const v = el('div', 'sc-vis' + (pic.classList.contains('g1-hunt') ? ' hunt-vis' : pic.classList.contains('g1') ? ' g1v' : '')); v.append(pic, el('p', 'big', s.p)); st.append(el('span', 'eyebrow', modLabel(m)), v); }
     else st.append(el('span', 'eyebrow', modLabel(m)), el('p', 'big', s.p));
   } else {
-    st.append(el('span', 'eyebrow', t('question')), el('h2', null, s.q.text));
+    const partPic = isG1(l) && !QPIC[s.q.id] && G1V[l.id] && Number.isInteger(s.q.after) ? slidePic(l.id, s.q.after) : null;
+    if (partPic) { const hd = el('div', 'sc-qhead'); const pv = el('div', 'sc-qpic'); pv.append(partPic); hd.append(el('h2', null, s.q.text), pv); st.append(el('span', 'eyebrow', t('question')), hd); }
+    else st.append(el('span', 'eyebrow', t('question')), el('h2', null, s.q.text));
     if (s.q.type === 'mc') {
       const L = (i) => String.fromCharCode(65 + i), g = el('div', 'screen-opts'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', t('scPicked'));
       s.q.opts.forEach((o, i) => {
         const b = el('button', 'sc-opt'); b.type = 'button'; b.id = 'sc-o-' + i; b.setAttribute('aria-pressed', String(s.pick === i));
-        b.append(el('span', 'sc-l', L(i)), el('span', null, o));
+        const qp = QPIC[s.q.id] && QPIC[s.q.id][i];
+        if (qp) { b.classList.add('has-pic'); const pic = el('span', 'sc-opic'); pic.innerHTML = qPicSvg(qp); const lab = el('span', 'sc-lab'); lab.append(el('span', 'sc-l', L(i)), el('span', null, o)); b.append(pic, lab); }
+        else b.append(el('span', 'sc-l', L(i)), el('span', null, o));
         if (s.shown && i === s.q.a) { b.classList.add('ans'); b.append(el('span', 'sc-tag', '✓')); }
         else if (s.shown && i === s.pick) { b.classList.add('no'); b.append(el('span', 'sc-tag', '✗')); }
         else if (!s.shown && i === s.pick) b.append(el('span', 'sc-tag', t('scPicked')));

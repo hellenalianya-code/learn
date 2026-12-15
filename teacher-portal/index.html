@@ -605,7 +605,7 @@ video.lesson-video { width: 100%; max-width: 100%; border-radius: var(--r); back
 .g1t-float { transform-box: fill-box; transform-origin: center; }
 .g1t-art svg { display: block; width: 100%; max-height: 70vh; overflow: visible; }
 .g1t-say { position: absolute; top: 2%; left: 0; right: 0; margin: 0 auto; width: fit-content; max-width: 92%; background: #fff; border: 3px solid #14302d; border-radius: 22px; padding: 12px 20px; font-weight: 800; font-size: clamp(1.05rem, 2vw, 1.5rem); color: #14302d; text-align: center; }
-.g1-title { position: relative; }
+.g1-title { position: relative; overflow-x: clip; } /* the walk-in starts off screen: never a scrollbar */
 .nas-sprite { position: absolute; z-index: 3; pointer-events: none; background-repeat: no-repeat; will-change: transform; }
 .g1t-art.sprite .g1t-walk { opacity: 0; }
 .nas-sprite::after { content: ''; position: absolute; z-index: -1; left: calc(var(--fx) - var(--rx)); top: calc(var(--foot) - var(--ry)); width: calc(var(--rx) * 2); height: calc(var(--ry) * 2); border-radius: 50%; background: rgb(20 48 45 / .13); }
@@ -4528,7 +4528,7 @@ function nasWalkIn(box, art, done) {
     seq = loop.concat(seq); x0 = loop[0].x;
   }
   const sp = el('div', 'nas-sprite'); sp.setAttribute('aria-hidden', 'true');
-  sp.style.setProperty('--fx', W.fx * k + 'px'); sp.style.setProperty('--foot', W.fbot * k + 'px'); sp.style.setProperty('--rx', 712 * k + 'px'); sp.style.setProperty('--ry', 12 * k + 'px');
+  sp.style.setProperty('--fx', W.fx * k + 'px'); sp.style.setProperty('--foot', W.fbot * k + 'px'); sp.style.setProperty('--rx', 77 * k + 'px'); sp.style.setProperty('--ry', 12 * k + 'px');
   Object.assign(sp.style, { left: left + 'px', top: top + 'px', width: cw + 'px', height: ch + 'px', backgroundImage: 'url(' + nasWalkImg.src + ')', backgroundSize: (W.cols * cw) + 'px auto' });
   box.append(sp);
   const pos = (f) => -(f % W.cols) * cw + 'px ' + -Math.floor(f / W.cols) * ch + 'px';

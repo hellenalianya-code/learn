@@ -63,6 +63,12 @@ try {
     const kinds = await p.evaluate(() => slides.map((x) => x.kind).join(','));
     check(/text,q/.test(kinds) && kinds.indexOf('q') < kinds.lastIndexOf('text'), `portal: questions come after each part of the lesson (${kinds})`);
     check(await p.isVisible('#sc-stage .g1-title') && (await p.textContent('#sc-stage .g1-title')).includes('Naserian'), 'portal: Grade 1 Maths opens with Naserian introducing the lesson');
+    {
+      const n1 = await p.evaluate(() => LESSONS.filter((l) => l.mod === 'num' && l.grade === 1).length);
+      check(n1 === 33, `portal: Grade 1 Maths has the whole year: ${n1} lessons`);
+      const bad = await p.evaluate(() => LESSONS.filter((l) => l.mod === 'num' && l.grade === 1 && l.id.startsWith('g1m')).filter((l) => !G1V[l.id] || G1V[l.id].length !== l.body.length || questions.filter((q) => q.lesson === l.id).length !== 3).map((l) => l.id));
+      check(!bad.length, 'portal: every new Grade 1 lesson has a picture for each part and 3 questions' + (bad.length ? ' (missing: ' + bad.join(', ') + ')' : ''));
+    }
     check(/prac,prac,prac,prac$/.test(kinds) && !kinds.includes('act') && (await p.evaluate(() => actFor('num4').id)) === 'm-shapes', 'portal: the shapes activity runs inside the lesson as practice slides');
     await p.click('#sc-next');
     check(await p.isVisible('#hunt') && (await p.textContent('#hunt-prompt')).includes('triangle'), 'portal: Shapes around us opens with a shape hunt (Find a triangle!)');

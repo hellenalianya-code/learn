@@ -502,6 +502,9 @@ video.lesson-video { width: 100%; max-width: 100%; border-radius: var(--r); back
 .screen.scened[data-scene="life"] { --sky: linear-gradient(#e6d8f6, #f8e6ef 55%, #fff0e6); }
 .screen.scened > :not(.scene) { position: relative; z-index: 1; }
 .scene { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.scene-photo { position: absolute; inset: 0; background: #bfe1f7 url(savanna-hd.webp) center bottom / cover no-repeat; }
+/* teaching slides: the painted savanna a little softer, so the lesson stays in front */
+.screen:not(.on-title) .scene-photo::after { content: ''; position: absolute; inset: 0; background: rgb(255 255 255 / .22); }
 .scene-sky { position: absolute; top: 0; right: 0; width: 100%; height: clamp(120px, 30vh, 300px); }
 .scene-ground { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: clamp(110px, 30vh, 330px); }
 .sc-cloud { animation: scDrift 38s ease-in-out infinite alternate; }
@@ -4691,6 +4694,8 @@ function setScene(box, key) {
   if (box.dataset.scene === key) return;
   box.dataset.scene = key;
   let s = box.querySelector(':scope > .scene'); if (!s) { s = el('div', 'scene'); s.setAttribute('aria-hidden', 'true'); box.prepend(s); }
+  // the classroom screen of Grade 1-2 lessons: Vivanet's painted savanna (savanna-hd.webp); everywhere else the drawn scenes
+  if (key === 'savanna' && box.id === 'screen') { s.innerHTML = '<div class="scene-photo"></div>'; return; }
   s.innerHTML = '<svg class="scene-sky" viewBox="0 0 1600 300" preserveAspectRatio="xMaxYMin slice">' + SKY[key]() + '</svg><svg class="scene-ground" viewBox="0 -90 1600 350" preserveAspectRatio="xMidYMax slice">' + GROUND[key]() + '</svg>';
 }
 // Questions come straight after the part of the lesson they test (q.after = paragraph index), so long classes stay lively.
@@ -4753,7 +4758,7 @@ function qPicSvg(spec) {
 }
 function drawSlide() {
   const l = scLesson, m = mod(l.mod), s = slides[si], st = $('#sc-stage'); st.replaceChildren(); st.classList.toggle('g1wide', isG1(l));
-  setScene($('#screen'), sceneOf(l));
+  setScene($('#screen'), sceneOf(l)); $('#screen').classList.toggle('on-title', s.kind === 'title');
   $('#sc-title').textContent = `${lessonTag(l)} · ${l.title}`;
   $('#sc-voice').textContent = t(narrate ? 'narrOn' : 'narrOff');
   if (s.kind === 'title') {

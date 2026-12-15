@@ -608,6 +608,39 @@ video.lesson-video { width: 100%; max-width: 100%; border-radius: var(--r); back
 .g1t-float { transform-box: fill-box; transform-origin: center; }
 .g1t-art svg { display: block; width: 100%; max-height: 70vh; overflow: visible; }
 .g1t-say { position: absolute; top: 2%; left: 0; right: 0; margin: 0 auto; width: fit-content; max-width: 92%; background: #fff; border: 3px solid #14302d; border-radius: 22px; padding: 12px 20px; font-weight: 800; font-size: clamp(1.05rem, 2vw, 1.5rem); color: #14302d; text-align: center; }
+/* ---- hand-made lesson scenes (G1S) ---- */
+.g1s { width: 100%; height: auto; display: block; border-radius: 18px; font-family: Inter, system-ui, sans-serif; }
+/* the scene is its own card: no cream frame around it */
+.sc-pic.g1s-box { padding: 0; background: none; box-shadow: none; }
+.sc-pic.g1s-box svg.g1s { width: auto; max-width: 100%; max-height: 60vh; margin: 0 auto; box-shadow: 0 6px 24px rgb(0 0 0 / .25); }
+.g1s-nas { opacity: 0; }
+.g1s-pop > g { transform-box: fill-box; transform-origin: center; }
+/* Part 2, 9 s loop: sticks arrive, he points at the long one (longer), then the short one (shorter) */
+.g1s-in1 { animation: g1sIn1 9s infinite both; } .g1s-in2 { animation: g1sIn2 9s infinite both; }
+@keyframes g1sIn1 { 0% { transform: translate(-420px, 232px); } 9%, 100% { transform: translate(50px, 232px); } }
+@keyframes g1sIn2 { 0%, 4% { transform: translate(-260px, 298px); } 13%, 100% { transform: translate(50px, 298px); } }
+.g1s-p0 { animation: g1sP0 9s infinite; } .g1s-p1 { animation: g1sP1 9s infinite; } .g1s-p2 { animation: g1sP2 9s infinite; }
+@keyframes g1sP0 { 0%, 17.9% { opacity: 1; } 18%, 100% { opacity: 0; } }
+@keyframes g1sP1 { 0%, 17.9% { opacity: 0; } 18%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes g1sP2 { 0%, 49.9% { opacity: 0; } 50%, 96% { opacity: 1; } 96.1%, 100% { opacity: 0; } }
+.g1s-gl1 { animation: g1sGl1 9s infinite; } .g1s-gl2 { animation: g1sGl2 9s infinite; }
+@keyframes g1sGl1 { 0%, 19% { opacity: 0; } 23%, 46% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes g1sGl2 { 0%, 51% { opacity: 0; } 55%, 80% { opacity: 1; } 84%, 100% { opacity: 0; } }
+.g1s-l1 > g { animation: g1sL1 9s infinite; } .g1s-l2 > g { animation: g1sL2 9s infinite; }
+@keyframes g1sL1 { 0%, 21% { transform: scale(0); } 25% { transform: scale(1.15); } 27%, 96% { transform: scale(1); } 100% { transform: scale(0); } }
+@keyframes g1sL2 { 0%, 53% { transform: scale(0); } 57% { transform: scale(1.15); } 59%, 96% { transform: scale(1); } 100% { transform: scale(0); } }
+/* Part 3, 11 s loop: the short stick starts too far on (not fair), slides back to the start line, ends together, the long one wins */
+.g1s-slide { animation: g1sSlide 11s infinite; }
+@keyframes g1sSlide { 0%, 36% { transform: translateX(200px); } 50%, 100% { transform: translateX(0); } }
+.g1s-unfair { animation: g1sUnfair 11s infinite; } .g1s-start { animation: g1sStart 11s infinite; } .g1s-fair { animation: g1sFair 11s infinite; }
+@keyframes g1sUnfair { 0%, 8% { opacity: 0; } 12%, 33% { opacity: 1; } 37%, 100% { opacity: 0; } }
+@keyframes g1sStart { 0%, 28% { opacity: 0; } 33%, 97% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes g1sFair { 0%, 53% { opacity: 0; } 58%, 97% { opacity: 1; } 100% { opacity: 0; } }
+.g1s-q0 { animation: g1sQ0 11s infinite; } .g1s-q1 { animation: g1sQ1 11s infinite; } .g1s-q2 { animation: g1sQ2 11s infinite; }
+@keyframes g1sQ0 { 0%, 29.9% { opacity: 1; } 30%, 100% { opacity: 0; } }
+@keyframes g1sQ1 { 0%, 29.9% { opacity: 0; } 30%, 55.9% { opacity: 1; } 56%, 100% { opacity: 0; } }
+@keyframes g1sQ2 { 0%, 55.9% { opacity: 0; } 56%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .g1s * { animation: none !important; } .g1s-nas.g1s-p2, .g1s-nas.g1s-q2, .g1s-fair, .g1s-start { opacity: 1; } .g1s-unfair { opacity: 0; } .g1s-slide { transform: none; } }
 .g1-title { position: relative; overflow-x: clip; } /* the walk-in starts off screen: never a scrollbar */
 .nas-sprite { position: absolute; z-index: 3; pointer-events: none; background-repeat: no-repeat; will-change: transform; }
 .g1t-art.sprite .g1t-walk { opacity: 0; }
@@ -3599,7 +3632,7 @@ function slideVideoFirst(id) { return videoUrls[id] || (builtinVideo(id) && !Num
 window.lrVideoPlan = function (id) {
   const l = lesson(id), Lt = (i) => String.fromCharCode(65 + i), scenes = [{ kind: 'title', lines: [g1Hi(l), LL('Watch, listen, and answer the questions with me!', 'Tazama, sikiliza, na ujibu maswali pamoja nami!')] }];
   bodyWithQuestions(l).forEach((s) => {
-    if (s.kind === 'text') scenes.push({ kind: 'text', p: s.p, lines: [s.p] });
+    if (s.kind === 'text') { const gi = l.body.indexOf(s.p), hold = G1S[id] && G1S[id][gi] ? ({ 1: 9, 2: 11 }[gi] || 9) : 0; scenes.push({ kind: 'text', p: s.p, lines: [s.p], hold }); }
     else if (s.q.type === 'mc') {
       const n = s.q.opts.length, letters = s.q.opts.map((_, i) => Lt(i)), list = letters.slice(0, -1).join(', ') + LL(' or ', ' au ') + letters[n - 1];
       const why = s.q.why ? pickLang(s.q.why)[s.q.a] : '';
@@ -4502,7 +4535,44 @@ const G1VIEW = (() => {
   const say = (text) => { const words = text.split(' '), ls = ['']; words.forEach((w) => { if ((ls[ls.length - 1] + ' ' + w).trim().length > 14) ls.push(w); else ls[ls.length - 1] = (ls[ls.length - 1] + ' ' + w).trim(); }); const w = Math.max(...ls.map((l) => l.length)) * 10.5 + 28, h = ls.length * 23 + 16, x = Math.min(612 - w, 552 - w / 2), y = 144 - h; return '<g class="nas-say gp" style="animation-delay:.3s"><path d="M545 ' + (y + h - 2) + ' L552 157 L561 ' + (y + h - 2) + 'Z"/><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="15"/>' + ls.map((l, i) => '<text x="' + (x + w / 2) + '" y="' + (y + 25 + i * 23) + '" text-anchor="middle">' + escX(l) + '</text>').join('') + '<path d="M546.5 ' + (y + h - 3.5) + ' H559.5" stroke="#fff" stroke-width="4"/></g>'; };
   return (spec, line) => { const [type, ...args] = spec, f = R[type]; const inner = f ? f(...args) : ''; return '<svg class="g1a g1v-svg" viewBox="0 0 620 300" role="img" aria-label="' + escX(line || '') + '"><g transform="translate(4 10) scale(.92)">' + inner + '</g>' + nasAt(552, 296, .6, 'point', -1, -100) + (line ? say(line) : '') + '</svg>'; };
 })();
-function g1Pic(lessonId, idx) { const pv = G1V[lessonId] && G1V[lessonId][idx]; if (pv) { const d = el('div', 'sc-pic g1'); d.innerHTML = G1VIEW(pv.v, pickLang(pv.say)); return d; } const f = motionOK() && G1.lessons[lessonId] && G1.lessons[lessonId][idx]; if (!f) return null; const d = el('div', 'sc-pic g1'); d.innerHTML = f(); restartSvg(d); return d; }
+// ---------- Hand-made lesson scenes (Naserian on the painted savanna) ----------
+// Used in place of a lesson part's simple picture. Plain CSS animation, so they also work offline and in the lesson videos.
+const G1S = (() => {
+  let n = 0;
+  const defs = (id) => '<defs><clipPath id="' + id + 'c"><rect width="640" height="360" rx="18"/></clipPath>' +
+    '<linearGradient id="' + id + 'w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a066"/><stop offset=".28" stop-color="#c3874a"/><stop offset=".55" stop-color="#a86d36"/><stop offset="1" stop-color="#6e4420"/></linearGradient>' +
+    '<pattern id="' + id + 'g" width="90" height="16" patternUnits="userSpaceOnUse"><path d="M0 4 Q22 2 45 4 T90 4 M0 9 Q30 11 60 8.5 T90 9.5 M0 13 Q25 12 50 13.5 T90 13" fill="none" stroke="#5a3415" stroke-width=".9" opacity=".55"/></pattern>' +
+    '<filter id="' + id + 'b" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="3"/></filter></defs>';
+  // a real-looking stick: bark gradient, grain, two knots, a cut end showing its rings, a soft shadow on the sand
+  const stick = (id, len, th) => '<ellipse cx="' + len / 2 + '" cy="' + th * 1.05 + '" rx="' + len / 2 + '" ry="' + th * .3 + '" fill="rgb(70 45 15 / .35)" filter="url(#' + id + 'b)"/>' +
+    '<rect width="' + len + '" height="' + th + '" rx="' + th / 2 + '" fill="url(#' + id + 'w)"/><rect width="' + len + '" height="' + th + '" rx="' + th / 2 + '" fill="url(#' + id + 'g)"/>' +
+    '<rect x="' + th * .4 + '" y="' + th * .18 + '" width="' + (len - th) + '" height="' + th * .14 + '" rx="2" fill="#f3d3a2" opacity=".45"/>' +
+    [.27, .66].map((k) => '<ellipse cx="' + len * k + '" cy="' + th * .55 + '" rx="' + th * .32 + '" ry="' + th * .2 + '" fill="#5c3514" opacity=".75"/>').join('') +
+    '<ellipse cx="' + (len - th * .22) + '" cy="' + th / 2 + '" rx="' + th * .26 + '" ry="' + th * .5 + '" fill="#ecc890" stroke="#7a4a1e" stroke-width="1.5"/><ellipse cx="' + (len - th * .22) + '" cy="' + th / 2 + '" rx="' + th * .13 + '" ry="' + th * .26 + '" fill="none" stroke="#b8864f" stroke-width="1.2"/>';
+  const label = (x, y, txt, cls, col = '#14302d', bg = '#fff') => { const w = txt.length * 12.5 + 34;
+    return '<g class="g1s-pop ' + cls + '" transform="translate(' + x + ' ' + y + ')"><g><rect x="' + -w / 2 + '" y="-20" width="' + w + '" height="40" rx="20" fill="' + bg + '" stroke="' + col + '" stroke-width="3"/><text y="8" text-anchor="middle" font-size="22" font-weight="800" fill="' + col + '">' + escX(txt) + '</text></g></g>'; };
+  const scene = (id, inner) => '<svg class="g1s" viewBox="0 0 640 360" role="img" aria-hidden="true">' + defs(id) + '<g clip-path="url(#' + id + 'c)"><image href="savanna-hd.webp" x="-560" y="-250" width="1220" height="610" preserveAspectRatio="xMidYMax slice"/>' + inner + '</g></svg>';
+  // Naserian in several poses at once; CSS shows one at a time (the pose changes without any script)
+  const nas = (x, y, sc, poses) => poses.map(([cls, pt, show]) => '<g class="g1s-nas ' + show + '">' + nasAt(x, y, sc, cls, -1, pt) + '</g>').join('');
+  return {
+    g1m24: {
+      // Part 2: this stick is longer, that stick is shorter
+      1: () => { const id = 'gs' + (++n);
+        return scene(id, '<g class="g1s-in1" transform="translate(50 232)">' + stick(id, 360, 30) + '</g><g class="g1s-in2" transform="translate(50 298)">' + stick(id, 180, 30) + '</g>' +
+          '<g class="g1s-glow g1s-gl1"><rect x="42" y="224" width="376" height="46" rx="23" fill="none" stroke="#ffd447" stroke-width="5"/></g><g class="g1s-glow g1s-gl2"><rect x="42" y="290" width="196" height="46" rx="23" fill="none" stroke="#ffd447" stroke-width="5"/></g>' +
+          label(230, 202, LL('longer', 'kirefu zaidi'), 'g1s-l1') + label(330, 314, LL('shorter', 'kifupi zaidi'), 'g1s-l2') +
+          nas(548, 352, 1.2, [['idle', 0, 'g1s-p0'], ['point', -76, 'g1s-p1'], ['point', -60, 'g1s-p2']])); },
+      // Part 3: put the ends together to compare fairly
+      2: () => { const id = 'gs' + (++n);
+        return scene(id, '<g class="g1s-start"><path d="M50 192 V348" stroke="#e0604f" stroke-width="4" stroke-dasharray="10 8"/>' + label(64, 180, LL('start', 'mwanzo'), 'g1s-ls', '#b3392b') + '</g>' +
+          '<g transform="translate(50 232)">' + stick(id, 360, 30) + '</g><g class="g1s-slide"><g transform="translate(50 298)">' + stick(id, 180, 30) + '</g></g>' +
+          '<g class="g1s-unfair"><path d="M50 342 H250" stroke="#e0604f" stroke-width="3" stroke-dasharray="4 5"/>' + label(150, 313, LL('Not fair!', 'Si sawa!'), '', '#b3392b', '#fde7e4') + '</g>' +
+          '<g class="g1s-fair">' + label(330, 314, LL('Ends together!', 'Ncha pamoja!'), '', '#2e7d4f', '#e3f4e7') + '<path d="M410 214 V276" stroke="#2e7d4f" stroke-width="3" stroke-dasharray="5 5"/>' + label(410, 200, LL('longer', 'kirefu zaidi'), '') + '</g>' +
+          nas(560, 352, 1.15, [['no', 0, 'g1s-q0'], ['point', -66, 'g1s-q1'], ['cheer', 0, 'g1s-q2']])); },
+    },
+  };
+})();
+function g1Pic(lessonId, idx) { const sc = G1S[lessonId] && G1S[lessonId][idx]; if (sc) { const d = el('div', 'sc-pic g1 g1s-box'); d.innerHTML = sc(); return d; } const pv = G1V[lessonId] && G1V[lessonId][idx]; if (pv) { const d = el('div', 'sc-pic g1'); d.innerHTML = G1VIEW(pv.v, pickLang(pv.say)); return d; } const f = motionOK() && G1.lessons[lessonId] && G1.lessons[lessonId][idx]; if (!f) return null; const d = el('div', 'sc-pic g1'); d.innerHTML = f(); restartSvg(d); return d; }
 function nasFace36() { const b = NAS_IMG.body, id = 'nf' + (++nasN); return '<svg class="hunt-face" viewBox="-27 -216 54 54" width="30" height="30" aria-hidden="true"><clipPath id="' + id + '"><circle cx="0" cy="-189" r="26"/></clipPath><circle cx="0" cy="-189" r="26" fill="#fde9c4"/><image clip-path="url(#' + id + ')" href="' + b.src + '" x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" preserveAspectRatio="none"/></svg>'; }
 // Naserian opens each Grade 1 Maths lesson: he walks in, waves and says what we will learn today
 const G1_INTRO = {

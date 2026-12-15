@@ -79,7 +79,7 @@ async function make(browser, server, id) {
     const ev = []; let t = 0; const say = (a, gap) => { sounds.push({ f: a.f, at: T + t }); t += a.d + gap; };
     const A = sc.audio;
     if (sc.kind === 'title') { t = 5.4; say(A[0], 0.6); say(A[1], 1.4); }
-    else if (sc.kind === 'text') { t = 1.3; say(A[0], 2.4); }
+    else if (sc.kind === 'text') { t = 1.3; say(A[0], 2.4); if (sc.hold) t = Math.max(t, sc.hold + .4); }
     else if (sc.kind === 'end') { t = 1.0; say(A[0], 3.0); }
     else {
       const nOpt = sc.lines.length - 1;

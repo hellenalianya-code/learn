@@ -4644,8 +4644,133 @@ const G1S = (() => {
       '<g class="' + id + 'beam"><rect x="' + (px - L - 8) + '" y="' + (py - 7) + '" width="' + (2 * L + 16) + '" height="14" rx="7" fill="url(#' + id + 'w)"/><rect x="' + (px - L - 8) + '" y="' + (py - 7) + '" width="' + (2 * L + 16) + '" height="14" rx="7" fill="url(#' + id + 'g)"/></g><circle cx="' + px + '" cy="' + py + '" r="9" fill="#5b3a1a"/><circle cx="' + px + '" cy="' + py + '" r="4" fill="#d9b47c"/>' +
       pan(px - L, left[0], left[1], 'pl') + pan(px + L, right[0], right[1], 'pr', drop.length) + extra;
     return [id, body]; };
+  // ---- keyframes for one scene: anim(id, 'x', T, [[t, 'css'], ...]) gives .{id}x an infinite T-second animation ----
+  const anim = (id, cls, T, frames, extra = '') => { const nm = (id + cls).replace(/[^a-z0-9]/gi, '_') + 'k'; return '.' + id + cls + ' { animation: ' + nm + ' ' + T + 's infinite; ' + extra + ' } @keyframes ' + nm + ' { ' + frames.map(([t, c]) => (t / T * 100).toFixed(2) + '% { ' + c + ' }').join(' ') + ' }'; };
+  const FILL = 'transform-box: fill-box; transform-origin: center bottom;';
+  // water inside a container: a blue block that rises (scaleY) — clipped to the inside of the container
+  const water = (id, k, clip, x, y, w, h) => '<clipPath id="' + id + 'cl' + k + '">' + clip + '</clipPath><g clip-path="url(#' + id + 'cl' + k + ')"><g class="' + id + 'wv' + k + '"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#4da3e8"/><rect x="' + x + '" y="' + y + '" width="' + w + '" height="5" fill="#9fd3fb"/></g></g>';
+  // an enamel mug: white with a blue rim (bottom centre at 0,0, 56 wide, 60 tall)
+  const mug = (id, k, sc = 1) => '<g transform="scale(' + sc + ')"><path d="M24 -46 q22 2 18 20 q-3 14 -18 12" fill="none" stroke="#e9eef2" stroke-width="8"/><path d="M24 -46 q22 2 18 20 q-3 14 -18 12" fill="none" stroke="#2b59a8" stroke-width="2"/>' +
+    '<path d="M-28 -58 L28 -58 L25 -3 Q25 0 21 0 L-21 0 Q-25 0 -25 -3 Z" fill="#f6f8fa" stroke="#c7d0d8" stroke-width="1.5"/>' + water(id, k, '<path d="M-26 -56 L26 -56 L23.5 -3 L-23.5 -3 Z"/>', -27, -56, 54, 53) +
+    '<path d="M-28 -58 L28 -58 L25 -3 Q25 0 21 0 L-21 0 Q-25 0 -25 -3 Z" fill="none" stroke="#9aa7b2" stroke-width="1.5"/><rect x="-14" y="-52" width="5" height="44" rx="2.5" fill="#fff" opacity=".55"/><ellipse cx="0" cy="-58" rx="29" ry="4.5" fill="none" stroke="#2b59a8" stroke-width="3.5"/></g>';
+  // a clay water jug (opaque) with handle and spout (bottom centre at 0,0, about 120 tall)
+  const jug = (id) => '<radialGradient id="' + id + 'jg" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#e59a62"/><stop offset=".6" stop-color="#b8612f"/><stop offset="1" stop-color="#7d3a17"/></radialGradient>' +
+    '<path d="M30 -96 q30 6 24 40 q-4 20 -22 22" fill="none" stroke="#8c4520" stroke-width="9" stroke-linecap="round"/>' +
+    '<path d="M-22 -118 L22 -118 L20 -104 Q48 -84 44 -44 Q40 -2 0 0 Q-40 -2 -44 -44 Q-48 -84 -20 -104 Z" fill="url(#' + id + 'jg)"/><path d="M-22 -118 L-38 -126 L-34 -114 Z" fill="#a9552a"/>' +
+    '<ellipse cx="0" cy="-118" rx="22" ry="5" fill="#5b2a10"/><path d="M-30 -70 Q0 -62 30 -70" stroke="#f0c49a" stroke-width="3" fill="none" opacity=".7"/><path d="M-28 -60 Q0 -52 28 -60" stroke="#f0c49a" stroke-width="2" fill="none" opacity=".5"/><ellipse cx="-16" cy="-74" rx="7" ry="16" fill="#fff" opacity=".18"/>';
+  // a plastic bucket with a wire handle (bottom centre 0,0)
+  const bucket = (id, k) => '<path d="M-42 -96 Q0 -150 42 -96" fill="none" stroke="#555" stroke-width="3"/><path d="M-46 -96 L46 -96 L38 0 L-38 0 Z" fill="#e8533f"/>' + water(id, k, '<path d="M-43 -93 L43 -93 L36 -3 L-36 -3 Z"/>', -46, -94, 92, 92) + '<path d="M-46 -96 L46 -96 L38 0 L-38 0 Z" fill="none" stroke="#a62f20" stroke-width="2"/><ellipse cx="0" cy="-96" rx="46" ry="7" fill="none" stroke="#a62f20" stroke-width="4"/><rect x="-30" y="-86" width="7" height="76" rx="3.5" fill="#fff" opacity=".25"/>';
+  // an aluminium basin (bottom centre 0,0), w wide
+  const basinA = (id, k, w) => { const h = w * .42; return '<linearGradient id="' + id + 'al" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d969e"/><stop offset=".35" stop-color="#e3e8ec"/><stop offset=".6" stop-color="#b7bfc6"/><stop offset="1" stop-color="#7c858d"/></linearGradient>' +
+    '<path d="M' + -w / 2 + ' ' + -h + ' L' + w / 2 + ' ' + -h + ' L' + w * .38 + ' 0 L' + -w * .38 + ' 0 Z" fill="url(#' + id + 'al)"/>' + water(id, k, '<path d="M' + (-w / 2 + 6) + ' ' + (-h + 4) + ' L' + (w / 2 - 6) + ' ' + (-h + 4) + ' L' + (w * .38 - 4) + ' -4 L' + (-w * .38 + 4) + ' -4 Z"/>', -w / 2, -h + 4, w, h - 8) +
+    '<ellipse cx="0" cy="' + -h + '" rx="' + w / 2 + '" ry="' + w * .06 + '" fill="none" stroke="#6c757d" stroke-width="5"/><ellipse cx="0" cy="' + -h + '" rx="' + w / 2 + '" ry="' + w * .06 + '" fill="none" stroke="#eef2f5" stroke-width="2"/>'; };
+  // Kenyan money (drawn, clearly a picture): bi-metal coins with the value large, and a green sh.50 note
+  const COINC = { 1: ['#c9ced3', '#c9ced3'], 5: ['#d9b44a', '#c9ced3'], 10: ['#c9ced3', '#d9b44a'], 20: ['#d9b44a', '#c9ced3'], 40: ['#c9ced3', '#d9b44a'] };
+  const coin = (v, r = 30) => { const [c, ring] = COINC[v] || COINC[1]; return '<g><ellipse cx="2" cy="' + (r * .9) + '" rx="' + r + '" ry="' + r * .25 + '" fill="rgb(40 25 5 / .25)"/><circle r="' + r + '" fill="' + ring + '" stroke="#7d6a3a" stroke-width="1.5"/>' + (ring !== c ? '<circle r="' + r * .68 + '" fill="' + c + '"/>' : '') +
+    '<circle r="' + r * .9 + '" fill="none" stroke="#fff" stroke-width="1" opacity=".5" stroke-dasharray="2 3"/><text y="' + r * .28 + '" text-anchor="middle" font-size="' + r * .78 + '" font-weight="900" fill="#3d3420">' + v + '</text><text y="' + r * .66 + '" text-anchor="middle" font-size="' + r * .26 + '" font-weight="800" fill="#3d3420">' + LL('SHILLING', 'SHILINGI') + (v > 1 ? 'S' : '') + '</text><ellipse cx="' + -r * .35 + '" cy="' + -r * .45 + '" rx="' + r * .3 + '" ry="' + r * .14 + '" fill="#fff" opacity=".45"/></g>'; };
+  const note50 = (w = 170) => { const h = w * .5; return '<g><rect x="' + (-w / 2 + 4) + '" y="' + (-h / 2 + 6) + '" width="' + w + '" height="' + h + '" rx="6" fill="rgb(40 25 5 / .2)"/><rect x="' + -w / 2 + '" y="' + -h / 2 + '" width="' + w + '" height="' + h + '" rx="6" fill="#8fcf8a" stroke="#3f7d3a" stroke-width="2"/>' +
+    '<rect x="' + (-w / 2 + 8) + '" y="' + (-h / 2 + 8) + '" width="' + (w - 16) + '" height="' + (h - 16) + '" rx="4" fill="none" stroke="#3f7d3a" stroke-width="1" stroke-dasharray="3 3"/><circle cx="' + w * .18 + '" cy="0" r="' + h * .3 + '" fill="#bfe6bb" stroke="#3f7d3a"/>' +
+    '<text x="' + w * .18 + '" y="' + h * .12 + '" text-anchor="middle" font-size="' + h * .34 + '" font-weight="900" fill="#2e5e2a">50</text><text x="' + -w * .2 + '" y="' + -h * .12 + '" text-anchor="middle" font-size="' + h * .13 + '" font-weight="800" fill="#2e5e2a">' + LL('FIFTY SHILLINGS', 'SHILINGI HAMSINI') + '</text><text x="' + -w * .38 + '" y="' + h * .36 + '" font-size="' + h * .22 + '" font-weight="900" fill="#2e5e2a">50</text></g>'; };
+  const table = (id, x, y, w) => '<g transform="translate(' + x + ' ' + y + ')"><ellipse cx="' + w / 2 + '" cy="58" rx="' + w / 2 + '" ry="7" fill="rgb(70 45 15 / .25)"/><rect x="14" y="16" width="14" height="44" rx="3" fill="#7a4a1e"/><rect x="' + (w - 28) + '" y="16" width="14" height="44" rx="3" fill="#7a4a1e"/><rect width="' + w + '" height="20" rx="4" fill="url(#' + id + 'w)"/><rect width="' + w + '" height="20" rx="4" fill="url(#' + id + 'g)"/></g>';
+  const tag = (x, y, txt) => '<g transform="translate(' + x + ' ' + y + ')"><rect x="-27" y="-13" width="54" height="26" rx="5" fill="#fffdf2" stroke="#8a5a2b" stroke-width="2"/><circle cx="-20" cy="0" r="3" fill="#8a5a2b"/><text x="4" y="6" text-anchor="middle" font-size="15" font-weight="800" fill="#14302d">' + txt + '</text></g>';
+  const egg = (id) => '<radialGradient id="' + id + 'eg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#efe6d6"/><stop offset="1" stop-color="#cbbba0"/></radialGradient><ellipse cx="0" cy="-26" rx="20" ry="26" fill="url(#' + id + 'eg)"/>';
+  const ball = (id) => '<radialGradient id="' + id + 'bl" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c8ccd0"/></radialGradient><circle cx="0" cy="-28" r="28" fill="url(#' + id + 'bl)" stroke="#333" stroke-width="1.5"/><path d="M0 -38 l9 6 -3 11 h-12 l-3 -11Z" fill="#222"/><path d="M-26 -36 l8 2 M26 -36 l-8 2 M-14 -6 l4 -8 M14 -6 l-4 -8 M0 -56 v6" stroke="#222" stroke-width="3"/>';
+  // a clear plastic jug, water visible (bottom centre 0,0; spout on the left, handle on the right)
+  const jugC = (id, k) => '<path d="M34 -100 q26 4 22 40 q-3 24 -22 26" fill="none" stroke="#9fb7c9" stroke-width="7"/>' +
+    '<path d="M-36 -118 L36 -118 L38 -6 Q38 0 32 0 L-32 0 Q-38 0 -38 -6 Z" fill="#eaf5fd" fill-opacity=".55"/>' + water(id, k, '<path d="M-34 -114 L34 -114 L35 -4 L-35 -4 Z"/>', -36, -114, 72, 110) +
+    '<path d="M-36 -118 L36 -118 L38 -6 Q38 0 32 0 L-32 0 Q-38 0 -38 -6 Z" fill="none" stroke="#7f9db3" stroke-width="2.5"/><path d="M-36 -118 L-50 -126 L-36 -108" fill="#eaf5fd" stroke="#7f9db3" stroke-width="2.5"/>' +
+    [30, 60, 90].map((y) => '<path d="M20 ' + -y + ' h14" stroke="#7f9db3" stroke-width="2"/>').join('') + '<rect x="-28" y="-110" width="7" height="98" rx="3.5" fill="#fff" opacity=".5"/>';
+  // pouring: the pourer tips over (rot), water streams down (stream), the target fills (wv) — all from per-scene keyframes
+  const stream = (x1, y1, x2, y2) => '<path d="M' + x1 + ' ' + y1 + ' Q' + (x1 + (x2 - x1) * .3) + ' ' + (y1 + (y2 - y1) * .2) + ' ' + x2 + ' ' + y2 + '" stroke="#4da3e8" stroke-width="7" stroke-linecap="round" fill="none" opacity=".9"/>';
+  const lvl = (v) => 'transform: scaleY(' + v + ');';
+  const op = (v) => 'opacity: ' + v + ';';
+  const capScene = (k) => { const id = 'gs' + (++n), T = 12; let css = '', b = '', lab = '', poses = [['point', -80, 'g1s-on']];
+    if (k === 0) { // a cup, a jug and a bucket, all full: which holds more?
+      b = '<g transform="translate(110 330) scale(1.15)">' + mug(id, 0) + '</g><g transform="translate(250 330)">' + jugC(id, 1) + '</g><g transform="translate(410 330)">' + bucket(id, 2) + '</g>';
+      [0, 1, 2].forEach((i) => { css += anim(id, 'wv' + i, T, [[0, lvl(0)], [.8 + i * 1.2, lvl(0)], [2 + i * 1.2, lvl(.92)], [11.4, lvl(.92)], [12, lvl(0)]], FILL); });
+      lab = label(110, 352 - 10, LL('less', 'kidogo'), 'g1s-a') + label(410, 352 - 10, LL('more', 'zaidi'), 'g1s-b') + label(250, 46, LL('More or less?', 'Zaidi au kidogo?'), '');
+      css += anim(id, ' .g1s-a > g', T, [[0, 'transform: scale(0)'], [4.6, 'transform: scale(0)'], [5, 'transform: scale(1)'], [11.4, 'transform: scale(1)'], [12, 'transform: scale(0)']]) + anim(id, ' .g1s-b > g', T, [[0, 'transform: scale(0)'], [5.6, 'transform: scale(0)'], [6, 'transform: scale(1)'], [11.4, 'transform: scale(1)'], [12, 'transform: scale(0)']]);
+    } else if (k === 1) { // the jug fills three cups and is empty: a jug holds more than a cup
+      const mx = [230, 330, 430];
+      b = mx.map((x, i) => '<g transform="translate(' + x + ' 330) scale(1.1)">' + mug(id, 'c' + i) + '</g>').join('') +
+        '<g class="' + id + 'mv"><g class="' + id + 'rot"><g transform="translate(0 0)">' + jugC(id, 'j') + '</g></g>' + '<g class="' + id + 'st">' + stream(-82, -52, -54, 28) + '</g></g>'; // from the tipped spout down into the cup
+      // the jug walks along above each cup and tips to pour
+      const P = (i) => 'transform: translate(' + (mx[i] + 52) + 'px, 236px)';
+      css += anim(id, 'mv', T, [[0, 'transform: translate(90px, 330px)'], [.8, 'transform: translate(90px, 330px)'], [1.4, P(0)], [3.6, P(0)], [4, P(1)], [6.2, P(1)], [6.6, P(2)], [8.8, P(2)], [9.4, 'transform: translate(90px, 330px)'], [12, 'transform: translate(90px, 330px)']]);
+      const tilts = [], st = [], jw = [[0, lvl(.92)], [1.6, lvl(.92)]];
+      [0, 1, 2].forEach((i) => { const t0 = 1.6 + i * 2.6; tilts.push([t0, 'transform: rotate(0deg)'], [t0 + .4, 'transform: rotate(-58deg)'], [t0 + 1.8, 'transform: rotate(-58deg)'], [t0 + 2.2, 'transform: rotate(0deg)']); st.push([t0 + .4, op(0)], [t0 + .5, op(1)], [t0 + 1.8, op(1)], [t0 + 1.9, op(0)]);
+        jw.push([t0 + .5, lvl(.92 - i * .3)], [t0 + 1.8, lvl(.92 - (i + 1) * .3)]);
+        css += anim(id, 'wvc' + i, T, [[0, lvl(0)], [t0 + .5, lvl(0)], [t0 + 1.8, lvl(.9)], [11.4, lvl(.9)], [12, lvl(0)]], FILL); });
+      css += anim(id, 'rot', T, [[0, 'transform: rotate(0deg)'], ...tilts, [12, 'transform: rotate(0deg)']], 'transform-box: view-box; transform-origin: 0 -60px;') + anim(id, 'st', T, [[0, op(0)], ...st, [12, op(0)]]) + anim(id, 'wvj', T, [...jw, [11.4, lvl(.02)], [12, lvl(.92)]], FILL);
+      lab = label(330, 46, LL('1 jug fills 3 cups', 'jagi 1 linajaza vikombe 3'), 'g1s-a', '#2e7d4f', '#e3f4e7');
+      css += anim(id, ' .g1s-a > g', T, [[0, 'transform: scale(0)'], [9.4, 'transform: scale(0)'], [9.8, 'transform: scale(1)'], [11.6, 'transform: scale(1)'], [12, 'transform: scale(0)']]);
+    } else { // k 2: one cup into the empty jug: only a little; k 3: a cup into the same cup: exactly full
+      const same = k === 3;
+      b = '<g transform="translate(300 330)' + (same ? ' scale(1.25)' : '') + '">' + (same ? mug(id, 't') : jugC(id, 't')) + '</g>' +
+        '<g transform="translate(' + (same ? 360 : 372) + ' ' + (same ? 205 : 182) + ')"><g class="' + id + 'rot"><g transform="scale(1.25)">' + mug(id, 'm') + '</g></g><g class="' + id + 'st">' + stream(-40, -40, -50, same ? 70 : 110) + '</g></g>';
+      css += anim(id, 'rot', T, [[0, 'transform: rotate(0deg)'], [1.4, 'transform: rotate(0deg)'], [2, 'transform: rotate(-105deg)'], [4.4, 'transform: rotate(-105deg)'], [5, 'transform: rotate(0deg)'], [12, 'transform: rotate(0deg)']], 'transform-box: view-box; transform-origin: 0 -36px;') +
+        anim(id, 'st', T, [[0, op(0)], [2, op(0)], [2.1, op(1)], [4.3, op(1)], [4.4, op(0)], [12, op(0)]]) + anim(id, 'wvm', T, [[0, lvl(.9)], [2.1, lvl(.9)], [4.3, lvl(0)], [11.4, lvl(0)], [12, lvl(.9)]], FILL) +
+        anim(id, 'wvt', T, [[0, lvl(0)], [2.1, lvl(0)], [4.3, lvl(same ? .9 : .3)], [11.4, lvl(same ? .9 : .3)], [12, lvl(0)]], FILL);
+      lab = label(300, 46, same ? LL('The same!', 'Sawa!') : LL('A cup holds less', 'Kikombe kina kidogo'), 'g1s-a', '#2e7d4f', '#e3f4e7');
+      css += anim(id, ' .g1s-a > g', T, [[0, 'transform: scale(0)'], [5, 'transform: scale(0)'], [5.4, 'transform: scale(1)'], [11.6, 'transform: scale(1)'], [12, 'transform: scale(0)']]);
+      if (same) poses = [['point', -80, 'g1s-on']];
+    }
+    return scene(id, '<style>' + css + '.' + id + ' .g1s-pop > g { transform-box: fill-box; transform-origin: center; }</style><g class="' + id + '">' + b + lab + '</g>' + nas(575, 352, 1.12, poses)); };
+  // Filling a basin: a cup at a time, counted
+  const basinScene = (k) => { const id = 'gs' + (++n), cups = [0, 4, 8, 0][k], T = k === 0 ? 8 : 4 + cups * 1.1; let css = '', b = '', lab = '';
+    if (k === 3) { // a small basin (5 cups) and a big one (8 cups)
+      b = '<g transform="translate(118 330)">' + basinA(id, 's', 170) + '</g><g transform="translate(345 330)">' + basinA(id, 'b', 250) + '</g>';
+      css += anim(id, 'wvs', 10, [[0, lvl(0)], [1, lvl(0)], [3, lvl(.9)], [9.4, lvl(.9)], [10, lvl(0)]], FILL) + anim(id, 'wvb', 10, [[0, lvl(0)], [1, lvl(0)], [4.4, lvl(.9)], [9.4, lvl(.9)], [10, lvl(0)]], FILL);
+      lab = label(118, 352 - 8, LL('5 cups', 'vikombe 5'), '') + label(345, 352 - 8, LL('8 cups', 'vikombe 8'), '', '#2e7d4f', '#e3f4e7') + label(300, 46, LL('Bigger basin, more cups', 'Karai kubwa, vikombe zaidi'), '');
+      return scene(id, '<style>' + css + '</style><g class="' + id + '">' + b + lab + '</g>' + nas(575, 352, 1.12, [['point', -80, 'g1s-on']]));
+    }
+    b = '<g transform="translate(230 336)">' + basinA(id, 'b', 330) + '</g>';
+    if (!cups) { b += '<g transform="translate(440 330) scale(1.2)">' + mug(id, 'm') + '</g>'; css += '.' + id + 'wvb { transform: scaleY(0); transform-box: fill-box; transform-origin: center bottom; } .' + id + 'wvm { transform: scaleY(.9); transform-box: fill-box; transform-origin: center bottom; }'; lab = label(300, 46, LL('Use a cup!', 'Tumia kikombe!'), ''); }
+    else {
+      b += '<g transform="translate(372 150)"><g class="' + id + 'rot"><g transform="scale(1.2)">' + mug(id, 'm') + '</g></g><g class="' + id + 'st">' + stream(-36, -34, -56, 70) + '</g></g>';
+      const rot = [[0, 'transform: rotate(0deg)']], st = [[0, op(0)]], wb = [[0, lvl(0)]], wm = [[0, lvl(.9)]];
+      for (let i = 0; i < cups; i++) { const t0 = 1 + i * 1.1; rot.push([t0, 'transform: rotate(0deg)'], [t0 + .3, 'transform: rotate(-110deg)'], [t0 + .8, 'transform: rotate(-110deg)'], [t0 + 1.05, 'transform: rotate(0deg)']); st.push([t0 + .3, op(0)], [t0 + .35, op(1)], [t0 + .8, op(1)], [t0 + .85, op(0)]);
+        wb.push([t0 + .35, lvl(i / 8 * .9)], [t0 + .8, lvl((i + 1) / 8 * .9)]); wm.push([t0 + .35, lvl(.9)], [t0 + .8, lvl(0)], [t0 + 1.05, lvl(.9)]);
+        b += '<g class="' + id + 'n' + i + '">' + num(56 + i * 34, 110, i + 1, '#2b59a8') + '</g>'; css += anim(id, 'n' + i, T, [[0, op(0)], [t0 + .8, op(0)], [t0 + .9, op(1)], [T - .5, op(1)], [T, op(0)]]); }
+      css += anim(id, 'rot', T, [...rot, [T, 'transform: rotate(0deg)']], 'transform-box: view-box; transform-origin: 0 -36px;') + anim(id, 'st', T, [...st, [T, op(0)]]) + anim(id, 'wvb', T, [...wb, [T - .5, lvl(cups / 8 * .9)], [T, lvl(0)]], FILL) + anim(id, 'wvm', T, [...wm, [T, lvl(.9)]], FILL);
+      lab = label(230, 352 - 6, cups === 8 ? LL('The basin holds 8 cups', 'Karai linashika vikombe 8') : LL(cups + ' cups so far', 'vikombe ' + cups + ' mpaka sasa'), 'g1s-a', '#2e7d4f', '#e3f4e7');
+      css += anim(id, ' .g1s-a > g', T, [[0, 'transform: scale(0)'], [T - 2.4, 'transform: scale(0)'], [T - 2, 'transform: scale(1)'], [T - .4, 'transform: scale(1)'], [T, 'transform: scale(0)']]) + '.' + id + ' .g1s-pop > g { transform-box: fill-box; transform-origin: center; }';
+    }
+    return scene(id, '<style>' + css + '</style><g class="' + id + '">' + b + lab + '</g>' + nas(575, 352, 1.12, [['point', -80, 'g1s-on']])); };
+  // Money on a wooden counter
+  const moneyScene = (k) => { const id = 'gs' + (++n), T = 10; let css = '', b = table(id, 30, 250, 480), lab = '';
+    const pop = (i, t0) => anim(id, 'c' + i, T, [[0, 'opacity: 0; transform: translateY(-60px)'], [t0, 'opacity: 0; transform: translateY(-60px)'], [t0 + .35, 'opacity: 1; transform: translateY(0)'], [T - .5, 'opacity: 1; transform: translateY(0)'], [T, 'opacity: 0; transform: translateY(0)']]);
+    if (k === 0 || k === 1) { const vals = k ? [1, 5, 10, 20, 40] : [1, 5, 10, 20]; const step = k ? 90 : 84;
+      vals.forEach((v, i) => { const x = 80 + i * step; b += '<g class="' + id + 'c' + i + '"><g transform="translate(' + x + ' 216)">' + coin(v, 32) + '</g>' + (k ? '<g transform="translate(' + x + ' 300)">' + tag(0, 0, 'sh.' + v) + '</g>' : '') + '</g>'; css += pop(i, .6 + i * .7); });
+      if (!k) { b += '<g class="' + id + 'c9"><g transform="translate(440 206) rotate(-5)">' + note50(120) + '</g></g>'; css += pop(9, 3.6); lab = label(260, 46, LL('We use money to buy things', 'Tunatumia pesa kununua vitu'), ''); }
+      else lab = label(260, 46, LL('Kenyan coins', 'Sarafu za Kenya'), '');
+    } else if (k === 2) { b += '<g class="' + id + 'c0"><g transform="translate(260 200) rotate(-4)">' + note50(260) + '</g></g>'; css += pop(0, .6); lab = label(260, 46, LL('The sh.50 note', 'Noti ya sh.50'), '', '#2e7d4f', '#e3f4e7'); }
+    else { [0, 1, 2].forEach((i) => { const x = 150 + i * 110; b += '<g class="' + id + 'c' + i + '"><g transform="translate(' + x + ' 216)">' + coin(1, 34) + '</g>' + label(x, 150, 'sh.' + (i + 1), '', '#2e7d4f', '#e3f4e7') + '</g>'; css += pop(i, .8 + i * 1.5); });
+      lab = label(260, 46, LL('sh.1 + sh.1 + sh.1 = sh.3', 'sh.1 + sh.1 + sh.1 = sh.3'), 'g1s-a'); css += anim(id, ' .g1s-a > g', T, [[0, 'transform: scale(0)'], [5, 'transform: scale(0)'], [5.4, 'transform: scale(1)'], [9.5, 'transform: scale(1)'], [10, 'transform: scale(0)']]); }
+    return scene(id, '<style>' + css + '.' + id + ' .g1s-pop > g { transform-box: fill-box; transform-origin: center; }</style><g class="' + id + '">' + b + lab + '</g>' + nas(575, 352, 1.12, [['point', -80, 'g1s-on']])); };
+  // Naserian's shop: a market stall with prices; the right money slides to what we buy
+  const shopScene = (k) => { const id = 'gs' + (++n), T = 10; let css = '', lab = '';
+    const items = [['mango', 10, 80], ['egg', 5, 190], ['ball', 20, 300], ['book', 30, 410]];
+    let b = '<g transform="translate(20 70)"><path d="M0 0 H500 L480 34 H20 Z" fill="#2e7d4f"/>' + Array.from({ length: 10 }, (_, i) => '<path d="M' + (i * 50 + 10) + ' 0 h25 l-2 34 h-21 Z" fill="#f6f1e4"/>').join('') + '<path d="M20 34 q12 14 24 0 q12 14 24 0 q12 14 24 0 q12 14 24 0 q12 14 24 0 q12 14 24 0 q12 14 24 0 q12 14 24 0 q12 14 24 0 q12 14 24 0 q12 14 24 0 q12 14 24 0 q12 14 24 0 q12 14 24 0 q12 14 24 0 q12 14 24 0 q12 14 24 0 q12 14 24 0 q12 14 24 0" fill="#2e7d4f"/><rect x="24" y="34" width="10" height="190" fill="#7a4a1e"/><rect x="466" y="34" width="10" height="190" fill="#7a4a1e"/></g>' +
+      '<rect x="170" y="120" width="200" height="34" rx="6" fill="#7a4a1e" stroke="#5b3a1a" stroke-width="2"/><path d="M200 120 V106 M340 120 V106" stroke="#5b3a1a" stroke-width="3"/><text x="270" y="143" text-anchor="middle" font-size="17" font-weight="900" fill="#fff7e0">' + LL("NASERIAN'S SHOP", 'DUKA LA NASERIAN') + '</text>' + table(id, 30, 250, 480);
+    const pick = [[], [0], [0, 1], [2, 3]][k];
+    items.forEach(([t, pr, x], i) => { const on = pick.includes(i); b += (on ? '<g class="' + id + 'h"><ellipse cx="' + x + '" cy="226" rx="46" ry="40" fill="#ffd447" opacity=".55"/></g>' : '') + '<g transform="translate(' + x + ' 250)">' + (t === 'mango' ? THING.mango(id + i) : t === 'egg' ? egg(id + i) : t === 'ball' ? ball(id + i) : THING.book(id + i)) + '</g>' + tag(x, 292, 'sh.' + pr); });
+    if (k) css += anim(id, 'h', T, [[0, op(0)], [.8, op(0)], [1.2, op(1)], [9.5, op(1)], [10, op(0)]]);
+    const pay = (inner, toX) => '<g class="' + id + 'p"><g transform="translate(' + toX + ' 170)">' + inner + '</g></g>';
+    if (k === 1) b += pay(coin(10, 26), 80);
+    if (k === 2) b += pay('<g transform="translate(-26 0)">' + coin(10, 24) + '</g><g transform="translate(28 0)">' + coin(5, 22) + '</g>', 135);
+    if (k === 3) b += pay(note50(120), 355);
+    if (k) css += anim(id, 'p', T, [[0, 'opacity: 0; transform: translateX(260px)'], [2, 'opacity: 0; transform: translateX(260px)'], [2.3, 'opacity: 1; transform: translateX(260px)'], [3.6, 'opacity: 1; transform: translateX(0)'], [9.5, 'opacity: 1; transform: translateX(0)'], [10, 'opacity: 0; transform: translateX(0)']]);
+    const say = [LL('Welcome to my shop!', 'Karibu dukani kwangu!'), LL('Mango: sh.10', 'Embe: sh.10'), 'sh.10 + sh.5 = sh.15', 'sh.20 + sh.30 = sh.50'][k];
+    lab = label(270, 36, say, 'g1s-a', '#14302d', '#fff');
+    if (k >= 2) css += anim(id, ' .g1s-a > g', T, [[0, 'transform: scale(0)'], [3.8, 'transform: scale(0)'], [4.2, 'transform: scale(1)'], [9.5, 'transform: scale(1)'], [10, 'transform: scale(0)']]);
+    return scene(id, '<style>' + css + '.' + id + ' .g1s-pop > g { transform-box: fill-box; transform-origin: center; }</style><g class="' + id + '">' + b + lab + '</g>' + nas(575, 352, 1.12, [[k ? 'point' : 'cheer', -80, 'g1s-on']])); };
   const balScene = (args, labels, poses) => { const [id, body] = balance(...args); return scene(id, body + labels + nas(575, 352, 1.12, poses)); };
   return {
+    g1m28: { 0: () => capScene(0), 1: () => capScene(1), 2: () => capScene(2), 3: () => capScene(3) },
+    g1m29: { 0: () => basinScene(0), 1: () => basinScene(1), 2: () => basinScene(2), 3: () => basinScene(3) },
+    g1m32: { 0: () => moneyScene(0), 1: () => moneyScene(1), 2: () => moneyScene(2), 3: () => moneyScene(3) },
+    g1m33: { 0: () => shopScene(0), 1: () => shopScene(1), 2: () => shopScene(2), 3: () => shopScene(3) },
     g1m26: {
       0: () => balScene([['stone', 1], ['leaf', 1], [[0, 0], [1.2, 0], [2.4, -12], [7.4, -12], [8, 0]], 8], label(250, 40, LL('Heavy or light?', 'Nzito au nyepesi?'), ''), [['point', -90, 'g1s-on']]),
       1: () => balScene([['stone', 1], ['leaf', 1], [[0, 0], [1, 0], [2.2, -12], [7.4, -12], [8, 0]], 8], label(125, 330, LL('heavier: down', 'nzito: chini'), 'g1s-l1', '#b3392b', '#fde7e4'), [['point', -70, 'g1s-on']]),

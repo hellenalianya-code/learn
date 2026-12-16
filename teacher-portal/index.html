@@ -629,6 +629,16 @@ video.lesson-video { width: 100%; max-width: 100%; border-radius: var(--r); back
 .g1s-l1 > g { animation: g1sL1 9s infinite; } .g1s-l2 > g { animation: g1sL2 9s infinite; }
 @keyframes g1sL1 { 0%, 21% { transform: scale(0); } 25% { transform: scale(1.15); } 27%, 96% { transform: scale(1); } 100% { transform: scale(0); } }
 @keyframes g1sL2 { 0%, 53% { transform: scale(0); } 57% { transform: scale(1.15); } 59%, 96% { transform: scale(1); } 100% { transform: scale(0); } }
+/* Part 4, 9 s loop: the second stick slides to the start line; the far ends match: the same */
+.g1s-on { opacity: 1; }
+.g1s-slide4 { animation: g1sSlide4 9s infinite; }
+@keyframes g1sSlide4 { 0%, 18% { transform: translateX(170px); } 36%, 100% { transform: translateX(0); } }
+.g1s-st4 { animation: none; opacity: 1; }
+.g1s-same { animation: g1sSame 9s infinite; }
+@keyframes g1sSame { 0%, 42% { opacity: 0; } 48%, 95% { opacity: 1; } 100% { opacity: 0; } }
+.g1s-s0 { animation: g1sS0 9s infinite; } .g1s-s1 { animation: g1sS1 9s infinite; }
+@keyframes g1sS0 { 0%, 44.9% { opacity: 1; } 45%, 100% { opacity: 0; } }
+@keyframes g1sS1 { 0%, 44.9% { opacity: 0; } 45%, 100% { opacity: 1; } }
 /* Part 3, 11 s loop: the short stick starts too far on (not fair), slides back to the start line, ends together, the long one wins */
 .g1s-slide { animation: g1sSlide 11s infinite; }
 @keyframes g1sSlide { 0%, 36% { transform: translateX(200px); } 50%, 100% { transform: translateX(0); } }
@@ -640,7 +650,7 @@ video.lesson-video { width: 100%; max-width: 100%; border-radius: var(--r); back
 @keyframes g1sQ0 { 0%, 29.9% { opacity: 1; } 30%, 100% { opacity: 0; } }
 @keyframes g1sQ1 { 0%, 29.9% { opacity: 0; } 30%, 55.9% { opacity: 1; } 56%, 100% { opacity: 0; } }
 @keyframes g1sQ2 { 0%, 55.9% { opacity: 0; } 56%, 100% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .g1s * { animation: none !important; } .g1s-nas.g1s-p2, .g1s-nas.g1s-q2, .g1s-fair, .g1s-start { opacity: 1; } .g1s-unfair { opacity: 0; } .g1s-slide { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .g1s * { animation: none !important; } .g1s-nas.g1s-p2, .g1s-nas.g1s-q2, .g1s-fair, .g1s-start { opacity: 1; } .g1s-unfair { opacity: 0; } .g1s-slide, .g1s-slide4 { transform: none; } .g1s-same, [class*='gsm'] { opacity: 1; } }
 .g1-title { position: relative; overflow-x: clip; } /* the walk-in starts off screen: never a scrollbar */
 .nas-sprite { position: absolute; z-index: 3; pointer-events: none; background-repeat: no-repeat; will-change: transform; }
 .g1t-art.sprite .g1t-walk { opacity: 0; }
@@ -3632,7 +3642,7 @@ function slideVideoFirst(id) { return videoUrls[id] || (builtinVideo(id) && !Num
 window.lrVideoPlan = function (id) {
   const l = lesson(id), Lt = (i) => String.fromCharCode(65 + i), scenes = [{ kind: 'title', lines: [g1Hi(l), LL('Watch, listen, and answer the questions with me!', 'Tazama, sikiliza, na ujibu maswali pamoja nami!')] }];
   bodyWithQuestions(l).forEach((s) => {
-    if (s.kind === 'text') { const gi = l.body.indexOf(s.p), hold = G1S[id] && G1S[id][gi] ? ({ 1: 9, 2: 11 }[gi] || 9) : 0; scenes.push({ kind: 'text', p: s.p, lines: [s.p], hold }); }
+    if (s.kind === 'text') { const gi = l.body.indexOf(s.p), hold = G1S[id] && G1S[id][gi] ? (id === 'g1m24' ? { 1: 9, 2: 11, 3: 9 }[gi] : 11) : 0; scenes.push({ kind: 'text', p: s.p, lines: [s.p], hold }); }
     else if (s.q.type === 'mc') {
       const n = s.q.opts.length, letters = s.q.opts.map((_, i) => Lt(i)), list = letters.slice(0, -1).join(', ') + LL(' or ', ' au ') + letters[n - 1];
       const why = s.q.why ? pickLang(s.q.why)[s.q.a] : '';
@@ -4554,7 +4564,41 @@ const G1S = (() => {
   const scene = (id, inner) => '<svg class="g1s" viewBox="0 0 640 360" role="img" aria-hidden="true">' + defs(id) + '<g clip-path="url(#' + id + 'c)"><image href="savanna-hd.webp" x="-560" y="-250" width="1220" height="610" preserveAspectRatio="xMidYMax slice"/>' + inner + '</g></svg>';
   // Naserian in several poses at once; CSS shows one at a time (the pose changes without any script)
   const nas = (x, y, sc, poses) => poses.map(([cls, pt, show]) => '<g class="g1s-nas ' + show + '">' + nasAt(x, y, sc, cls, -1, pt) + '</g>').join('');
+  // keyframes made for one scene (each counted mark appears in turn, then all fade before the loop starts again)
+  const appear = (id, i, at, T) => { const a = (at / T * 100).toFixed(2), b = ((at + .35) / T * 100).toFixed(2);
+    return '@keyframes ' + id + 'k' + i + ' { 0%, ' + a + '% { opacity: 0; transform: scale(.4); } ' + b + '%, 94% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } } .' + id + 'm' + i + ' { animation: ' + id + 'k' + i + ' ' + T + 's infinite; transform-box: fill-box; transform-origin: center bottom; }'; };
+  const num = (x, y, n, col = '#14302d') => '<circle cx="' + x + '" cy="' + y + '" r="15" fill="#fff" stroke="' + col + '" stroke-width="3"/><text x="' + x + '" y="' + (y + 7) + '" text-anchor="middle" font-size="19" font-weight="800" fill="' + col + '">' + n + '</text>';
+  // a school desk seen from the front: a plank top on two legs
+  const desk = (id, w) => '<ellipse cx="' + w / 2 + '" cy="96" rx="' + w / 2 + '" ry="8" fill="rgb(70 45 15 / .28)" filter="url(#' + id + 'b)"/>' +
+    '<rect x="18" y="26" width="16" height="70" rx="3" fill="#7a4a1e"/><rect x="' + (w - 34) + '" y="26" width="16" height="70" rx="3" fill="#7a4a1e"/>' +
+    '<rect width="' + w + '" height="28" rx="5" fill="url(#' + id + 'w)"/><rect width="' + w + '" height="28" rx="5" fill="url(#' + id + 'g)"/><rect x="6" y="4" width="' + (w - 12) + '" height="4" rx="2" fill="#f3d3a2" opacity=".5"/>';
+  // one hand span: an arc from thumb to little finger, numbered
+  const span = (x, w, up, n, cls, col) => '<g class="' + cls + '"><path d="M' + x + ' 0 Q' + (x + w / 2) + ' ' + (up ? -w * .55 : w * .55) + ' ' + (x + w) + ' 0" fill="none" stroke="' + col + '" stroke-width="5" stroke-linecap="round"/>' +
+    '<circle cx="' + x + '" cy="0" r="5" fill="' + col + '"/><circle cx="' + (x + w) + '" cy="0" r="5" fill="' + col + '"/>' + num(x + w / 2, up ? -w * .3 - 20 : w * .3 + 20, n, col) + '</g>';
+  // a bare footprint in the sand, toes pointing the way he walks (to the right)
+  const foot = (x, y, left) => '<g transform="translate(' + x + ' ' + y + ') rotate(90) scale(' + (left ? 1.5 : -1.5) + ' 1.5)" opacity=".85"><path d="M-7 -4 Q-9 -14 -3 -17 Q5 -19 8 -10 Q10 0 6 9 Q4 16 -1 16 Q-7 16 -7 8 Q-6 2 -7 -4Z" fill="#8a5a2b"/>' +
+    [[-5, -22, 3.4], [0, -24.5, 3], [4.5, -23.5, 2.6], [8, -20.5, 2.2], [10, -16.5, 1.9]].map(([a, b, r]) => '<circle cx="' + a + '" cy="' + b + '" r="' + r + '" fill="#8a5a2b"/>').join('') + '</g>';
+  // Hand spans and steps: count spans along a desk, or steps across the ground
+  const measure = (kind, rows) => { const id = 'gs' + (++n), T = 11; let css = '', body = '', k = 0;
+    if (kind === 'step') {
+      for (let i = 0; i < 8; i++) { const x = 66 + i * 58; body += '<g class="' + id + 'm' + k + '">' + foot(x, 306 + (i % 2 ? 16 : -10), i % 2) + num(x, 258, i + 1) + '</g>'; css += appear(id, k++, 1 + i * .9, T); }
+      body += label(270, 214, LL('8 steps', 'hatua 8'), 'g1s-end');
+      css += '.' + id + ' .g1s-end > g { animation: ' + id + 'e ' + T + 's infinite; } @keyframes ' + id + 'e { 0%, 75% { transform: scale(0); } 79%, 94% { transform: scale(1); } 100% { transform: scale(0); } }';
+    } else {
+      const dy = rows.length > 1 ? 190 : 236; // two rows of spans: the desk sits higher so both fit
+      body += '<g transform="translate(40 ' + dy + ')">' + desk(id, 420) + '</g>';
+      rows.forEach((r, ri) => { const w = 420 / r.n; body += '<g transform="translate(40 ' + (ri ? dy + 28 : dy) + ')">';
+        for (let i = 0; i < r.n; i++) { body += span(i * w, w, !ri, i + 1, id + 'm' + k, r.col); css += appear(id, k++, (ri ? 5.2 : .8) + i * (ri ? .55 : .75), T); }
+        body += '</g>'; if (r.label) body += label(250, ri ? dy + 118 : dy - 116, r.label, '', r.col, '#fff'); });
+    }
+    return scene(id, '<style>' + css + '</style><g class="' + id + '">' + body + '</g>' + nas(560, 352, 1.15, [['point', -70, 'g1s-on']])); };
   return {
+    g1m25: {
+      0: () => measure('hand', [{ n: 5, col: '#e07b1f' }]),
+      1: () => measure('hand', [{ n: 5, col: '#e07b1f', label: LL('5 hand spans', 'shibiri 5') }]),
+      2: () => measure('step'),
+      3: () => measure('hand', [{ n: 5, col: '#e07b1f', label: LL('big hand: 5', 'mkono mkubwa: 5') }, { n: 7, col: '#3b7dd8', label: LL('small hand: 7', 'mkono mdogo: 7') }]),
+    },
     g1m24: {
       // Part 2: this stick is longer, that stick is shorter
       1: () => { const id = 'gs' + (++n);
@@ -4569,6 +4613,12 @@ const G1S = (() => {
           '<g class="g1s-unfair"><path d="M50 342 H250" stroke="#e0604f" stroke-width="3" stroke-dasharray="4 5"/>' + label(150, 313, LL('Not fair!', 'Si sawa!'), '', '#b3392b', '#fde7e4') + '</g>' +
           '<g class="g1s-fair">' + label(330, 314, LL('Ends together!', 'Ncha pamoja!'), '', '#2e7d4f', '#e3f4e7') + '<path d="M410 214 V276" stroke="#2e7d4f" stroke-width="3" stroke-dasharray="5 5"/>' + label(410, 200, LL('longer', 'kirefu zaidi'), '') + '</g>' +
           nas(560, 352, 1.15, [['no', 0, 'g1s-q0'], ['point', -66, 'g1s-q1'], ['cheer', 0, 'g1s-q2']])); },
+      // Part 4: two sticks can be the same length
+      3: () => { const id = 'gs' + (++n);
+        return scene(id, '<g class="g1s-start g1s-st4"><path d="M50 192 V348" stroke="#e0604f" stroke-width="4" stroke-dasharray="10 8"/>' + label(64, 180, LL('start', 'mwanzo'), '', '#b3392b') + '</g>' +
+          '<g transform="translate(50 232)">' + stick(id, 300, 30) + '</g><g class="g1s-slide4"><g transform="translate(50 298)">' + stick(id, 300, 30) + '</g></g>' +
+          '<g class="g1s-same"><path d="M350 214 V342" stroke="#2e7d4f" stroke-width="4" stroke-dasharray="6 6"/>' + label(350, 200, LL('The same!', 'Sawa!'), '', '#2e7d4f', '#e3f4e7') + '</g>' +
+          nas(560, 352, 1.15, [['point', -66, 'g1s-s0'], ['cheer', 0, 'g1s-s1']])); },
     },
   };
 })();

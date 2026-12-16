@@ -1,5 +1,11 @@
 {
  "videos": {
-  "g1m24": { "en": "g1m24-part1-en.mp4", "part": 0 }
+  "g1m24": {
+   "en": "g1m24-part1-en.mp4",
+   "parts": {
+    "0": "g1m24-part1-en.mp4",
+    "1": "g1m24-part2-en.mp4"
+   }
+  }
  }
 }

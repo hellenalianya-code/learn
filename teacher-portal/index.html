@@ -534,6 +534,16 @@ video.lesson-video { width: 100%; max-width: 100%; border-radius: var(--r); back
 .sc-lab { display: flex; align-items: center; gap: 12px; }
 .sc-opt.has-pic .sc-tag { position: absolute; top: 10px; right: 14px; }
 .sc-partvid video { width: min(100%, 860px); max-height: 62vh; border-radius: 18px; background: #000; box-shadow: 0 6px 18px rgb(20 48 45 / .18); }
+.qseq { display: flex; align-items: center; justify-content: center; gap: clamp(6px, 1.2vw, 16px); margin: .2em 0 .6em; position: relative; }
+.qseq::before { content: ''; position: absolute; left: 4%; right: 4%; top: 50%; height: 4px; background: #8a5a2b; border-radius: 2px; z-index: -1; }
+.qseq-it svg, .qslot svg { width: clamp(46px, 6.5vw, 86px); height: clamp(46px, 6.5vw, 86px); display: block; }
+.qslot { width: clamp(52px, 7vw, 92px); height: clamp(52px, 7vw, 92px); border: 4px dashed #f2a33a; border-radius: 50%; display: grid; place-items: center; background: rgb(255 255 255 / .7); font-size: clamp(26px, 3.4vw, 44px); font-weight: 900; color: #c47a14; transition: transform .15s; }
+.qslot.hot, .qbox.hot { transform: scale(1.12); background: #fff4e0; border-style: solid; }
+.qslot.done { border: 4px solid #2e7d4f; background: #e3f4e7; animation: gmPop .4s cubic-bezier(.3, 1.6, .5, 1); }
+.qbox { border: 4px dashed #f2a33a; border-radius: 18px; background: rgb(255 255 255 / .6); padding: .5em 1em; margin: .1em 0 .6em; text-align: center; font-weight: 800; color: #9a5d0e; font-size: clamp(14px, 1.6vw, 20px); transition: transform .15s; }
+.sc-opt.can-drag { cursor: grab; touch-action: none; } .sc-opt.dragging { opacity: .45; }
+.q-ghost { position: fixed; z-index: 9999; pointer-events: none; transform: translate(-50%, -50%) scale(1.05); background: #fff; border: 3px solid #f2a33a; border-radius: 16px; padding: 6px 10px; box-shadow: 0 10px 24px rgb(0 0 0 / .25); }
+.q-ghost svg { width: 110px; height: 80px; display: block; } .q-ghost b { font-size: 20px; }
 .sc-qhead { display: flex; align-items: center; gap: clamp(12px, 3vw, 40px); }
 .sc-qhead h2 { flex: 1; }
 .sc-qpic { flex: none; width: min(42%, 440px); height: clamp(150px, 28vh, 250px); background: #fdf8ee; border-radius: 18px; overflow: hidden; box-shadow: 0 4px 14px rgb(20 48 45 / .1); }
@@ -4868,6 +4878,7 @@ const G1S = (() => {
       stick: ['-4 -6 ' + (a + 10) + ' 44', stick(id, a, 24)], bead: ['-24 -24 48 48', bead(id, BEADC[a] || a)], top: ['-24 -24 48 48', btop(BEADC[a] || a)],
       stone: ['-40 -50 80 56', THING.stone(id)], mug: ['-34 -68 84 72', mug(id, 0)], plate: ['-44 -26 88 30', plate()], pencil: ['-40 -50 80 84', pencil()], book: ['-48 -64 96 66', book()],
       hen: ['-46 -80 96 88', hen()], egg: ['-26 -56 52 60', egg(id)], child: ['-26 -104 52 110', child(a || '#e0604f')],
+      mango: ['-40 -58 80 62', THING.mango(id)], leaf: ['-40 -36 80 40', THING.leaf(id)], ball: ['-32 -60 64 64', ball(id)], coin: ['-36 -36 72 76', coin(a || 10, 32)], note: ['-90 -50 186 104', note50(170)],
       circle: ['-24 -24 48 48', '<circle r="20" fill="#f2b632" stroke="#14302d" stroke-width="3"/>'], triangle: ['-24 -24 48 48', '<path d="M0 -20 L21 17 H-21Z" fill="#e0604f" stroke="#14302d" stroke-width="3" stroke-linejoin="round"/>'],
     }[kind] || ['0 0 10 10', ''];
     return '<svg viewBox="' + V[0] + '" aria-hidden="true">' + d + V[1] + '</svg>'; };
@@ -5038,7 +5049,7 @@ const GAME = (() => {
     }
     return box;
   }
-  return { make };
+  return { make, tone };
 })();
 function g1Pic(lessonId, idx) { const sc = G1S[lessonId] && G1S[lessonId][idx]; if (sc) { const d = el('div', 'sc-pic g1 g1s-box'); d.innerHTML = sc(); return d; } const pv = G1V[lessonId] && G1V[lessonId][idx]; if (pv) { const d = el('div', 'sc-pic g1 g1s-box'); d.innerHTML = G1VIEW(pv.v, pickLang(pv.say)); return d; } const f = motionOK() && G1.lessons[lessonId] && G1.lessons[lessonId][idx]; if (!f) return null; const d = el('div', 'sc-pic g1'); d.innerHTML = f(); restartSvg(d); return d; }
 function nasFace36() { const b = NAS_IMG.body, id = 'nf' + (++nasN); return '<svg class="hunt-face" viewBox="-27 -216 54 54" width="30" height="30" aria-hidden="true"><clipPath id="' + id + '"><circle cx="0" cy="-189" r="26"/></clipPath><circle cx="0" cy="-189" r="26" fill="#fde9c4"/><image clip-path="url(#' + id + ')" href="' + b.src + '" x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" preserveAspectRatio="none"/></svg>'; }
@@ -5299,9 +5310,32 @@ const QPIC = {
   g1m32q1: ['stone+stone', 'coin+note', 'leaf+leaf'], g1m32q2: ['coin', 'note', 'coin'],
   g1m33q3: ['coin', 'note', 'coin'],
 };
+// QPIC names drawn with the real-looking pictures of the savanna scenes (G1S._art); the rest use the simple icons
+const QART = { goat: ['goat'], stick: ['stick', 220], cup: ['mug'], stone: ['stone'], mango: ['mango'], leaf: ['leaf'], egg: ['egg'], hen: ['hen'], book: ['book'], pencil: ['pencil'], plate: ['plate'], ball: ['ball'], coin: ['coin', 10], note: ['note'], jug: ['jug'] };
+// Pattern questions: the pattern so far, with an empty place for the answer (children drag their answer into it)
+const QSEQ = {
+  g1m04q1: ['dot:#e0604f', 'dot:#3b7dd8', 'dot:#e0604f', 'dot:#3b7dd8'],
+  g1m04q2: ['circle', 'triangle', 'circle'],
+  g1m04q3: ['dot:#e0604f', 'dot:#ffffff', 'dot:#3b7dd8', 'dot:#e0604f', 'dot:#ffffff'],
+};
+// Grade 1 questions: drag an answer card into the answer place to choose it; it is checked straight away
+function qDrag(s, cardEl, i, targetFor) {
+  let start = null, ghost = null;
+  cardEl.addEventListener('pointerdown', (e) => { if (s.shown || e.button > 0) return; start = [e.clientX, e.clientY]; cardEl.setPointerCapture?.(e.pointerId); });
+  cardEl.addEventListener('pointermove', (e) => { if (!start) return;
+    if (!ghost && Math.abs(e.clientX - start[0]) + Math.abs(e.clientY - start[1]) > 8) { ghost = el('div', 'q-ghost'); const pic = cardEl.querySelector('.sc-opic'); ghost.innerHTML = pic ? pic.innerHTML : ''; if (!pic) ghost.append(el('b', null, cardEl.textContent.trim())); document.body.append(ghost); cardEl.classList.add('dragging'); }
+    if (ghost) { ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px'; const t = targetFor(); if (t) { const r = t.getBoundingClientRect(), pad = 30; t.classList.toggle('hot', e.clientX > r.left - pad && e.clientX < r.right + pad && e.clientY > r.top - pad && e.clientY < r.bottom + pad); } } });
+  const end = (e) => { if (!start) return; start = null; if (!ghost) return; ghost.remove(); ghost = null; cardEl.classList.remove('dragging'); cardEl.dataset.dragged = '1'; setTimeout(() => delete cardEl.dataset.dragged, 50);
+    const t = targetFor(); if (t && t.classList.contains('hot')) { s.pick = i; s.shown = true; GAME.tone(i === s.q.a); drawSlide(); } else if (t) t.classList.remove('hot'); };
+  cardEl.addEventListener('pointerup', end); cardEl.addEventListener('pointercancel', end);
+}
 function qPicSvg(spec) {
   const items = spec.split('+'), w = 100 * items.length;
-  const inner = items.map((it, i) => { const [nm, sz] = it.split('@'), [name, arg] = nm.split(':'), sc = Number(sz) || 1; if (!IC[name]) return '';
+  const inner = items.map((it, i) => { const [nm, sz] = it.split('@'), [name, arg] = nm.split(':'), sc = Number(sz) || 1;
+    const real = name === 'dot' ? ['bead', arg] : QART[name];
+    if (real && typeof G1S !== 'undefined') { const bw = 96 * sc, x = i * 100 + 50 - bw / 2;
+      return G1S._art(real[0], real[1]).replace('<svg ', '<svg x="' + x + '" y="' + (100 - bw - 2) + '" width="' + bw + '" height="' + bw + '" preserveAspectRatio="xMidYMax meet" '); }
+    if (!IC[name]) return '';
     return g(IC[name](arg), sc, i * 100 + 50 - 50 * sc, 100 - 100 * sc - (1 - sc) * 6); }).join('');
   return '<svg viewBox="0 0 ' + w + ' 100" aria-hidden="true">' + inner + '</svg>';
 }
@@ -5338,6 +5372,13 @@ function drawSlide() {
     const partPic = isG1(l) && !QPIC[s.q.id] && G1V[l.id] && Number.isInteger(s.q.after) ? slidePic(l.id, s.q.after) : null;
     if (partPic) { const hd = el('div', 'sc-qhead'); const pv = el('div', 'sc-qpic'); pv.append(partPic); hd.append(el('h2', null, s.q.text), pv); st.append(el('span', 'eyebrow', t('question')), hd); }
     else st.append(el('span', 'eyebrow', t('question')), el('h2', null, s.q.text));
+    // the answer place: a pattern with an empty bead, or a box to drop the answer into
+    let qTarget = null;
+    if (isG1(l) && s.q.type === 'mc') {
+      if (QSEQ[s.q.id]) { const row = el('div', 'qseq'); QSEQ[s.q.id].forEach((sp) => { const d = el('span', 'qseq-it'); d.innerHTML = qPicSvg(sp); row.append(d); });
+        const slot = el('span', 'qslot' + (s.shown ? ' done' : '')); if (s.shown && QPIC[s.q.id]) slot.innerHTML = qPicSvg(QPIC[s.q.id][s.q.a]); else slot.append(el('b', null, '?')); row.append(slot); st.append(row); qTarget = slot; }
+      else if (!s.shown) { const box = el('div', 'qbox'); box.append(el('span', null, '⬇ ' + LL('Drag your answer here', 'Buruta jibu lako hapa'))); st.append(box); qTarget = box; }
+    }
     if (s.q.type === 'mc') {
       const L = (i) => String.fromCharCode(65 + i), g = el('div', 'screen-opts'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', t('scPicked'));
       s.q.opts.forEach((o, i) => {
@@ -5349,14 +5390,15 @@ function drawSlide() {
         else if (s.shown && i === s.pick) { b.classList.add('no'); b.append(el('span', 'sc-tag', '✗')); }
         else if (!s.shown && i === s.pick) b.append(el('span', 'sc-tag', t('scPicked')));
         b.disabled = !!s.shown;
-        b.addEventListener('click', () => { if (s.shown) return; s.pick = s.pick === i ? null : i; drawSlide(); $('#sc-o-' + i)?.focus(); });
+        b.addEventListener('click', () => { if (s.shown || b.dataset.dragged) return; s.pick = s.pick === i ? null : i; drawSlide(); $('#sc-o-' + i)?.focus(); });
+        if (qTarget && !s.shown) { b.classList.add('can-drag'); qDrag(s, b, i, () => qTarget); }
         g.append(b);
       });
       st.append(g);
       const fb = el('p', 'sc-qfb'); fb.setAttribute('role', 'status'); fb.id = 'sc-qfb';
       const right = L(s.q.a) + '. ' + s.q.opts[s.q.a];
       if (!s.shown) {
-        fb.textContent = s.pick == null ? t('scPick') : t('scChosen').replace('{x}', L(s.pick));
+        fb.textContent = s.pick == null ? (qTarget ? LL('Drag an answer into the empty place, or let the class choose and tap Reveal.', 'Buruta jibu kwenye nafasi tupu, au darasa lichague kisha gusa Onyesha.') : t('scPick')) : t('scChosen').replace('{x}', L(s.pick));
         const rv = btn(t('reveal'), 'sun', () => { s.shown = true; drawSlide(); }); rv.id = 'sc-reveal';
         st.append(fb, rv);
       } else {

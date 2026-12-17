@@ -4889,6 +4889,16 @@ const G1S = (() => {
       '<ellipse cx="0" cy="' + -h + '" rx="' + w / 2 + '" ry="' + w * .12 + '" fill="none" stroke="#7a4a1e" stroke-width="7"/><ellipse cx="0" cy="' + -h + '" rx="' + w / 2 + '" ry="' + w * .12 + '" fill="none" stroke="#d9a066" stroke-width="2.5"/>'; };
   const cutout = (k, c) => k === 'circle' ? '<circle cx="0" cy="-22" r="20" fill="' + c + '" stroke="#14302d" stroke-width="3"/>' : '<path d="M0 -44 L22 -4 H-22Z" fill="' + c + '" stroke="#14302d" stroke-width="3" stroke-linejoin="round"/>';
   // Sort it out at the market: things hop one by one from the mat into the right basket
+  // a deep woven market basket: horizontal weave bands, upright stakes, a twisted rope rim (back = the dark inside)
+  const wBasketB = (w) => { const h = w * .58; return '<ellipse cx="0" cy="' + -h + '" rx="' + w / 2 + '" ry="' + w * .13 + '" fill="#4a2d12"/><ellipse cx="0" cy="' + (-h + 4) + '" rx="' + w * .42 + '" ry="' + w * .09 + '" fill="#3a2209"/><path d="M' + -w / 2 + ' ' + -h + ' A' + w / 2 + ' ' + w * .13 + ' 0 0 1 ' + w / 2 + ' ' + -h + '" stroke="#8a5a2b" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M' + -w / 2 + ' ' + -h + ' A' + w / 2 + ' ' + w * .13 + ' 0 0 1 ' + w / 2 + ' ' + -h + '" stroke="#d79b58" stroke-width="3" fill="none" stroke-dasharray="7 5"/>'; };
+  const wBasketF = (id, w) => { const h = w * .58, cid = id + 'wb' + Math.round(w), body = 'M' + -w / 2 + ' ' + -h + ' L' + w / 2 + ' ' + -h + ' L' + w * .42 + ' -8 Q' + w * .41 + ' 0 ' + w * .34 + ' 0 H' + -w * .34 + ' Q' + -w * .41 + ' 0 ' + -w * .42 + ' -8 Z';
+    let weave = ''; for (let y = -h + 10, r = 0; y < -4; y += 13, r++) weave += '<path d="M' + -w / 2 + ' ' + y + ' Q0 ' + (y + 5) + ' ' + w / 2 + ' ' + y + '" stroke="' + (r % 2 ? '#e2ad6c' : '#c98a4a') + '" stroke-width="9" fill="none"/><path d="M' + -w / 2 + ' ' + (y + 4.5) + ' Q0 ' + (y + 9.5) + ' ' + w / 2 + ' ' + (y + 4.5) + '" stroke="#7a4a1e" stroke-width="1.4" fill="none" opacity=".55"/>';
+    for (let x = -w / 2 + 10; x < w / 2; x += 15) weave += '<path d="M' + x + ' ' + -h + ' L' + x * .84 + ' 0" stroke="#8a5a2b" stroke-width="1.6" opacity=".3"/>';
+    let rope = ''; for (let i = 0; i <= 22; i++) { const t = i / 22 * Math.PI, x = (Math.cos(t) * w / 2).toFixed(1), y = (-h + Math.sin(t) * w * .13).toFixed(1), ang = (Math.atan2(Math.cos(t) * w * .13, -Math.sin(t) * w / 2) * 180 / Math.PI + 60).toFixed(0); rope += '<ellipse cx="' + x + '" cy="' + y + '" rx="7" ry="4.2" fill="' + (i % 2 ? '#e0a865' : '#c88a46') + '" stroke="#6e4219" stroke-width="1.2" transform="rotate(' + ang + ' ' + x + ' ' + y + ')"/>'; }
+    return '<ellipse cx="0" cy="3" rx="' + w * .5 + '" ry="9" fill="rgb(70 45 15 / .3)"/><linearGradient id="' + cid + 'g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5a2b"/><stop offset=".35" stop-color="#c98d52"/><stop offset=".7" stop-color="#b0773f"/><stop offset="1" stop-color="#6e4219"/></linearGradient><clipPath id="' + cid + 'c"><path d="' + body + '"/></clipPath>' +
+      '<path d="' + body + '" fill="url(#' + cid + 'g)"/><g clip-path="url(#' + cid + 'c)">' + weave + '<rect x="' + -w / 2 + '" y="' + -h + '" width="' + w * .18 + '" height="' + h + '" fill="#3a2209" opacity=".25"/><rect x="' + w * .32 + '" y="' + -h + '" width="' + w * .18 + '" height="' + h + '" fill="#3a2209" opacity=".3"/></g>' +
+      '<path d="M' + -w / 2 + ' ' + -h + ' A' + w / 2 + ' ' + w * .13 + ' 0 0 0 ' + w / 2 + ' ' + -h + '" stroke="#7a4a1e" stroke-width="13" fill="none" stroke-linecap="round"/>' + rope; };
+  // Sort it out at the market: big shiny produce waits on a bright tray, then hops one by one into the right woven basket
   const sortScene = (k) => { const id = 'gs' + (++n), T = 12; let css = '';
     const sets = [
       { bins: [['tomato', LL('tomatoes', 'nyanya')], ['mango', LL('mangoes', 'maembe')], ['onion', LL('onions', 'vitunguu')]], items: ['tomato', 'onion', 'mango', 'mango', 'tomato', 'onion', 'tomato', 'mango', 'onion'] },
@@ -4896,18 +4906,31 @@ const G1S = (() => {
       { bins: [['big', LL('big stones', 'mawe makubwa')], ['small', LL('small stones', 'mawe madogo')]], items: ['big', 'small', 'small', 'big', 'small', 'big'] },
       { bins: [['circle', LL('circles', 'duara')], ['triangle', LL('triangles', 'pembetatu')]], items: ['circle', 'triangle', 'triangle', 'circle', 'triangle', 'circle'] },
     ][k];
-    const draw = (kind, j) => kind === 'tomato' ? tomato(id + j) : kind === 'mango' ? '<g transform="scale(.75)">' + THING.mango(id + j) + '</g>' : kind === 'onion' ? '<g transform="scale(.8)">' + onion(id + j) + '</g>' : kind === 'big' ? THING.stone(id + j) : kind === 'small' ? '<g transform="scale(.55)">' + THING.stone(id + j) + '</g>' : cutout(kind, kind === 'circle' ? '#f2b632' : '#e0604f');
-    const nb = sets.bins.length, bw = nb === 3 ? 120 : 150, bx = (i) => nb === 3 ? 80 + i * 150 : 120 + i * 220, by = 340;
-    // the mat where everything starts
-    let back = '<g transform="translate(150 118)"><rect x="-120" y="-14" width="300" height="70" rx="8" fill="#e0604f"/><rect x="-120" y="-14" width="300" height="70" rx="8" fill="none" stroke="#f2b632" stroke-width="5" stroke-dasharray="14 8"/><rect x="-106" y="0" width="272" height="42" rx="4" fill="none" stroke="#2b59a8" stroke-width="3"/></g>', inside = '', front = '';
-    sets.bins.forEach(([key, name], i) => { back += '<g transform="translate(' + bx(i) + ' ' + by + ')">' + basketB(bw) + '</g>'; front += '<g transform="translate(' + bx(i) + ' ' + by + ')">' + basketF(id, bw) + '</g>' + label(bx(i), by + 6 - bw * .55 - 64, name, '', '#14302d', '#fff'); });
-    const count = sets.bins.map(() => 0);
-    sets.items.forEach((kind, j) => { const b = sets.bins.findIndex(([key]) => key === kind), c = count[b]++, ex = bx(b) + (c - 1) * (bw * .26), ey = by - bw * .55 - 4 - (c % 2) * 8;
-      const sx = 60 + (j % 5) * 52, sy = 146 + Math.floor(j / 5) * 34, t0 = .8 + j * 1;
-      inside += '<g class="' + id + 'i' + j + '"><g transform="translate(' + ex + ' ' + ey + ')">' + draw(kind, j) + '</g></g>';
-      const dx = sx - ex, dy = sy - ey;
-      css += anim(id, 'i' + j, T, [[0, 'transform: translate(' + dx + 'px, ' + dy + 'px)'], [t0, 'transform: translate(' + dx + 'px, ' + dy + 'px)'], [t0 + .35, 'transform: translate(' + dx * .5 + 'px, ' + (dy * .5 - 60) + 'px)'], [t0 + .7, 'transform: translate(0px, 0px)'], [T - .4, 'transform: translate(0px, 0px)'], [T, 'transform: translate(' + dx + 'px, ' + dy + 'px)']]); });
-    return scene(id, '<style>' + css + '</style>' + back + inside + front + nas(575, 352, 1.12, [['point', -80, 'g1s-on']])); };
+    const nb = sets.bins.length, bw = nb === 3 ? 150 : 178, bx = (i) => nb === 3 ? 92 + i * 166 : 150 + i * 228, by = 350, bh = bw * .58, S = nb === 3 ? 1.2 : 1.35;
+    const base = { tomato: 1, mango: .78, onion: .86, big: 1, small: .55, circle: 1, triangle: 1 }, H = { tomato: 46, mango: 42, onion: 52, big: 40, small: 22, circle: 40, triangle: 42 };
+    const raw = (kind, j) => kind === 'tomato' ? tomato(id + j) : kind === 'mango' ? THING.mango(id + j) : kind === 'onion' ? onion(id + j) : kind === 'big' || kind === 'small' ? THING.stone(id + j) : cutout(kind, kind === 'circle' ? '#f2b632' : '#e0604f');
+    const draw = (kind, j, x, y, sc = 1, rot = 0) => '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + rot + ') scale(' + (base[kind] * S * sc).toFixed(3) + ')">' + raw(kind, j) + '</g>';
+    // the tray: a scalloped yellow-orange frame, a red cloth, a blue line
+    const tw = nb === 3 ? 410 : 360, tx = 292 - tw / 2, ty = 14, th = 122;
+    let scal = ''; const per = 2 * (tw + th), nS = Math.round(per / 22); for (let i = 0; i < nS; i++) { let d = i / nS * per, x, y; if (d < tw) { x = tx + d; y = ty; } else if ((d -= tw) < th) { x = tx + tw; y = ty + d; } else if ((d -= th) < tw) { x = tx + tw - d; y = ty + th; } else { d -= tw; x = tx; y = ty + th - d; } scal += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="12" fill="' + (i % 2 ? '#ffd34d' : '#f39a2b') + '"/>'; }
+    let back = '<g filter="drop-shadow(0 6px 6px rgb(60 40 10 / .25))"><rect x="' + (tx - 14) + '" y="' + (ty - 14) + '" width="' + (tw + 28) + '" height="' + (th + 28) + '" rx="26" fill="#fff"/>' + scal + '<rect x="' + (tx + 6) + '" y="' + (ty + 6) + '" width="' + (tw - 12) + '" height="' + (th - 12) + '" rx="16" fill="#f25f5c" stroke="#24356e" stroke-width="5"/><rect x="' + (tx + 16) + '" y="' + (ty + 16) + '" width="' + (tw - 32) + '" height="' + (th - 32) + '" rx="10" fill="none" stroke="#ff8f8a" stroke-width="2" stroke-dasharray="6 6"/></g>', inside = '', front = '';
+    const topH = (key) => H[key] * base[key] * S;
+    sets.bins.forEach(([key, name], i) => { const x = bx(i), rim = by - bh;
+      back += '<g transform="translate(' + x + ' ' + by + ')">' + wBasketB(bw) + '</g>';
+      // already full: a heap at the back of each basket
+      [[-.24, 2, -8], [.22, 3, 10], [0, -6, 0]].forEach(([fx, fy, r], m) => { back += draw(key, 'p' + i + m, x + fx * bw, rim + fy + (m === 2 ? -topH(key) * .35 : 0), .95, r); });
+      front += '<g transform="translate(' + x + ' ' + by + ')">' + wBasketF(id + i, bw) + '</g>' + label(x, by - bh * .46, name, '', '#24356e', '#fff'); });
+    const count = sets.bins.map(() => 0), slot = [[0, 0], [-.26, 2], [.26, 2], [-.13, -.62], [.13, -.62], [0, -1.2]];
+    const nIt = sets.items.length, perRow = nIt > 6 ? 5 : 6;
+    sets.items.forEach((kind, j) => { const b = sets.bins.findIndex(([key]) => key === kind), c = count[b]++, [fx, fy] = slot[c], ex = bx(b) + fx * bw, ey = by - bh + 10 + (fy > 1 ? fy : fy * topH(kind));
+      const r = Math.floor(j / perRow), inRow = r ? nIt - perRow : Math.min(perRow, nIt), col = j % perRow, sx = tx + tw / 2 + (col - (inRow - 1) / 2) * (tw - 60) / Math.max(perRow - 1, 1) * (perRow > 5 ? 1 : .95) + (r ? 22 : 0), sy = ty + (nIt > 6 ? (r ? th - 18 : th - 46) : th - 26), t0 = .8 + j * 1;
+      inside += '<g class="' + id + 'i' + j + '">' + draw(kind, j, ex, ey) + '</g>';
+      const dx = sx - ex, dy = sy - ey, L = (x, y, sx_ = 1, sy_ = 1) => 'transform: translate(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px) scale(' + sx_ + ', ' + sy_ + ')';
+      css += anim(id, 'i' + j, T, [[0, L(dx, dy)], [Math.max(t0 - .5, .05), L(dx, dy - 5)], [t0, L(dx, dy, 1.08, .9)], [t0 + .35, L(dx * .5, dy * .5 - 70, .95, 1.08)], [t0 + .7, L(0, 0, 1.18, .82)], [t0 + .85, L(0, -6, .94, 1.06)], [t0 + 1, L(0, 0)], [T - .4, L(0, 0)], [T, L(dx, dy)]], 'transform-box: fill-box; transform-origin: center bottom;');
+      // a sparkle where it lands
+      inside += '<g class="' + id + 's' + j + '" transform="translate(' + (ex + 18).toFixed(1) + ' ' + (ey - topH(kind) - 6).toFixed(1) + ')"><path d="M0 -12 L3 -3 L12 0 L3 3 L0 12 L-3 3 L-12 0 L-3 -3Z" fill="#fff6b0" stroke="#f2b632" stroke-width="1.5"/></g>';
+      css += anim(id, 's' + j, T, [[0, 'opacity: 0; transform: scale(.2)'], [t0 + .68, 'opacity: 0; transform: scale(.2)'], [t0 + .85, 'opacity: 1; transform: scale(1.2) rotate(30deg)'], [t0 + 1.25, 'opacity: 0; transform: scale(.4) rotate(60deg)'], [T, 'opacity: 0']], 'transform-box: fill-box; transform-origin: center;'); });
+    return scene(id, '<style>' + css + '</style>' + back + inside + front + nas(578, 352, 1.12, [['point', -80, 'g1s-on']])); };
   let an = 0;
   // kind -> [viewBox, inner]; every picture has its own ids
   const art = (kind, a) => { const id = 'ga' + (++an), d = defs(id);

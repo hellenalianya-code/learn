@@ -4798,12 +4798,8 @@ const G1S = (() => {
     '<path d="M-28 -58 L28 -58 L25 -3 Q25 0 21 0 L-21 0 Q-25 0 -25 -3 Z" fill="#f6f8fa" stroke="#c7d0d8" stroke-width="1.5"/>' + water(id, k, '<path d="M-26 -56 L26 -56 L23.5 -3 L-23.5 -3 Z"/>', -27, -56, 54, 53) +
     '<path d="M-28 -58 L28 -58 L25 -3 Q25 0 21 0 L-21 0 Q-25 0 -25 -3 Z" fill="none" stroke="#9aa7b2" stroke-width="1.5"/><rect x="-14" y="-52" width="5" height="44" rx="2.5" fill="#fff" opacity=".55"/><ellipse cx="0" cy="-58" rx="29" ry="4.5" fill="none" stroke="#2b59a8" stroke-width="3.5"/></g>';
   // a clay water jug (opaque) with handle and spout (bottom centre at 0,0, about 120 tall)
-  const jug = (id) => '<radialGradient id="' + id + 'jg" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#e59a62"/><stop offset=".6" stop-color="#b8612f"/><stop offset="1" stop-color="#7d3a17"/></radialGradient>' +
-    '<path d="M30 -96 q30 6 24 40 q-4 20 -22 22" fill="none" stroke="#8c4520" stroke-width="9" stroke-linecap="round"/>' +
-    '<path d="M-22 -118 L22 -118 L20 -104 Q48 -84 44 -44 Q40 -2 0 0 Q-40 -2 -44 -44 Q-48 -84 -20 -104 Z" fill="url(#' + id + 'jg)"/><path d="M-22 -118 L-38 -126 L-34 -114 Z" fill="#a9552a"/>' +
-    '<ellipse cx="0" cy="-118" rx="22" ry="5" fill="#5b2a10"/>' +
-    '<path d="M-41 -76 Q0 -68 41 -76 L42 -60 Q0 -52 -42 -60 Z" fill="#7d3a17" opacity=".55"/><path d="M-40 -74 ' + Array.from({ length: 10 }, (_, i) => 'L' + (-36 + i * 8) + ' ' + (i % 2 ? -73 : -62)).join(' ') + '" stroke="#f6dcc0" stroke-width="2.6" fill="none" stroke-linejoin="round"/>' +
-    '<path d="M-42 -50 Q0 -42 42 -50" stroke="#f6dcc0" stroke-width="2" fill="none" stroke-dasharray="4 4"/><path d="M-36 -92 Q0 -86 36 -92" stroke="#3b1a0a" stroke-width="2" fill="none" opacity=".6"/><ellipse cx="-18" cy="-80" rx="7" ry="18" fill="#fff" opacity=".2"/>';
+  // the clay pot: Hellen's picture (17 Dec), cut out; bottom-centre at (0, 0), about 130 high
+  const jug = () => '<image href="art-pot.webp" x="-53" y="-130" width="107" height="130"/>';
   // a plastic bucket with a wire handle (bottom centre 0,0)
   const bucket = (id, k) => '<path d="M-42 -96 Q0 -150 42 -96" fill="none" stroke="#555" stroke-width="3"/><path d="M-46 -96 L46 -96 L38 0 L-38 0 Z" fill="#e8533f"/>' + water(id, k, '<path d="M-43 -93 L43 -93 L36 -3 L-36 -3 Z"/>', -46, -94, 92, 92) + '<path d="M-46 -96 L46 -96 L38 0 L-38 0 Z" fill="none" stroke="#a62f20" stroke-width="2"/><ellipse cx="0" cy="-96" rx="46" ry="7" fill="none" stroke="#a62f20" stroke-width="4"/><rect x="-30" y="-86" width="7" height="76" rx="3.5" fill="#fff" opacity=".25"/>';
   // an aluminium basin (bottom centre 0,0), w wide
@@ -4912,18 +4908,8 @@ const G1S = (() => {
     if (k >= 2) css += anim(id, ' .g1s-a > g', T, [[0, 'transform: scale(0)'], [3.8, 'transform: scale(0)'], [4.2, 'transform: scale(1)'], [9.5, 'transform: scale(1)'], [10, 'transform: scale(0)']]);
     return scene(id, '<style>' + css + '.' + id + ' .g1s-pop > g { transform-box: fill-box; transform-origin: center; }</style><g class="' + id + '">' + b + lab + '</g>' + nas(575, 352, 1.12, [[k ? 'point' : 'cheer', -80, 'g1s-on']])); };
   // a Kenyan goat, brown and cream, facing right (bottom centre 0,0; about 130 wide, 120 tall at scale 1)
-  const goat = (id) => '<linearGradient id="' + id + 'gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4ead8"/><stop offset=".7" stop-color="#dcc6a3"/><stop offset="1" stop-color="#b9976b"/></linearGradient>' +
-    '<ellipse cx="0" cy="0" rx="52" ry="7" fill="rgb(70 45 15 / .28)"/>' +
-    [[-36, '#6b4a2b'], [-24, '#7d5a36'], [24, '#6b4a2b'], [36, '#7d5a36']].map(([x, c]) => '<rect x="' + (x - 4) + '" y="-46" width="8" height="44" rx="3" fill="' + c + '"/><rect x="' + (x - 4.5) + '" y="-6" width="9" height="6" rx="2" fill="#2b2016"/>').join('') +
-    '<path d="M-52 -66 q-10 -10 -4 -20" stroke="#7d5a36" stroke-width="5" fill="none" stroke-linecap="round"/>' +
-    '<ellipse cx="0" cy="-62" rx="54" ry="27" fill="url(#' + id + 'gb)"/><path d="M-30 -84 Q-6 -92 14 -80 Q4 -60 -22 -62 Q-38 -66 -30 -84Z" fill="#8a5a2e" opacity=".85"/><ellipse cx="22" cy="-52" rx="14" ry="9" fill="#8a5a2e" opacity=".55"/>' +
-    '<path d="M34 -74 Q48 -96 58 -104 L70 -94 Q56 -78 50 -58 Z" fill="url(#' + id + 'gb)"/>' +
-    '<path d="M60 -112 Q42 -132 30 -124" stroke="#8c7b62" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M64 -112 Q50 -134 40 -130" stroke="#a8977c" stroke-width="4" fill="none" stroke-linecap="round"/>' +
-    '<g transform="rotate(28 66 -100)"><ellipse cx="66" cy="-100" rx="18" ry="11" fill="#e9dcc5"/><ellipse cx="82" cy="-100" rx="7" ry="7" fill="#d8c3a2"/><circle cx="85" cy="-102" r="1.6" fill="#3b2a1a"/></g>' +
-    '<ellipse cx="52" cy="-104" rx="13" ry="5.5" fill="#8a5a2e" transform="rotate(35 52 -104)"/><ellipse cx="52" cy="-104" rx="8" ry="2.6" fill="#e8a7a0" transform="rotate(35 52 -104)"/>' +
-    '<ellipse cx="68" cy="-107" rx="5.4" ry="6" fill="#fff"/><circle cx="69.5" cy="-106" r="3.4" fill="#2a1c10"/><circle cx="70.8" cy="-107.6" r="1.2" fill="#fff"/><path d="M63 -114 q5 -3 10 0" stroke="#5b3a1a" stroke-width="1.4" fill="none"/>' +
-    '<path d="M78 -93 q4 4 9 1" stroke="#5b3a1a" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="74" cy="-98" rx="3.2" ry="2" fill="#f0a7a0" opacity=".7"/>' +
-    '<path d="M76 -86 q4 10 -2 16 q-3 -8 2 -16Z" fill="#c9b08a"/>';
+  // the goat: Hellen's picture (17 Dec), cut out; faces right, bottom-centre near (0, 0)
+  const goat = () => '<image href="art-goat.webp" x="-62" y="-140" width="154" height="140"/>';
   // Big, bigger, biggest: things arrive one by one and line up, numbered
   const orderScene = (k) => { const id = 'gs' + (++n), T = 10; let css = '', b = '', lab = '';
     const arrive = (i, t0, from = -260) => anim(id, 'o' + i, T, [[0, 'opacity: 0; transform: translateX(' + from + 'px)'], [t0, 'opacity: 0; transform: translateX(' + from + 'px)'], [t0 + .15, 'opacity: 1; transform: translateX(' + from + 'px)'], [t0 + 1.2, 'opacity: 1; transform: translateX(0)'], [T - .5, 'opacity: 1; transform: translateX(0)'], [T, 'opacity: 0; transform: translateX(0)']]);
@@ -5093,7 +5079,7 @@ const G1S = (() => {
   // kind -> [viewBox, inner]; every picture has its own ids
   const art = (kind, a) => { const id = 'ga' + (++an), d = defs(id);
     const V = {
-      goat: ['-66 -142 160 152', goat(id)], jug: ['-56 -134 116 140', '<ellipse cx="0" cy="0" rx="46" ry="6" fill="rgb(70 45 15 / .28)"/>' + jug(id)],
+      goat: ['-64 -142 158 144', goat(id)], jug: ['-56 -134 116 140', '<ellipse cx="0" cy="0" rx="46" ry="6" fill="rgb(70 45 15 / .28)"/>' + jug(id)],
       stick: ['-4 -6 ' + (a + 10) + ' 44', stick(id, a, 24)], bead: ['-24 -24 48 48', bead(id, BEADC[a] || a)], top: ['-24 -24 48 48', btop(BEADC[a] || a)],
       stone: ['-40 -50 80 56', THING.stone(id)], mug: ['-34 -68 84 72', mug(id, 0)], plate: ['-44 -26 88 30', plate()], pencil: ['-40 -50 80 84', pencil()], book: ['-48 -64 96 66', book()],
       hen: ['-46 -80 96 88', hen()], egg: ['-26 -56 52 60', egg(id)], child: ['-26 -104 52 110', child(a || '#e0604f')],

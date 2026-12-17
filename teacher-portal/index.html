@@ -502,7 +502,7 @@ video.lesson-video { width: 100%; max-width: 100%; border-radius: var(--r); back
 .screen.scened[data-scene="life"] { --sky: linear-gradient(#e6d8f6, #f8e6ef 55%, #fff0e6); }
 .screen.scened > :not(.scene) { position: relative; z-index: 1; }
 .scene { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.scene-photo { position: absolute; inset: 0; background: #bfe1f7 url(savanna-hd.webp) center bottom / cover no-repeat; }
+.scene-photo { position: absolute; inset: 0; background: #bfe1f7 url(savanna-hd.webp?v=2) center bottom / cover no-repeat; }
 /* teaching slides: the painted savanna a little softer, so the lesson stays in front */
 .screen:not(.on-title) .scene-photo::after { content: ''; position: absolute; inset: 0; background: rgb(255 255 255 / .22); }
 .scene-sky { position: absolute; top: 0; right: 0; width: 100%; height: clamp(120px, 30vh, 300px); }
@@ -675,7 +675,7 @@ video.lesson-video { width: 100%; max-width: 100%; border-radius: var(--r); back
 @keyframes g1sQ2 { 0%, 55.9% { opacity: 0; } 56%, 100% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .g1s * { animation: none !important; } .g1s-nas.g1s-p2, .g1s-nas.g1s-q2, .g1s-fair, .g1s-start { opacity: 1; } .g1s-unfair { opacity: 0; } .g1s-slide, .g1s-slide4 { transform: none; } .g1s-same, [class*='gsm'] { opacity: 1; } }
 .gm { width: min(100%, 1180px); margin: 0 auto; display: grid; gap: 10px; }
-.gm-stage { position: relative; aspect-ratio: 16 / 9; max-height: 68vh; margin: 0 auto; width: 100%; border-radius: 20px; overflow: hidden; background: #bfe1f7 url(savanna-hd.webp) 30% 100% / cover no-repeat; box-shadow: 0 6px 24px rgb(0 0 0 / .22); touch-action: none; user-select: none; -webkit-user-select: none; font-family: Inter, system-ui, sans-serif; }
+.gm-stage { position: relative; aspect-ratio: 16 / 9; max-height: 68vh; margin: 0 auto; width: 100%; border-radius: 20px; overflow: hidden; background: #bfe1f7 url(savanna-hd.webp?v=2) 30% 100% / cover no-repeat; box-shadow: 0 6px 24px rgb(0 0 0 / .22); touch-action: none; user-select: none; -webkit-user-select: none; font-family: Inter, system-ui, sans-serif; }
 .gm-say { position: absolute; left: 50%; top: 3%; transform: translateX(-50%); background: #fff; border: 3px solid #14302d; border-radius: 999px; padding: .35em 1.1em; font-weight: 800; font-size: clamp(14px, 1.9vw, 24px); white-space: nowrap; z-index: 3; }
 .gm-nas { position: absolute; right: 2%; bottom: 0; width: 14%; z-index: 2; pointer-events: none; } .gm-nas svg { width: 100%; display: block; }
 .gm-bub { position: absolute; right: 1.5%; top: 14%; max-width: 19%; background: #fff; border: 3px solid #14302d; border-radius: 18px; padding: .45em .8em; font-weight: 800; font-size: clamp(12px, 1.6vw, 20px); z-index: 4; }
@@ -4622,7 +4622,14 @@ const G1VIEW = (() => {
     one2one: (ka, kb, na, nb) => { const top = row(na, 30, 450, 90), bot = row(na, 30, 450, 220); let s = ''; top.forEach(([x, y], i) => { s += P(ic(ka, x, ka === 'person' ? y - 6 : y, ka === 'person' ? 112 : 70), i * .2); }); bot.forEach(([x, y], i) => { if (i < nb) { s += P(ic(kb, x, y, 56), .8 + i * .2); s += '<path class="gd" style="--l:80;animation-delay:' + (1.8 + i * .3) + 's" d="M' + x + ' 130 V188" stroke="' + OKC + '" stroke-width="4" stroke-dasharray="6 5" fill="none"/>'; } else s += P('<circle cx="' + x + '" cy="' + y + '" r="26" fill="#fff" stroke="' + REDC + '" stroke-width="4" stroke-dasharray="7 6"/>' + T(x, y + 9, '?', 28, REDC), 2.4); }); return s; },
     order: (k, scs, labels) => { const n = scs.length; let s = ''; const lab = [LL('big', 'mkubwa'), LL('bigger', 'mkubwa zaidi'), LL('biggest', 'mkubwa kuliko wote')]; scs.forEach((sc, i) => { const x = 80 + i * 160, size = 150 * sc; s += P(ic(k, x, 230 - size / 2, size), i * .35); if (labels) s += P(T(x, 268, lab[Math.min(i, 2)], 17, i === n - 1 ? OKC : INKC), 1.2 + i * .35); }); return s + '<line x1="10" y1="234" x2="470" y2="234" stroke="#c9b98f" stroke-width="4"/>'; },
     bars: (ls) => ls.map((v, i) => P('<rect x="60" y="' + (60 + i * 50) + '" width="' + v * 90 + '" height="22" rx="10" fill="#c9954f" stroke="' + INKC + '" stroke-width="2.5"/>' + badge(40, 71 + i * 50, i + 1, BLUEC, 12), i * .4)).join('') + P(T(250, 280, LL('short → long', 'kifupi → kirefu'), 20, OKC), 1.8),
-    beads: (seq, ans) => { const n = seq.length + (ans ? 1 : 0), xs = row(n, 10, 470, 150); let s = '<path d="M4 142 Q240 168 476 142" stroke="#7a4a26" stroke-width="4" fill="none"/>'; [...seq].forEach((c, i) => { const yy = 142 + 26 * (1 - Math.pow((xs[i][0] - 240) / 236, 2)) * .5; s += P('<circle cx="' + xs[i][0] + '" cy="' + (yy + 4) + '" r="25" fill="rgb(40 25 5 / .2)"/><circle cx="' + xs[i][0] + '" cy="' + yy + '" r="25" fill="' + COL[c] + '" stroke="' + INKC + '" stroke-width="2"/><circle cx="' + (xs[i][0] - 8) + '" cy="' + (yy - 9) + '" r="7" fill="#fff" opacity=".55"/><circle cx="' + xs[i][0] + '" cy="' + yy + '" r="4" fill="#5a3a1a" opacity=".6"/>', i * .3, 'gp gdrop'); }); if (ans) { const x = xs[n - 1][0], yy = 142 + 26 * (1 - Math.pow((x - 240) / 236, 2)) * .5; s += P('<circle cx="' + x + '" cy="' + yy + '" r="25" fill="#fff" stroke="' + REDC + '" stroke-width="4" stroke-dasharray="7 6"/>' + T(x, yy + 10, '?', 26, REDC), seq.length * .3); if (!QM) s += P('<circle cx="' + x + '" cy="' + yy + '" r="25" fill="' + COL[ans] + '" stroke="' + OKC + '" stroke-width="5"/><circle cx="' + (x - 8) + '" cy="' + (yy - 9) + '" r="7" fill="#fff" opacity=".55"/>', seq.length * .3 + 2.2, 'gp gdrop'); } return s; },
+    // Hellen's glass beads on a twisted rope with knots at both ends
+    beads: (seq, ans) => { const n = seq.length + (ans ? 1 : 0), xs = row(n, 22, 458, 150), R0 = Math.min(30, 220 / n), yAt = (x) => 140 + 14 * (1 - Math.pow((x - 240) / 236, 2)), rope = 'M10 ' + yAt(10).toFixed(1) + ' Q240 ' + (yAt(240) + 14).toFixed(1) + ' 470 ' + yAt(470).toFixed(1);
+      const bd = (k, x) => '<image href="art-bead-' + k + '.webp" x="' + (x - R0).toFixed(1) + '" y="' + (yAt(x) - R0).toFixed(1) + '" width="' + 2 * R0 + '" height="' + 2 * R0 + '"/>';
+      let s = '<path d="' + rope + '" stroke="#9c6f3c" stroke-width="7" fill="none" stroke-linecap="round"/><path d="' + rope + '" stroke="#d9b07a" stroke-width="4" fill="none" stroke-dasharray="3 5" stroke-linecap="round"/>' +
+        [10, 470].map((x) => '<path d="M' + x + ' ' + yAt(x).toFixed(1) + ' q' + (x < 240 ? -8 : 8) + ' -6 ' + (x < 240 ? -12 : 12) + ' 2 m0 0 q' + (x < 240 ? 2 : -2) + ' 8 ' + (x < 240 ? 6 : -6) + ' 8" stroke="#9c6f3c" stroke-width="4" fill="none" stroke-linecap="round"/>').join('');
+      [...seq].forEach((c, i) => { s += P(bd(c, xs[i][0]), i * .3, 'gp gdrop'); });
+      if (ans) { const x = xs[n - 1][0], y = yAt(x); s += P('<circle cx="' + x + '" cy="' + y + '" r="' + R0 + '" fill="#fff" stroke="' + REDC + '" stroke-width="4" stroke-dasharray="7 6"/>' + T(x, y + 10, '?', 26, REDC), seq.length * .3); if (!QM) s += P(bd(ans, x), seq.length * .3 + 2.2, 'gp gdrop'); }
+      return s; },
     spattern: (shs, ans) => { const n = shs.length + (ans ? 1 : 0), xs = row(n, 10, 470, 150); let s = ''; shs.forEach((k, i) => { s += P(ic(k, xs[i][0], 150, 70), i * .3); }); if (ans) { const x = xs[n - 1][0]; s += P('<rect x="' + (x - 32) + '" y="118" width="64" height="64" rx="12" fill="#fff" stroke="' + REDC + '" stroke-width="4" stroke-dasharray="7 6"/>' + T(x, 162, '?', 30, REDC), shs.length * .3); s += P(ic(ans, x, 150, 70), shs.length * .3 + 2.2); } return s; },
     tens: (t, o) => { const [s, xe] = tensBlock(t, o); const n = t * 10 + o; return s + eq(LL(t + (t === 1 ? ' ten, ' : ' tens, ') + o + (o === 1 ? ' one = ' : ' ones = ') + n, (t === 1 ? 'kumi 1' : 'makumi ' + t) + ', mamoja ' + o + ' = ' + n), 220, OKC, .6 + t * .3 + o * .15, 26) + (QM ? '' : P(T(240, 270, n, 40, BLUEC), 1 + t * .3 + o * .15)); },
     tensadd: (t, o, a) => { const [s] = tensBlock(t, o); const x = 30 + t * 66 + 6 + o * 16; return s + sticks(x + 4, 70, a, '#7cc58b', 1.4 + t * .3) + eq((t * 10 + o) + ' + ' + a + ' = ' + (t * 10 + o + a), 230, OKC, 2.2 + t * .3 + a * .15, 34); },
@@ -4690,7 +4697,7 @@ const G1VIEW = (() => {
     return '<svg class="g1a g1v-svg g1v-scene" viewBox="0 0 640 360" role="img" aria-label="' + escX(line || '') + '"><defs><clipPath id="' + id + 'c"><rect width="640" height="360" rx="18"/></clipPath>' +
       '<linearGradient id="' + id + 'w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98d52"/><stop offset=".5" stop-color="#a86d36"/><stop offset="1" stop-color="#7a4a1e"/></linearGradient>' +
       '<linearGradient id="' + id + 'p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf7"/><stop offset="1" stop-color="#f6efdf"/></linearGradient></defs>' +
-      '<g clip-path="url(#' + id + 'c)"><image href="savanna-hd.webp" x="-560" y="-250" width="1220" height="610" preserveAspectRatio="xMidYMax slice"/>' +
+      '<g clip-path="url(#' + id + 'c)"><image href="savanna-hd.webp?v=2" x="-560" y="-250" width="1220" height="610" preserveAspectRatio="xMidYMax slice"/>' +
       // easel legs and their shadow on the sand
       '<ellipse cx="262" cy="350" rx="230" ry="9" fill="rgb(70 45 15 / .22)"/><path d="M92 296 L74 352 M432 296 L450 352" stroke="#7a4a1e" stroke-width="11" stroke-linecap="round"/>' +
       // the board: a wooden frame, a cream paper face
@@ -4702,8 +4709,7 @@ const G1VIEW = (() => {
 function g1Life() {
   const flower = (x, y, c, s = 1) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M0 0 V14" stroke="#4f8a3a" stroke-width="2"/>' + [0, 72, 144, 216, 288].map((a) => '<ellipse cx="0" cy="-5" rx="3.2" ry="5" fill="' + c + '" transform="rotate(' + a + ')"/>').join('') + '<circle r="2.6" fill="#f6d55c"/></g>';
   const fly = (cls, c) => '<g class="g1-bf ' + cls + '"><g class="g1-bfw"><path d="M0 0 C-10 -12 -16 -2 -10 4 C-6 8 -2 4 0 0Z" fill="' + c + '"/><path d="M0 0 C10 -12 16 -2 10 4 C6 8 2 4 0 0Z" fill="' + c + '"/></g><path d="M0 -4 V6" stroke="#3b2a1a" stroke-width="1.6" stroke-linecap="round"/></g>';
-  return '<g class="g1-life" aria-hidden="true">' + flower(18, 342, '#e0604f') + flower(34, 350, '#f2a33a', .8) + flower(508, 346, '#c77ddb', .9) + flower(524, 352, '#e0604f', .7) + flower(300, 354, '#f6f1e4', .7) +
-    fly('g1-bf1', '#f2a33a') + fly('g1-bf2', '#7db8f0') + '<path class="g1-bird" d="M0 0 q6 -6 12 0 q6 -6 12 0" stroke="#3b4a5a" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>';
+  return '<g class="g1-life" aria-hidden="true">' + flower(18, 342, '#e0604f') + flower(34, 350, '#f2a33a', .8) + flower(508, 346, '#c77ddb', .9) + flower(524, 352, '#e0604f', .7) + flower(300, 354, '#f6f1e4', .7) + '</g>'; // no butterflies or bird crossing the picture (Hellen, 17 Dec: they cover what the children must look at)
 }
 // ---------- Hand-made lesson scenes (Naserian on the painted savanna) ----------
 // Used in place of a lesson part's simple picture. Plain CSS animation, so they also work offline and in the lesson videos.
@@ -4721,7 +4727,7 @@ const G1S = (() => {
     '<ellipse cx="' + (len - th * .22) + '" cy="' + th / 2 + '" rx="' + th * .26 + '" ry="' + th * .5 + '" fill="#ecc890" stroke="#7a4a1e" stroke-width="1.5"/><ellipse cx="' + (len - th * .22) + '" cy="' + th / 2 + '" rx="' + th * .13 + '" ry="' + th * .26 + '" fill="none" stroke="#b8864f" stroke-width="1.2"/>';
   const label = (x, y, txt, cls, col = '#14302d', bg = '#fff') => { const w = txt.length * 12.5 + 34;
     return '<g class="g1s-pop ' + cls + '" transform="translate(' + x + ' ' + y + ')"><g><rect x="' + -w / 2 + '" y="-20" width="' + w + '" height="40" rx="20" fill="' + bg + '" stroke="' + col + '" stroke-width="3"/><text y="8" text-anchor="middle" font-size="22" font-weight="800" fill="' + col + '">' + escX(txt) + '</text></g></g>'; };
-  const scene = (id, inner) => '<svg class="g1s" viewBox="0 0 640 360" role="img" aria-hidden="true">' + defs(id) + '<g clip-path="url(#' + id + 'c)"><image href="savanna-hd.webp" x="-560" y="-250" width="1220" height="610" preserveAspectRatio="xMidYMax slice"/>' + inner + g1Life() + '</g></svg>';
+  const scene = (id, inner) => '<svg class="g1s" viewBox="0 0 640 360" role="img" aria-hidden="true">' + defs(id) + '<g clip-path="url(#' + id + 'c)"><image href="savanna-hd.webp?v=2" x="-560" y="-250" width="1220" height="610" preserveAspectRatio="xMidYMax slice"/>' + inner + g1Life() + '</g></svg>';
   // Naserian in several poses at once; CSS shows one at a time (the pose changes without any script)
   const nas = (x, y, sc, poses) => poses.map(([cls, pt, show]) => '<g class="g1s-nas ' + show + '">' + nasAt(x, y, sc, cls, -1, pt) + '</g>').join('');
   // keyframes made for one scene (each counted mark appears in turn, then all fade before the loop starts again)
@@ -4915,12 +4921,12 @@ const G1S = (() => {
     const arrive = (i, t0, from = -260) => anim(id, 'o' + i, T, [[0, 'opacity: 0; transform: translateX(' + from + 'px)'], [t0, 'opacity: 0; transform: translateX(' + from + 'px)'], [t0 + .15, 'opacity: 1; transform: translateX(' + from + 'px)'], [t0 + 1.2, 'opacity: 1; transform: translateX(0)'], [T - .5, 'opacity: 1; transform: translateX(0)'], [T, 'opacity: 0; transform: translateX(0)']]);
     const pop = (cls, t0) => anim(id, ' .' + cls + ' > g', T, [[0, 'transform: scale(0)'], [t0, 'transform: scale(0)'], [t0 + .35, 'transform: scale(1.1)'], [t0 + .5, 'transform: scale(1)'], [T - .5, 'transform: scale(1)'], [T, 'transform: scale(0)']]);
     if (k <= 1) { // goats, small to big
-      const G = [[85, .55], [225, .8], [400, 1.12]];
+      const G = [[70, .52], [200, .76], [352, 1.04]]; // the biggest goat stays left of Naserian's magnifying glass
       G.forEach(([x, sc], i) => { b += '<g class="' + id + 'o' + i + '"><g transform="translate(' + x + ' 336) scale(' + sc + ')">' + goat(id + i) + '</g></g>'; css += arrive(i, .4 + i * 1.3);
         const top = 336 - 134 * sc;
         if (!k) { b += '<g class="' + id + 'n' + i + '">' + num(x, top - 18, i + 1) + '</g>'; css += anim(id, 'n' + i, T, [[0, op(0)], [1.7 + i * 1.3, op(0)], [1.9 + i * 1.3, op(1)], [T - .5, op(1)], [T, op(0)]]); }
         else { const w = [LL('big', 'mkubwa'), LL('bigger', 'mkubwa zaidi'), LL('biggest', 'mkubwa kuliko wote')][i]; b += label(x + (i === 2 ? -10 : 0), i === 2 ? top - 40 : top - 22, w, 'gl' + i, i === 2 ? '#2e7d4f' : '#14302d', i === 2 ? '#e3f4e7' : '#fff'); css += pop('gl' + i, 4.4 + i * .9); } });
-      if (k) { b = '<g class="' + id + 'h"><ellipse cx="400" cy="270" rx="92" ry="80" fill="#ffd447" opacity=".35"/></g>' + b; css += anim(id, 'h', T, [[0, op(0)], [6.4, op(0)], [6.8, op(1)], [T - .5, op(1)], [T, op(0)]]); }
+      if (k) { b = '<g class="' + id + 'h"><ellipse cx="362" cy="272" rx="92" ry="80" fill="#ffd447" opacity=".35"/></g>' + b; css += anim(id, 'h', T, [[0, op(0)], [6.4, op(0)], [6.8, op(1)], [T - .5, op(1)], [T, op(0)]]); }
       lab = label(250, 40, !k ? LL('Small to big', 'Kidogo hadi kikubwa') : LL('big, bigger, biggest', 'kubwa, kubwa zaidi, kubwa kuliko wote'), '');
     } else if (k === 2) { // sticks, short to long, ends together
       [90, 170, 250, 330].forEach((len, i) => { const y = 140 + i * 50; b += '<g class="' + id + 'o' + i + '"><g transform="translate(70 ' + y + ')">' + stick(id, len, 24) + '</g></g>' + '<g class="' + id + 'n' + i + '">' + num(40, y + 12, i + 1) + '</g>'; css += arrive(i, .4 + i * 1.2, -420) + anim(id, 'n' + i, T, [[0, op(0)], [1.5 + i * 1.2, op(0)], [1.7 + i * 1.2, op(1)], [T - .5, op(1)], [T, op(0)]]); });
@@ -4943,7 +4949,10 @@ const G1S = (() => {
     '<circle cx="-26" cy="-36" r="7" fill="#4d9de0"/><path d="M-16 -24 l6 -12 6 12Z" fill="#e0604f"/><rect x="12" y="-44" width="12" height="10" fill="#7cc58b"/><rect x="26" y="-30" width="9" height="9" fill="#f6d55c"/>';
   const child = (shirt, skin = '#7a4a2a') => '<ellipse cx="0" cy="0" rx="22" ry="5" fill="rgb(70 45 15 / .25)"/><rect x="-10" y="-30" width="8" height="28" rx="3" fill="#2f3b4a"/><rect x="2" y="-30" width="8" height="28" rx="3" fill="#2f3b4a"/><path d="M-18 -66 Q0 -74 18 -66 L16 -28 L-16 -28Z" fill="' + shirt + '"/><circle cx="0" cy="-84" r="16" fill="' + skin + '"/><path d="M-16 -88 q2 -16 16 -16 q14 0 16 16 q-6 -8 -16 -8 q-10 0 -16 8Z" fill="#1d140c"/><circle cx="-5" cy="-85" r="1.8" fill="#1d140c"/><circle cx="5" cy="-85" r="1.8" fill="#1d140c"/><path d="M-5 -78 q5 4 10 0" stroke="#1d140c" stroke-width="1.6" fill="none"/>';
   const BEADC = { r: '#e0402f', b: '#2f6fd0', w: '#f4f1ea', g: '#3f9a4a', y: '#f2b632' };
-  const bead = (id, c) => '<radialGradient id="' + id + '" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".25" stop-color="' + c + '"/><stop offset="1" stop-color="' + c + '" stop-opacity=".85"/></radialGradient><circle r="20" fill="url(#' + id + ')" stroke="rgb(0 0 0 / .25)" stroke-width="1.5"/><ellipse cx="0" cy="0" rx="4" ry="4" fill="rgb(0 0 0 / .35)"/>';
+  // a glass bead on its rope: Hellen's picture (17 Dec), red and blue as drawn, green, yellow and white tinted from the red one; the nearest colour is used
+  const BEADK = { r: [224, 64, 47], b: [47, 111, 208], g: [63, 154, 74], y: [242, 182, 50], w: [244, 241, 234] };
+  const beadKey = (c) => { if (BEADK[c]) return c; const h = String(c).replace('#', ''), v = h.length === 3 ? h.split('').map((x) => parseInt(x + x, 16)) : [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); let best = 'r', bd = 1e9; for (const [k, rgb] of Object.entries(BEADK)) { const d = rgb.reduce((t, x, i) => t + (x - v[i]) ** 2, 0); if (d < bd) { bd = d; best = k; } } return best; };
+  const bead = (id, c) => '<image href="art-bead-' + beadKey(c) + '.webp" x="-23" y="-23" width="46" height="46"/>';
   const btop = (c) => '<path d="' + Array.from({ length: 24 }, (_, i) => { const a = i / 24 * Math.PI * 2, r = i % 2 ? 19 : 22; return (i ? 'L' : 'M') + (r * Math.cos(a)).toFixed(1) + ' ' + (r * Math.sin(a)).toFixed(1); }).join(' ') + 'Z" fill="' + c + '" stroke="rgb(0 0 0 / .3)"/><circle r="14" fill="' + c + '" stroke="#fff" stroke-width="1.5" opacity=".9"/><ellipse cx="-5" cy="-6" rx="5" ry="3" fill="#fff" opacity=".45"/>';
   // market things: a tomato, a red onion, a woven basket (bottom centre 0,0)
   const tomato = (id) => '<radialGradient id="' + id + 'tm" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8a70"/><stop offset=".5" stop-color="#e0402f"/><stop offset="1" stop-color="#a5221a"/></radialGradient><ellipse cx="0" cy="-22" rx="25" ry="21" fill="url(#' + id + 'tm)" stroke="#8f1d14" stroke-width="2"/>' +
@@ -5476,7 +5485,7 @@ const SC = {
   cloud: (x, y, s = 1, d = 0) => '<g class="sc-cloud" style="animation-delay:' + d + 's"><g transform="translate(' + x + ' ' + y + ') scale(' + s + ')" fill="#fff" opacity=".92"><ellipse cx="0" cy="0" rx="46" ry="20"/><ellipse cx="-30" cy="6" rx="30" ry="15"/><ellipse cx="34" cy="6" rx="32" ry="15"/><ellipse cx="6" cy="-14" rx="28" ry="18"/></g></g>',
 };
 const SKY = { // corner sun or moon, clouds and birds (top area)
-  savanna: () => '<circle cx="1480" cy="120" r="74" fill="#fbe9a3" opacity=".55"/><circle cx="1480" cy="120" r="52" fill="#f7dc7a" opacity=".9"/>' + SC.cloud(300, 110, 1.2) + SC.cloud(980, 70, .9, -14) + SC.bird(640, 150) + SC.bird(690, 130, .8),
+  savanna: () => '<circle cx="1480" cy="120" r="74" fill="#fbe9a3" opacity=".55"/><circle cx="1480" cy="120" r="52" fill="#f7dc7a" opacity=".9"/>' + SC.cloud(300, 110, 1.2) + SC.cloud(980, 70, .9, -14),
   village: () => '<circle cx="1470" cy="130" r="60" fill="#ffe28a"/>' + SC.cloud(220, 90, 1) + SC.cloud(760, 140, 1.3, -10) + SC.cloud(1180, 70, .8, -20) + SC.bird(1020, 170, .9),
   solar: () => '<path d="M1490 86 a46 46 0 1 0 30 80 a36 36 0 1 1 -30 -80Z" fill="#fff4dc" opacity=".95"/>' + SC.cloud(380, 120, 1.1) + SC.cloud(1060, 90, .8, -16) + SC.bird(760, 160) + SC.bird(800, 146, .7),
   life: () => '<circle cx="1470" cy="130" r="58" fill="#ffd2b0" opacity=".9"/>' + SC.cloud(260, 100, 1.1) + SC.cloud(900, 80, 1, -12) + SC.butterfly(640, 180, '#c58fd8'),
@@ -5500,7 +5509,7 @@ function setScene(box, key) {
   if (box.dataset.scene === key) return;
   box.dataset.scene = key;
   let s = box.querySelector(':scope > .scene'); if (!s) { s = el('div', 'scene'); s.setAttribute('aria-hidden', 'true'); box.prepend(s); }
-  // the classroom screen of Grade 1-2 lessons: Vivanet's painted savanna (savanna-hd.webp); everywhere else the drawn scenes
+  // the classroom screen of Grade 1-2 lessons: Vivanet's painted savanna (savanna-hd.webp?v=2); everywhere else the drawn scenes
   if (key === 'savanna' && box.id === 'screen') { s.innerHTML = '<div class="scene-photo"></div>'; return; }
   s.innerHTML = '<svg class="scene-sky" viewBox="0 0 1600 300" preserveAspectRatio="xMaxYMin slice">' + SKY[key]() + '</svg><svg class="scene-ground" viewBox="0 -90 1600 350" preserveAspectRatio="xMidYMax slice">' + GROUND[key]() + '</svg>';
 }

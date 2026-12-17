@@ -95,7 +95,7 @@ try {
       { await p.evaluate(() => { narrate = false; present('g1m04'); si = slides.findIndex((x) => x.kind === 'q' && x.q.id === 'g1m04q1'); drawSlide(); });
         const a = await p.locator('#sc-o-1').boundingBox(), tg = await p.locator('.qslot').boundingBox();
         await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.mouse.down(); await p.mouse.move(tg.x + tg.width / 2, tg.y + tg.height / 2, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(300);
-        const r = await p.evaluate(() => { const q = slides[si]; const out = [q.pick, q.shown, !!document.querySelector('.qslot.done svg'), !!document.querySelector('#sc-o-0 .sc-opic svg radialGradient')]; q.shown = false; q.pick = null; present('num4'); return out; });
+        const r = await p.evaluate(() => { const q = slides[si]; const out = [q.pick, q.shown, !!document.querySelector('.qslot.done svg'), !!document.querySelector('#sc-o-0 .sc-opic svg image[href^="art-bead-"]')]; q.shown = false; q.pick = null; present('num4'); return out; });
         check(r[0] === 1 && r[1] && r[2] && r[3], 'portal: children drag the answer bead into the pattern, it is checked at once, and the answers are real-looking beads (' + JSON.stringify(r) + ')'); }
       const vp = await p.evaluate(() => { const pl = lrVideoPlan('g1m24'); return pl.scenes.map((x) => x.kind).join(',') + '|' + pl.scenes[2].reveal[0]; });
       check(vp.startsWith('title,text,q,text,text,q,text,q,end|C. A bus! A bus is much longer'), 'portal: a lesson video plan has the intro, each part, each question with its answer, and the end (' + vp.slice(0, 60) + ')');

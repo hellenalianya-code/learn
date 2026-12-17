@@ -4726,7 +4726,14 @@ const G1S = (() => {
     stone: (id) => '<radialGradient id="' + id + 'st" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#b9b4ac"/><stop offset=".55" stop-color="#8a847b"/><stop offset="1" stop-color="#5b564f"/></radialGradient><path d="M-30 0 Q-36 -20 -22 -34 Q-6 -46 14 -40 Q34 -32 33 -14 Q32 0 18 0 Z" fill="url(#' + id + 'st)"/><path d="M-14 -33 Q-4 -38 8 -36" stroke="#d9d4cc" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/><circle cx="10" cy="-18" r="2" fill="#5b564f" opacity=".5"/><circle cx="-12" cy="-12" r="1.6" fill="#5b564f" opacity=".5"/>',
     stoneS: (id) => '<g transform="scale(.55)">' + THING.stone(id) + '</g>',
     leaf: (id) => '<linearGradient id="' + id + 'lf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd16a"/><stop offset="1" stop-color="#3f8f3a"/></linearGradient><g transform="rotate(-18)"><path d="M-34 -4 Q-8 -30 30 -12 Q8 8 -34 -4Z" fill="url(#' + id + 'lf)"/><path d="M-34 -4 Q0 -14 30 -12" stroke="#2f6e2c" stroke-width="2" fill="none"/>' + [-18, -6, 6, 18].map((x) => '<path d="M' + x + ' ' + (-8 - (x + 34) * .05) + ' l7 -8 M' + x + ' ' + (-8 - (x + 34) * .05) + ' l6 6" stroke="#2f6e2c" stroke-width="1.2" opacity=".7"/>').join('') + '</g>',
-    mango: (id) => '<linearGradient id="' + id + 'mg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7fb33a"/><stop offset=".45" stop-color="#f2c230"/><stop offset=".8" stop-color="#ee8a2a"/><stop offset="1" stop-color="#d9482a"/></linearGradient><path d="M-34 -14 Q-38 -36 -10 -40 Q22 -44 34 -24 Q42 -6 20 0 Q-30 4 -34 -14Z" fill="url(#' + id + 'mg)"/><path d="M-2 -44 q3 -8 9 -10" stroke="#5b3a1a" stroke-width="3" fill="none"/><path d="M6 -52 q12 -6 18 2 q-10 6 -18 -2Z" fill="#4f9a3c"/><ellipse cx="-10" cy="-30" rx="6" ry="4" fill="#fff" opacity=".35"/>',
+    // a ripe mango, upright: golden at the shoulder, orange with a red blush below, dark outline, shine, brown stem and a veined leaf (bottom at 0, about 62 high)
+    mango: (id) => '<radialGradient id="' + id + 'mg" cx=".3" cy=".22" r=".95"><stop offset="0" stop-color="#fff38a"/><stop offset=".32" stop-color="#ffd53b"/><stop offset=".68" stop-color="#f9a52a"/><stop offset="1" stop-color="#e5601e"/></radialGradient>' +
+      '<radialGradient id="' + id + 'mb" cx=".75" cy=".85" r=".5"><stop offset="0" stop-color="#e2492a" stop-opacity=".5"/><stop offset="1" stop-color="#e2492a" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="' + id + 'ml" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2f8a32"/><stop offset="1" stop-color="#7cc84f"/></linearGradient>' +
+      '<g transform="rotate(-38 0 -30) scale(1.38 1)"><path d="M2 -66 Q20 -66 23 -46 Q26 -26 18 -12 Q10 2 -4 2 Q-18 2 -20 -12 Q-22 -26 -14 -40 Q-10 -48 -12 -56 Q-10 -66 2 -66Z" fill="url(#' + id + 'mg)" stroke="#b5621a" stroke-width="2.2"/><path d="M2 -66 Q20 -66 23 -46 Q26 -26 18 -12 Q10 2 -4 2 Q-18 2 -20 -12 Q-22 -26 -14 -40 Q-10 -48 -12 -56 Q-10 -66 2 -66Z" fill="url(#' + id + 'mb)"/>' +
+      '<ellipse cx="-6" cy="-46" rx="4.5" ry="10" fill="#fff" opacity=".5" transform="rotate(14 -6 -46)"/>' +
+      '<path d="M0 -65 Q0 -71 3 -75" stroke="#6b3e1c" stroke-width="3.4" fill="none" stroke-linecap="round"/>' +
+      '<path d="M3 -74 Q18 -88 36 -76 Q22 -64 3 -74Z" fill="url(#' + id + 'ml)" stroke="#1f6a26" stroke-width="1.4"/><path d="M5 -74 Q20 -79 33 -76" stroke="#1f6a26" stroke-width="1.2" fill="none" opacity=".8"/></g>',
     sack: (id) => '<linearGradient id="' + id + 'sk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b58a52"/><stop offset=".5" stop-color="#d9b47c"/><stop offset="1" stop-color="#a27845"/></linearGradient><path d="M-34 0 Q-40 -40 -22 -62 L-12 -70 L12 -70 L22 -62 Q40 -40 34 0 Z" fill="url(#' + id + 'sk)"/><path d="M-14 -70 Q0 -76 14 -70" stroke="#6e4a22" stroke-width="5" fill="none"/><path d="M-12 -66 q-10 -14 -2 -18 M12 -66 q10 -14 2 -18" stroke="#c99f62" stroke-width="5" fill="none" stroke-linecap="round"/>' +
       [[-14, -30], [-2, -22], [10, -34], [16, -16], [-18, -12], [2, -44], [-8, -50]].map(([x, y]) => '<ellipse cx="' + x + '" cy="' + y + '" rx="3.5" ry="2.4" fill="#8a5a2b" opacity=".35"/>').join('') + '<text x="0" y="-26" text-anchor="middle" font-size="11" font-weight="800" fill="#6e4a22">' + LL('BEANS', 'MAHARAGWE') + '</text>',
     book: (id) => '<g transform="scale(1.45)"><rect x="-30" y="-14" width="60" height="14" rx="2" fill="#f3ead6" stroke="#b9ad92"/><path d="M-30 -14 h60" stroke="#d8ccb0" stroke-width="5"/><rect x="-33" y="-20" width="66" height="9" rx="3" fill="#2b59a8"/><rect x="-33" y="-2" width="66" height="5" rx="2" fill="#20447f"/><rect x="-8" y="-19" width="16" height="7" rx="1.5" fill="#f2b632"/></g>',
@@ -4963,7 +4970,7 @@ const G1S = (() => {
       { bins: [['circle', LL('circles', 'duara')], ['triangle', LL('triangles', 'pembetatu')]], items: ['circle', 'triangle', 'triangle', 'circle', 'triangle', 'circle'] },
     ][k];
     const nb = sets.bins.length, bw = nb === 3 ? 150 : 178, bx = (i) => nb === 3 ? 92 + i * 166 : 150 + i * 228, by = 350, bh = bw * .58, S = nb === 3 ? 1.2 : 1.35;
-    const base = { tomato: 1, mango: .78, onion: .86, big: 1, small: .5, circle: 1, triangle: 1 }, H = { tomato: 46, mango: 42, onion: 52, big: 60, small: 60, circle: 40, triangle: 42 };
+    const base = { tomato: 1, mango: .92, onion: .86, big: 1, small: .5, circle: 1, triangle: 1 }, H = { tomato: 46, mango: 58, onion: 52, big: 60, small: 60, circle: 40, triangle: 42 };
     const raw = (kind, j) => kind === 'tomato' ? tomato(id + j) : kind === 'mango' ? THING.mango(id + j) : kind === 'onion' ? onion(id + j) : kind === 'big' ? football(id + j) : kind === 'small' ? tennis(id + j) : cutout(kind, kind === 'circle' ? '#f2b632' : '#e0604f');
     const draw = (kind, j, x, y, sc = 1, rot = 0) => '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + rot + ') scale(' + (base[kind] * S * sc).toFixed(3) + ')">' + raw(kind, j) + '</g>';
     // the tray: a scalloped yellow-orange frame, a red cloth, a blue line
@@ -4996,7 +5003,7 @@ const G1S = (() => {
       stone: ['-40 -50 80 56', THING.stone(id)], mug: ['-34 -68 84 72', mug(id, 0)], plate: ['-44 -26 88 30', plate()], pencil: ['-40 -50 80 84', pencil()], book: ['-48 -64 96 66', book()],
       hen: ['-46 -80 96 88', hen()], egg: ['-26 -56 52 60', egg(id)], child: ['-26 -104 52 110', child(a || '#e0604f')],
       tomato: ['-30 -56 60 60', tomato(id)], onion: ['-34 -72 68 78', onion(id)], basket: ['-80 -110 160 116', basketB(150) + basketF(id, 150)], tri: ['-26 -48 52 52', cutout('triangle', '#e0604f')], circ: ['-26 -46 52 50', cutout('circle', '#f2b632')],
-      mango: ['-40 -58 80 62', THING.mango(id)], leaf: ['-40 -36 80 40', THING.leaf(id)], ball: ['-32 -60 64 64', ball(id)], coin: ['-36 -36 72 76', coin(a || 10, 32)], note: ['-90 -50 186 104', note50(170)],
+      mango: ['-40 -88 84 92', THING.mango(id)], leaf: ['-40 -36 80 40', THING.leaf(id)], ball: ['-32 -60 64 64', ball(id)], coin: ['-36 -36 72 76', coin(a || 10, 32)], note: ['-90 -50 186 104', note50(170)],
       football: ['-33 -63 66 66', football(id)], tennis: ['-33 -63 66 66', tennis(id)],
       wbasketB: ['-84 -126 168 136', wBasketB(150)], wbasketF: ['-84 -126 168 136', wBasketF(id, 150)],
       tray: ['-14 -14 428 138', (() => { let sc = ''; const tw = 400, th = 110, per = 2 * (tw + th), nS = Math.round(per / 22); for (let i = 0; i < nS; i++) { let d = i / nS * per, x, y; if (d < tw) { x = d; y = 0; } else if ((d -= tw) < th) { x = tw; y = d; } else if ((d -= th) < tw) { x = tw - d; y = th; } else { d -= tw; x = 0; y = th - d; } sc += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="12" fill="' + (i % 2 ? '#ffd34d' : '#f39a2b') + '"/>'; }
@@ -5501,7 +5508,7 @@ const QSEQ = {
 const QV = {
   m9: ["show", [["window", ""]]],
   g1m01q1: ["beads", "b", ""],
-  g1m01q2: ["show", [["mango", "", 0.5]]],
+  g1m01q2: ["show", [["mango", "", 0.72]]],
   g1m01q3: ["groups", [["circle", 3]]],
   g1m02q1: ["show", [["cow", ""]]],
   g1m02q2: ["one2one", "person", "plate", 5, 5],

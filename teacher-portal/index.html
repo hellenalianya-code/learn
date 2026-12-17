@@ -693,6 +693,9 @@ video.lesson-video { width: 100%; max-width: 100%; border-radius: var(--r); back
 .gm-slot.bd { border-radius: 50%; aspect-ratio: 1; height: auto !important; }
 .gm-num { position: absolute; left: 50%; bottom: -16px; transform: translateX(-50%); width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 3px solid #14302d; display: grid; place-items: center; font-weight: 900; }
 .gm-slot.row .gm-num { left: -34px; bottom: auto; top: 50%; transform: translateY(-50%); }
+.gm-slot.bin { border: none; background: none; }
+.gm-it.bsk { z-index: 1; filter: drop-shadow(0 4px 4px rgb(40 25 5 / .25)); } .gm-it.in { z-index: 2; }
+.gm-tag { position: absolute; bottom: 3%; transform: translateX(-50%); background: #fff; border: 3px solid #14302d; border-radius: 999px; padding: .15em .8em; font-weight: 800; font-size: clamp(12px, 1.5vw, 19px); z-index: 3; }
 .gm-start { position: absolute; width: 0; height: 76%; border-left: 4px dashed #e0604f; transform: translateY(-50%); z-index: 0; }
 .gm-slot.row { border-radius: 10px; }
 .gm-plus { position: absolute; right: -30%; top: 50%; transform: translateY(-50%); font-style: normal; font-weight: 900; font-size: clamp(16px, 2.2vw, 30px); color: #2e7d4f; }
@@ -4870,6 +4873,36 @@ const G1S = (() => {
   const BEADC = { r: '#e0402f', b: '#2f6fd0', w: '#f4f1ea', g: '#3f9a4a', y: '#f2b632' };
   const bead = (id, c) => '<radialGradient id="' + id + '" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".25" stop-color="' + c + '"/><stop offset="1" stop-color="' + c + '" stop-opacity=".85"/></radialGradient><circle r="20" fill="url(#' + id + ')" stroke="rgb(0 0 0 / .25)" stroke-width="1.5"/><ellipse cx="0" cy="0" rx="4" ry="4" fill="rgb(0 0 0 / .35)"/>';
   const btop = (c) => '<path d="' + Array.from({ length: 24 }, (_, i) => { const a = i / 24 * Math.PI * 2, r = i % 2 ? 19 : 22; return (i ? 'L' : 'M') + (r * Math.cos(a)).toFixed(1) + ' ' + (r * Math.sin(a)).toFixed(1); }).join(' ') + 'Z" fill="' + c + '" stroke="rgb(0 0 0 / .3)"/><circle r="14" fill="' + c + '" stroke="#fff" stroke-width="1.5" opacity=".9"/><ellipse cx="-5" cy="-6" rx="5" ry="3" fill="#fff" opacity=".45"/>';
+  // market things: a tomato, a red onion, a woven basket (bottom centre 0,0)
+  const tomato = (id) => '<radialGradient id="' + id + 'tm" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8a70"/><stop offset=".5" stop-color="#e0402f"/><stop offset="1" stop-color="#a5221a"/></radialGradient><ellipse cx="0" cy="-22" rx="25" ry="21" fill="url(#' + id + 'tm)"/>' +
+    '<path d="M0 -42 l-10 -4 8 -1 -4 -8 7 6 3 -8 2 8 8 -5 -5 8 10 1 -10 3Z" fill="#3f8f3a"/><ellipse cx="-9" cy="-30" rx="6" ry="4" fill="#fff" opacity=".35"/>';
+  const onion = (id) => '<radialGradient id="' + id + 'on" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#e6a8d8"/><stop offset=".55" stop-color="#b0478f"/><stop offset="1" stop-color="#6d2257"/></radialGradient><path d="M0 -58 Q6 -40 22 -30 Q32 -18 22 -6 Q12 2 0 2 Q-12 2 -22 -6 Q-32 -18 -22 -30 Q-6 -40 0 -58Z" fill="url(#' + id + 'on)"/>' +
+    '<path d="M0 -54 Q-10 -30 -8 0 M0 -54 Q10 -30 8 0 M0 -54 V2" stroke="#f3c6e8" stroke-width="1.4" fill="none" opacity=".7"/><path d="M0 -58 q-2 -8 2 -12" stroke="#8a6b3a" stroke-width="2.5" fill="none"/><path d="M-4 2 q4 5 8 0" stroke="#d9c4a0" stroke-width="2" fill="none"/>';
+  const basketB = (w) => '<ellipse cx="0" cy="' + -w * .55 + '" rx="' + w / 2 + '" ry="' + w * .12 + '" fill="#5b3a1a"/>'; // the inside of the basket (behind what is in it)
+  const basketF = (id, w) => { const h = w * .55; let weave = ''; for (let r = 0; r < 4; r++) for (let c = 0; c < 9; c++) { const x = -w / 2 + 6 + c * (w - 12) / 9, y = -h + 8 + r * (h - 10) / 4; weave += '<rect x="' + x + '" y="' + y + '" width="' + ((w - 12) / 9 - 2) + '" height="' + ((h - 10) / 4 - 3) + '" rx="3" fill="' + ((r + c) % 2 ? '#c98d52' : '#b0773f') + '"/>'; }
+    return '<ellipse cx="0" cy="2" rx="' + w * .45 + '" ry="7" fill="rgb(70 45 15 / .28)"/><path d="M' + -w / 2 + ' ' + -h + ' L' + w / 2 + ' ' + -h + ' L' + w * .4 + ' 0 L' + -w * .4 + ' 0 Z" fill="#8a5a2b"/>' + weave +
+      '<ellipse cx="0" cy="' + -h + '" rx="' + w / 2 + '" ry="' + w * .12 + '" fill="none" stroke="#7a4a1e" stroke-width="7"/><ellipse cx="0" cy="' + -h + '" rx="' + w / 2 + '" ry="' + w * .12 + '" fill="none" stroke="#d9a066" stroke-width="2.5"/>'; };
+  const cutout = (k, c) => k === 'circle' ? '<circle cx="0" cy="-22" r="20" fill="' + c + '" stroke="#14302d" stroke-width="3"/>' : '<path d="M0 -44 L22 -4 H-22Z" fill="' + c + '" stroke="#14302d" stroke-width="3" stroke-linejoin="round"/>';
+  // Sort it out at the market: things hop one by one from the mat into the right basket
+  const sortScene = (k) => { const id = 'gs' + (++n), T = 12; let css = '';
+    const sets = [
+      { bins: [['tomato', LL('tomatoes', 'nyanya')], ['mango', LL('mangoes', 'maembe')], ['onion', LL('onions', 'vitunguu')]], items: ['tomato', 'onion', 'mango', 'mango', 'tomato', 'onion', 'tomato', 'mango', 'onion'] },
+      { bins: [['tomato', LL('red', 'nyekundu')], ['mango', LL('yellow', 'njano')]], items: ['tomato', 'mango', 'mango', 'tomato', 'mango', 'tomato'] },
+      { bins: [['big', LL('big stones', 'mawe makubwa')], ['small', LL('small stones', 'mawe madogo')]], items: ['big', 'small', 'small', 'big', 'small', 'big'] },
+      { bins: [['circle', LL('circles', 'duara')], ['triangle', LL('triangles', 'pembetatu')]], items: ['circle', 'triangle', 'triangle', 'circle', 'triangle', 'circle'] },
+    ][k];
+    const draw = (kind, j) => kind === 'tomato' ? tomato(id + j) : kind === 'mango' ? '<g transform="scale(.75)">' + THING.mango(id + j) + '</g>' : kind === 'onion' ? '<g transform="scale(.8)">' + onion(id + j) + '</g>' : kind === 'big' ? THING.stone(id + j) : kind === 'small' ? '<g transform="scale(.55)">' + THING.stone(id + j) + '</g>' : cutout(kind, kind === 'circle' ? '#f2b632' : '#e0604f');
+    const nb = sets.bins.length, bw = nb === 3 ? 120 : 150, bx = (i) => nb === 3 ? 80 + i * 150 : 120 + i * 220, by = 340;
+    // the mat where everything starts
+    let back = '<g transform="translate(150 118)"><rect x="-120" y="-14" width="300" height="70" rx="8" fill="#e0604f"/><rect x="-120" y="-14" width="300" height="70" rx="8" fill="none" stroke="#f2b632" stroke-width="5" stroke-dasharray="14 8"/><rect x="-106" y="0" width="272" height="42" rx="4" fill="none" stroke="#2b59a8" stroke-width="3"/></g>', inside = '', front = '';
+    sets.bins.forEach(([key, name], i) => { back += '<g transform="translate(' + bx(i) + ' ' + by + ')">' + basketB(bw) + '</g>'; front += '<g transform="translate(' + bx(i) + ' ' + by + ')">' + basketF(id, bw) + '</g>' + label(bx(i), by + 6 - bw * .55 - 64, name, '', '#14302d', '#fff'); });
+    const count = sets.bins.map(() => 0);
+    sets.items.forEach((kind, j) => { const b = sets.bins.findIndex(([key]) => key === kind), c = count[b]++, ex = bx(b) + (c - 1) * (bw * .26), ey = by - bw * .55 - 4 - (c % 2) * 8;
+      const sx = 60 + (j % 5) * 52, sy = 146 + Math.floor(j / 5) * 34, t0 = .8 + j * 1;
+      inside += '<g class="' + id + 'i' + j + '"><g transform="translate(' + ex + ' ' + ey + ')">' + draw(kind, j) + '</g></g>';
+      const dx = sx - ex, dy = sy - ey;
+      css += anim(id, 'i' + j, T, [[0, 'transform: translate(' + dx + 'px, ' + dy + 'px)'], [t0, 'transform: translate(' + dx + 'px, ' + dy + 'px)'], [t0 + .35, 'transform: translate(' + dx * .5 + 'px, ' + (dy * .5 - 60) + 'px)'], [t0 + .7, 'transform: translate(0px, 0px)'], [T - .4, 'transform: translate(0px, 0px)'], [T, 'transform: translate(' + dx + 'px, ' + dy + 'px)']]); });
+    return scene(id, '<style>' + css + '</style>' + back + inside + front + nas(575, 352, 1.12, [['point', -80, 'g1s-on']])); };
   let an = 0;
   // kind -> [viewBox, inner]; every picture has its own ids
   const art = (kind, a) => { const id = 'ga' + (++an), d = defs(id);
@@ -4878,12 +4911,14 @@ const G1S = (() => {
       stick: ['-4 -6 ' + (a + 10) + ' 44', stick(id, a, 24)], bead: ['-24 -24 48 48', bead(id, BEADC[a] || a)], top: ['-24 -24 48 48', btop(BEADC[a] || a)],
       stone: ['-40 -50 80 56', THING.stone(id)], mug: ['-34 -68 84 72', mug(id, 0)], plate: ['-44 -26 88 30', plate()], pencil: ['-40 -50 80 84', pencil()], book: ['-48 -64 96 66', book()],
       hen: ['-46 -80 96 88', hen()], egg: ['-26 -56 52 60', egg(id)], child: ['-26 -104 52 110', child(a || '#e0604f')],
+      tomato: ['-30 -56 60 60', tomato(id)], onion: ['-34 -72 68 78', onion(id)], basket: ['-80 -110 160 116', basketB(150) + basketF(id, 150)], tri: ['-26 -48 52 52', cutout('triangle', '#e0604f')], circ: ['-26 -46 52 50', cutout('circle', '#f2b632')],
       mango: ['-40 -58 80 62', THING.mango(id)], leaf: ['-40 -36 80 40', THING.leaf(id)], ball: ['-32 -60 64 64', ball(id)], coin: ['-36 -36 72 76', coin(a || 10, 32)], note: ['-90 -50 186 104', note50(170)],
       circle: ['-24 -24 48 48', '<circle r="20" fill="#f2b632" stroke="#14302d" stroke-width="3"/>'], triangle: ['-24 -24 48 48', '<path d="M0 -20 L21 17 H-21Z" fill="#e0604f" stroke="#14302d" stroke-width="3" stroke-linejoin="round"/>'],
     }[kind] || ['0 0 10 10', ''];
     return '<svg viewBox="' + V[0] + '" aria-hidden="true">' + d + V[1] + '</svg>'; };
   return {
     _art: art,
+    g1m01: { 0: () => sortScene(0), 1: () => sortScene(1), 2: () => sortScene(2), 3: () => sortScene(3) },
     g1m03: { 0: () => orderScene(0), 1: () => orderScene(1), 2: () => orderScene(2), 3: () => orderScene(3) },
     g1m28: { 0: () => capScene(0), 1: () => capScene(1), 2: () => capScene(2), 3: () => capScene(3) },
     g1m29: { 0: () => basinScene(0), 1: () => basinScene(1), 2: () => basinScene(2), 3: () => basinScene(3) },
@@ -4932,6 +4967,12 @@ const G1S = (() => {
 // ---------- Classroom games: children drag (or tap, then tap a place) to order, match, give out and make patterns ----------
 // GAMES[lesson] = list of games; each sits right after the lesson part it practises ("after").
 const GAMES = {
+  g1m01: [
+    { after: 0, type: 'sort', say: { en: 'Sort the market! Drag each one into its basket.', sw: 'Panga sokoni! Buruta kila kimoja kwenye kikapu chake.' }, bins: [['tomato', { en: 'tomatoes', sw: 'nyanya' }], ['mango', { en: 'mangoes', sw: 'maembe' }], ['onion', { en: 'onions', sw: 'vitunguu' }]], items: ['tomato', 'tomato', 'tomato', 'mango', 'mango', 'mango', 'onion', 'onion', 'onion'] },
+    { after: 1, type: 'sort', say: { en: 'Sort by colour: red things and yellow things!', sw: 'Panga kwa rangi: vitu vyekundu na vitu vya njano!' }, bins: [['r', { en: 'red', sw: 'nyekundu' }], ['y', { en: 'yellow', sw: 'njano' }]], items: [['tomato', 'r'], ['bead:r', 'r'], ['top:r', 'r'], ['mango', 'y'], ['bead:y', 'y'], ['top:y', 'y']] },
+    { after: 2, type: 'sort', say: { en: 'Sort by size: big stones and small stones!', sw: 'Panga kwa ukubwa: mawe makubwa na mawe madogo!' }, bins: [['big', { en: 'big', sw: 'makubwa' }], ['small', { en: 'small', sw: 'madogo' }]], items: [['stone', 'big', 1.25], ['stone', 'big', 1.25], ['stone', 'big', 1.25], ['stone', 'small', .7], ['stone', 'small', .7], ['stone', 'small', .7]] },
+    { after: 3, type: 'sort', say: { en: 'Sort by shape: circles and triangles!', sw: 'Panga kwa umbo: duara na pembetatu!' }, bins: [['circ', { en: 'circles', sw: 'duara' }], ['tri', { en: 'triangles', sw: 'pembetatu' }]], items: ['circ', 'circ', 'circ', 'tri', 'tri', 'tri'] },
+  ],
   g1m02: [
     { after: 1, type: 'match', say: { en: 'Drag each thing to the one it goes with!', sw: 'Buruta kila kitu kwa kile kinachoenda nacho!' }, pairs: [['mug', 'plate'], ['pencil', 'book'], ['hen', 'egg']] },
     { after: 3, type: 'give', say: { en: 'Give each child a cup!', sw: 'Mpe kila mtoto kikombe!' }, kids: ['#e0604f', '#2f6fd0', '#3f9a4a', '#f2b632'], cups: 3 },
@@ -5028,6 +5069,18 @@ const GAME = (() => {
           win(LL('A pattern! It repeats every ' + p + '. Say it together!', 'Mpangilio! Unarudia kila ' + p + '. Semeni pamoja!')); });
         bar.prepend(chk);
       }
+    } else if (g.type === 'sort') {
+      // baskets along the ground; things scattered above; each basket takes only its own kind
+      const nb = g.bins.length, its = shuffle(g.items.map((x) => (Array.isArray(x) ? x : [x, x, 1]))), filled = g.bins.map(() => 0);
+      g.bins.forEach(([key, name], i) => { const x = nb === 3 ? 16 + i * 25 : 22 + i * 34, b = item(ART('basket'), x, 78, nb === 3 ? 17 : 20, 'locked bsk'); b.style.transform = 'translate(-50%, -50%)';
+        const tag = el('span', 'gm-tag', pickLang(name)); tag.style.left = x + '%'; stage.append(tag); const sl = slot(x, 74, nb === 3 ? 18 : 21, 26, 'bin'); sl.dataset.k = key; sl.dataset.i = i; });
+      const art2 = (code) => { const [k, a] = code.split(':'); return a ? ART(k, a) : ART(k); };
+      its.forEach(([code, key, sc], j) => { const it = item(art2(code), 8 + (j % 5) * 14 + (j >= 5 ? 7 : 0), j < 5 ? 26 : 44, 7 * (sc || 1)); it.dataset.k = key; drag(it); });
+      say(LL('Your turn!', 'Zamu yako!'), false); let done = 0;
+      tryDrop = (it, sl) => { if (it.dataset.k !== sl.dataset.k) { oops(LL('That one does not go there. Look again!', 'Hicho hakiendi hapo. Angalia tena!')); return false; }
+        const i = +sl.dataset.i, c = filled[i]++, r = sl.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+        it.style.transition = 'left .25s, top .25s'; at(((r.left + r.width * (.25 + (c % 3) * .25) - sr.left) / sr.width) * 100, ((r.top + r.height * (.32 - Math.floor(c / 3) * .14) - sr.top) / sr.height) * 100, it); it.style.transform = 'translate(-50%, -50%) scale(.85)'; it.classList.add('locked', 'in');
+        done++; if (done === its.length) win(LL('Well done! Everything is sorted!', 'Hongera! Vyote vimepangwa!')); else good(LL('Yes!', 'Ndiyo!')); return true; };
     } else if (g.type === 'match') {
       const right = shuffle(g.pairs.map((_, i) => i));
       g.pairs.forEach(([a], i) => { const it = item(ART(a), 14, 32 + i * 23, 10); it.dataset.k = i; drag(it); });

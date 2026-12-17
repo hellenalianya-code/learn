@@ -53,10 +53,16 @@ try {
     check((await p.textContent('#sc-stage')).length > 0, 'portal: slides advance');
     for (let k = 0; k < 40 && !(await p.locator('#sc-o-0').count()); k++) { if (await p.locator('#sc-next').textContent() === 'Close') break; await p.click('#sc-next'); }
     if (await p.locator('#sc-o-0').count()) {
-      await p.click('#sc-o-1');
-      check((await p.getAttribute('#sc-o-1', 'aria-pressed')) === 'true' && !(await p.locator('#sc-o-0.ans, #sc-o-1.ans, #sc-o-2.ans, #sc-o-3.ans').count()), 'portal: the class picks an answer before it is shown');
+      check(await p.isVisible('#sc-reveal'), 'portal: Reveal answer is there while nobody has chosen');
+      const qa = await p.evaluate(() => slides[si].q.a), wrong = qa === 0 ? 1 : 0;
+      await p.click('#sc-o-' + wrong);
+      const said = await p.evaluate(() => slideText(slides[si]).join(' '));
+      check(!(await p.locator('#sc-reveal').count()) && !(await p.locator('#sc-stage .sc-opt.ans').count()) && (await p.textContent('#sc-qfb')).includes('Try again') && said.startsWith('Not quite') && said.includes('Try again') && (await p.isDisabled('#sc-o-' + wrong)), 'portal: a wrong choice says Not quite, try again (no Reveal, answer still hidden) (' + said.slice(0, 50) + ')');
+      await p.click('#sc-o-' + qa);
+      check((await p.locator('#sc-stage .sc-opt.ans').count()) === 1 && (await p.textContent('#sc-qfb')).includes('correct') && !(await p.locator('#sc-reveal').count()), 'portal: the right choice is marked Correct at once, with the reason');
+      await p.click('#sc-again');
       await p.click('#sc-reveal');
-      check((await p.locator('#sc-stage .sc-opt.ans').count()) === 1 && (await p.textContent('#sc-qfb')).length > 0, 'portal: Reveal answer marks the right answer and the class pick');
+      check((await p.locator('#sc-stage .sc-opt.ans').count()) === 1 && (await p.textContent('#sc-qfb')).length > 0, 'portal: Reveal answer (when nobody chose) marks the right answer');
     } else check(false, 'portal: lesson has a question slide');
     await p.click('#sc-close');
     await p.evaluate(() => present('num4'));
@@ -109,8 +115,9 @@ try {
     await p.click('#sc-next'); await p.click('#sc-next');
     if (await p.evaluate(() => slides[si].kind === 'q')) {
       const a = await p.evaluate(() => slides[si].q.a);
-      await p.click('#sc-o-' + (a === 0 ? 1 : 0)); await p.click('#sc-reveal');
+      await p.click('#sc-o-' + (a === 0 ? 1 : 0));
       check((await p.textContent('#sc-why')).includes('Why not'), 'portal: a wrong pick gets an explanation of why it is wrong');
+      await p.click('#sc-o-' + a);
       check((await p.locator('#sc-why svg.g1a').count()) === 1, 'portal: the explanation has an animation');
     } else check(false, 'portal: a question follows the circle part of Shapes around us');
     await p.click('#sc-close');

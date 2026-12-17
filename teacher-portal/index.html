@@ -5218,16 +5218,21 @@ function drawPrac(l, s, st) {
     const b = el('button', 'prac-opt'); b.type = 'button'; b.id = 'pr-o-' + i; b.setAttribute('aria-pressed', String(s.pick === i));
     if (ACT_ICONS[o.k]) { const ico = el('span', 'act-ico'); ico.innerHTML = actIcon(o.k); b.append(ico); }
     b.append(el('span', 'prac-t', Lt(i) + '. ' + tx(o)));
-    if (s.shown && o.ok) b.classList.add('ans'); else if (s.shown && i === s.pick) b.classList.add('no');
-    b.disabled = s.shown; b.addEventListener('click', () => { s.pick = s.pick === i ? null : i; drawSlide(); $('#pr-o-' + i)?.focus(); });
+    const out_ = !s.shown && (s.tried || []).includes(i);
+    if (s.shown && o.ok) b.classList.add('ans'); else if ((s.shown && i === s.pick) || out_) b.classList.add('no');
+    b.disabled = s.shown || out_; b.addEventListener('click', () => { if (s.shown || out_) return; pracAnswer(l, s, i); });
     opts.append(b);
   });
   right.append(opts);
   const nasBox = el('div', 'prac-nas'), say = el('p', 'prac-say');
   const pose = !s.shown ? 'idle' : s.pick === right_ ? 'cheer' : s.pick == null ? 'point' : 'no';
   nasBox.innerHTML = '<svg viewBox="-70 -232 150 240" aria-hidden="true">' + NAS(pose, -60) + '</svg>';
-  if (!s.shown) {
-    say.textContent = s.pick == null ? LL('What do you think? Choose an answer!', 'Unafikiri nini? Chagua jibu!') : LL('You chose ' + Lt(s.pick) + '. Let us see!', 'Umechagua ' + Lt(s.pick) + '. Tuone!');
+  if (!s.shown && s.wrong != null) {
+    say.textContent = LL('Not quite. Try again!', 'Bado kidogo. Jaribu tena!');
+    const why = el('div', 'prac-why'), w = el('p', 'sc-why-no'); w.append(el('b', null, t('scWhyNot').replace('{x}', Lt(s.wrong)) + ' '), document.createTextNode(tx(step.hint))); why.append(w);
+    nasBox.innerHTML = '<svg viewBox="-70 -232 150 240" aria-hidden="true">' + NAS('no', -60) + '</svg>'; nasBox.append(say); right.append(nasBox, why);
+  } else if (!s.shown) {
+    say.textContent = LL('What do you think? Choose an answer!', 'Unafikiri nini? Chagua jibu!');
     const rv = btn(t('reveal'), 'sun', () => revealPrac(l, s)); rv.id = 'pr-reveal'; nasBox.append(say); right.append(nasBox, rv);
   } else {
     const why = el('div', 'prac-why');
@@ -5236,10 +5241,22 @@ function drawPrac(l, s, st) {
     if (s.i === n - 1) why.append(el('p', 'prac-done', '★ ' + tx(a.done)));
     say.textContent = s.pick === right_ ? LL('Yes! We did it!', 'Ndiyo! Tumeweza!') : s.pick == null ? LL('Here is the answer!', 'Hili ndilo jibu!') : LL('Hmm… let us look again.', 'Mmm… tuangalie tena.');
     nasBox.append(say);
-    const again = btn(t('scAgain'), 'ghost', () => { s.shown = false; s.pick = null; drawSlide(); }); again.id = 'pr-again';
+    const again = btn(t('scAgain'), 'ghost', () => { s.shown = false; s.pick = null; s.wrong = null; s.tried = []; drawSlide(); }); again.id = 'pr-again';
     right.append(nasBox, why, again);
   }
   st.append(main);
+}
+// Practice: a right choice shows the step at once; a wrong one says "try again" with the hint, and is saved as a wrong try.
+function pracAnswer(l, s, i) {
+  const o = s.order[i]; try { GAME.tone(!!o.ok); } catch {}
+  if (o.ok) { s.pick = i; s.wrong = null; revealPrac(l, s); return; }
+  s.wrong = i; (s.tried ||= []).includes(i) || s.tried.push(i);
+  const a = actFor(l.id), step = a.steps[s.i], sid = regId && regSession() && regSession().lesson === l.id ? regId : null;
+  if (sid) {
+    if (!pracRun || pracRun.act !== a.id) { pracRun = { id: 'ar' + Date.now(), act: a.id, lesson: l.id, session: sid, mode: 'class', girl: null, at: new Date().toISOString(), end: null, steps: a.steps.map(() => ({ wrong: [], ok: false })), completed: false }; actRuns.push(pracRun); }
+    const r = pracRun.steps[s.i]; if (!r.wrong.includes(o.k)) r.wrong.push(o.k); saveRuns();
+  }
+  drawSlide();
 }
 function revealPrac(l, s) {
   const a = actFor(l.id), step = a.steps[s.i], picked = s.pick != null ? s.order[s.pick] : null;
@@ -5333,7 +5350,8 @@ function slideText(s) {
   if (s.kind === 'act') return [tx(actFor(scLesson.id).title), t('actStartSlide')];
   if (s.kind === 'text') return [s.p];
   if (s.kind === 'game') return [pickLang(s.g.say)];
-  if (s.kind === 'prac') return [tx(actFor(scLesson.id).steps[s.i].q)];
+  if (s.kind === 'prac') { const st_ = actFor(scLesson.id).steps[s.i]; return !s.shown && s.wrong != null ? [LL('Not quite.', 'Bado kidogo.'), tx(st_.hint), LL('Try again!', 'Jaribu tena!')] : [tx(st_.q)]; }
+  if (!s.shown && s.q.type === 'mc' && s.wrong != null) { const why = s.q.why ? pickLang(s.q.why) : []; return [LL('Not quite.', 'Bado kidogo.'), ...(why[s.wrong] ? [why[s.wrong]] : []), LL('Try again!', 'Jaribu tena!')]; }
   if (!s.shown || s.q.type !== 'mc') return [s.q.text, ...(s.q.opts || []).map((o, i) => `${String.fromCharCode(65 + i)}. ${o}`)];
   // after Reveal: say the result once (correct / not quite / the answer), the reason, and move on — never the question again
   const L = (i) => String.fromCharCode(65 + i), right = L(s.q.a) + '. ' + s.q.opts[s.q.a], why = s.q.why ? pickLang(s.q.why) : [];
@@ -5374,6 +5392,8 @@ const QSEQ = {
   g1m04q3: ['dot:#e0604f', 'dot:#ffffff', 'dot:#3b7dd8', 'dot:#e0604f', 'dot:#ffffff'],
 };
 // Grade 1 questions: drag an answer card into the answer place to choose it; it is checked straight away
+// Choosing an answer checks it at once: right → "Correct!" and why; wrong → "Not quite, try again" (the answer stays hidden). Reveal is only for when nobody has chosen.
+function qAnswer(s, i) { if (s.shown) return; if (i === s.q.a) { s.pick = i; s.shown = true; s.wrong = null; } else { s.pick = null; s.wrong = i; (s.tried ||= []).includes(i) || s.tried.push(i); } try { GAME.tone(i === s.q.a); } catch {} drawSlide(); }
 function qDrag(s, cardEl, i, targetFor) {
   let start = null, ghost = null;
   cardEl.addEventListener('pointerdown', (e) => { if (s.shown || e.button > 0) return; start = [e.clientX, e.clientY]; cardEl.setPointerCapture?.(e.pointerId); });
@@ -5381,7 +5401,7 @@ function qDrag(s, cardEl, i, targetFor) {
     if (!ghost && Math.abs(e.clientX - start[0]) + Math.abs(e.clientY - start[1]) > 8) { ghost = el('div', 'q-ghost'); const pic = cardEl.querySelector('.sc-opic'); ghost.innerHTML = pic ? pic.innerHTML : ''; if (!pic) ghost.append(el('b', null, cardEl.textContent.trim())); document.body.append(ghost); cardEl.classList.add('dragging'); }
     if (ghost) { ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px'; const t = targetFor(); if (t) { const r = t.getBoundingClientRect(), pad = 30; t.classList.toggle('hot', e.clientX > r.left - pad && e.clientX < r.right + pad && e.clientY > r.top - pad && e.clientY < r.bottom + pad); } } });
   const end = (e) => { if (!start) return; start = null; if (!ghost) return; ghost.remove(); ghost = null; cardEl.classList.remove('dragging'); cardEl.dataset.dragged = '1'; setTimeout(() => delete cardEl.dataset.dragged, 50);
-    const t = targetFor(); if (t && t.classList.contains('hot')) { s.pick = i; s.shown = true; GAME.tone(i === s.q.a); drawSlide(); } else if (t) t.classList.remove('hot'); };
+    const t = targetFor(); if (t && t.classList.contains('hot')) qAnswer(s, i); else if (t) t.classList.remove('hot'); };
   cardEl.addEventListener('pointerup', end); cardEl.addEventListener('pointercancel', end);
 }
 function qPicSvg(spec) {
@@ -5443,24 +5463,34 @@ function drawSlide() {
         else b.append(el('span', 'sc-l', L(i)), el('span', null, o));
         if (s.shown && i === s.q.a) { b.classList.add('ans'); b.append(el('span', 'sc-tag', '✓')); }
         else if (s.shown && i === s.pick) { b.classList.add('no'); b.append(el('span', 'sc-tag', '✗')); }
-        else if (!s.shown && i === s.pick) b.append(el('span', 'sc-tag', t('scPicked')));
-        b.disabled = !!s.shown;
-        b.addEventListener('click', () => { if (s.shown || b.dataset.dragged) return; s.pick = s.pick === i ? null : i; drawSlide(); $('#sc-o-' + i)?.focus(); });
-        if (qTarget && !s.shown) { b.classList.add('can-drag'); qDrag(s, b, i, () => qTarget); }
+        else if (!s.shown && (s.tried || []).includes(i)) { b.classList.add('no'); b.append(el('span', 'sc-tag', '✗')); }
+        const out_ = !s.shown && (s.tried || []).includes(i);
+        b.disabled = !!s.shown || out_;
+        b.addEventListener('click', () => { if (s.shown || out_ || b.dataset.dragged) return; qAnswer(s, i); $('#sc-o-' + i)?.focus(); });
+        if (qTarget && !s.shown && !out_) { b.classList.add('can-drag'); qDrag(s, b, i, () => qTarget); }
         g.append(b);
       });
       st.append(g);
       const fb = el('p', 'sc-qfb'); fb.setAttribute('role', 'status'); fb.id = 'sc-qfb';
       const right = L(s.q.a) + '. ' + s.q.opts[s.q.a];
       if (!s.shown) {
-        fb.textContent = s.pick == null ? (qTarget ? LL('Drag an answer into the empty place, or let the class choose and tap Reveal.', 'Buruta jibu kwenye nafasi tupu, au darasa lichague kisha gusa Onyesha.') : t('scPick')) : t('scChosen').replace('{x}', L(s.pick));
-        const rv = btn(t('reveal'), 'sun', () => { s.shown = true; drawSlide(); }); rv.id = 'sc-reveal';
-        st.append(fb, rv);
+        if (s.wrong != null) {
+          const why = s.q.why ? pickLang(s.q.why) : [];
+          fb.className = 'sc-qfb no'; fb.textContent = '✗ ' + LL('Not quite. Try again!', 'Bado kidogo. Jaribu tena!');
+          const box = el('div', 'sc-why nopic'); box.id = 'sc-why'; const txt = el('div', 'sc-why-txt');
+          if (why[s.wrong]) { const w = el('p', 'sc-why-no'); w.append(el('b', null, t('scWhyNot').replace('{x}', L(s.wrong)) + ' '), document.createTextNode(why[s.wrong])); txt.append(w); }
+          txt.append(el('p', 'muted', qTarget ? LL('Drag another answer into the empty place.', 'Buruta jibu lingine kwenye nafasi tupu.') : LL('Choose another answer.', 'Chagua jibu lingine.')));
+          box.append(txt); st.append(fb, box);
+        } else {
+          fb.textContent = qTarget ? LL('Drag an answer into the empty place, or tap one. If nobody knows, tap Reveal answer.', 'Buruta jibu kwenye nafasi tupu, au liguse. Kama hakuna anayejua, gusa Onyesha jibu.') : t('scPick');
+          const rv = btn(t('reveal'), 'sun', () => { s.shown = true; s.wrong = null; drawSlide(); }); rv.id = 'sc-reveal';
+          st.append(fb, rv);
+        }
       } else {
-        if (s.pick == null) fb.textContent = t('scNoPick').replace('{x}', right);
+        if (s.pick == null) fb.textContent = (s.tried && s.tried.length ? '✓ ' : '') + t('scNoPick').replace('{x}', right);
         else if (s.pick === s.q.a) { fb.className = 'sc-qfb ok'; fb.textContent = t('scRight').replace('{x}', right); }
         else { fb.className = 'sc-qfb no'; fb.textContent = t('scWrong').replace('{x}', right); }
-        const again = btn(t('scAgain'), 'ghost', () => { s.shown = false; s.pick = null; drawSlide(); }); again.id = 'sc-again';
+        const again = btn(t('scAgain'), 'ghost', () => { s.shown = false; s.pick = null; s.wrong = null; s.tried = []; drawSlide(); }); again.id = 'sc-again';
         const why = s.q.why ? pickLang(s.q.why) : null;
         if (why && why.length) {
           const box = el('div', 'sc-why'); box.id = 'sc-why'; const txt = el('div', 'sc-why-txt');
@@ -6464,8 +6494,8 @@ ACTIVITIES.push(
         hint: L('8 × 6 is 6 eights: 8, 16, 24, 32, 40, 48.', '8 × 6 ni nane mara sita: 8, 16, 24, 32, 40, 48.'), cap: L('8 × 6 = 48. We need 48 tiles.', '8 × 6 = 48. Tunahitaji vigae 48.') },
     ] },
 );
-Object.assign(T.en, { agH: 'Age group', agAll: 'All ages', agNone: 'No age yet', ageGroupOf: 'age group', scPick: 'Let the class choose an answer, then reveal it.', scPicked: 'Class answer', scChosen: 'The class chose {x}. Tap Reveal answer when ready.', scRight: '✓ Well done! {x} is correct.', scWrong: '✗ Not quite. The answer is {x}.', scNoPick: 'The answer is {x}.', scAgain: 'Try again', scWhyNot: 'Why not {x}?', scWhyYes: 'Why {x} is right:', backToLesson: '▶ Back to the lesson', startNext: '▶ Start next class', startClassBtn: '▶ Start class', startClassHint: 'Starts the clock and opens the lesson on the classroom screen. Questions and any step-by-step activity are part of the lesson.' });
-Object.assign(T.sw, { agH: 'Kundi la umri', agAll: 'Umri wote', agNone: 'Umri haujawekwa', ageGroupOf: 'kundi la umri', scPick: 'Darasa lichague jibu, kisha onyesha jibu.', scPicked: 'Jibu la darasa', scChosen: 'Darasa limechagua {x}. Bonyeza Onyesha jibu ukiwa tayari.', scRight: '✓ Hongera! {x} ni sahihi.', scWrong: '✗ Bado kidogo. Jibu ni {x}.', scNoPick: 'Jibu ni {x}.', scAgain: 'Jaribu tena', scWhyNot: 'Kwa nini si {x}?', scWhyYes: 'Kwa nini {x} ni sahihi:', backToLesson: '▶ Rudi kwenye somo', startNext: '▶ Anza darasa linalofuata', startClassBtn: '▶ Anza darasa', startClassHint: 'Inaanza saa na kufungua somo kwenye skrini ya darasa. Maswali na shughuli ya hatua kwa hatua ni sehemu ya somo.' });
+Object.assign(T.en, { agH: 'Age group', agAll: 'All ages', agNone: 'No age yet', ageGroupOf: 'age group', scPick: 'Let the class choose an answer. If nobody knows, tap Reveal answer.', scPicked: 'Class answer', scChosen: 'The class chose {x}. Tap Reveal answer when ready.', scRight: '✓ Well done! {x} is correct.', scWrong: '✗ Not quite. The answer is {x}.', scNoPick: 'The answer is {x}.', scAgain: 'Try again', scWhyNot: 'Why not {x}?', scWhyYes: 'Why {x} is right:', backToLesson: '▶ Back to the lesson', startNext: '▶ Start next class', startClassBtn: '▶ Start class', startClassHint: 'Starts the clock and opens the lesson on the classroom screen. Questions and any step-by-step activity are part of the lesson.' });
+Object.assign(T.sw, { agH: 'Kundi la umri', agAll: 'Umri wote', agNone: 'Umri haujawekwa', ageGroupOf: 'kundi la umri', scPick: 'Darasa lichague jibu. Kama hakuna anayejua, gusa Onyesha jibu.', scPicked: 'Jibu la darasa', scChosen: 'Darasa limechagua {x}. Bonyeza Onyesha jibu ukiwa tayari.', scRight: '✓ Hongera! {x} ni sahihi.', scWrong: '✗ Bado kidogo. Jibu ni {x}.', scNoPick: 'Jibu ni {x}.', scAgain: 'Jaribu tena', scWhyNot: 'Kwa nini si {x}?', scWhyYes: 'Kwa nini {x} ni sahihi:', backToLesson: '▶ Rudi kwenye somo', startNext: '▶ Anza darasa linalofuata', startClassBtn: '▶ Anza darasa', startClassHint: 'Inaanza saa na kufungua somo kwenye skrini ya darasa. Maswali na shughuli ya hatua kwa hatua ni sehemu ya somo.' });
 Object.assign(T.en, { actBtn: 'Step-by-step activity', actShort: 'Activity', actWho: 'Who is doing this activity?', wholeClass: 'Whole class', orGirl: 'Or choose one girl', step: 'Step', actRight: 'Correct!', actWrong: 'Wrong, try again.', actNext: 'Next step →', actFinish: 'Finish', actAgain: '↻ Watch again', actRestart: 'Do it again', actStepsDone: 'Steps done', actFirstTry: 'Right first time', actWrongTries: 'Wrong tries', actWhen: 'When', actWhoH: 'Who', actResultsH: 'Step-by-step activity results', actNone: 'No one has done this activity yet.', actStepVideos: 'Step videos (optional)', actVideoNote: 'Each step plays a drawing of the step being done. Add your own short video for a step to play it instead. Videos stay on this device.', actSaved: 'Activity results saved', actStartSlide: 'Now let us practise, step by step.', actStart: '★ Start the activity', actPartial: 'not finished', actPick: 'Choose the right answer.', girlsText: "LearnReach clubs serve adolescent girls in marginalised communities. Wellbeing modules are delivered as video and audio sessions, with step-by-step activities. They are not graded. Quiz answers are never recorded; attendance and step-by-step activity results are saved on this device. Reproductive health is for ages 15 and over.", wellReport: 'Wellbeing sessions are not graded. Quiz answers are never recorded; attendance and step-by-step activity results are kept.' });
 Object.assign(T.sw, { actBtn: 'Shughuli ya hatua kwa hatua', actShort: 'Shughuli', actWho: 'Nani anafanya shughuli hii?', wholeClass: 'Darasa zima', orGirl: 'Au chagua msichana mmoja', step: 'Hatua', actRight: 'Sahihi!', actWrong: 'Si sahihi, jaribu tena.', actNext: 'Hatua inayofuata →', actFinish: 'Maliza', actAgain: '↻ Tazama tena', actRestart: 'Fanya tena', actStepsDone: 'Hatua zilizofanywa', actFirstTry: 'Sahihi mara ya kwanza', actWrongTries: 'Majaribio yasiyo sahihi', actWhen: 'Lini', actWhoH: 'Nani', actResultsH: 'Matokeo ya shughuli ya hatua kwa hatua', actNone: 'Bado hakuna aliyefanya shughuli hii.', actStepVideos: 'Video za hatua (si lazima)', actVideoNote: 'Kila hatua inaonyesha mchoro wa hatua ikifanywa. Ongeza video yako fupi ya hatua ili ionyeshwe badala yake. Video zinabaki kwenye kifaa hiki.', actSaved: 'Matokeo ya shughuli yamehifadhiwa', actStartSlide: 'Sasa tufanye mazoezi, hatua kwa hatua.', actStart: '★ Anza shughuli', actPartial: 'haijakamilika', actPick: 'Chagua jibu sahihi.', girlsText: 'Klabu za LearnReach zinahudumia wasichana balehe katika jamii zilizotengwa. Moduli za ustawi zinatolewa kwa video na sauti, pamoja na shughuli za hatua kwa hatua. Hazipewi alama. Majibu ya maswali hayahifadhiwi; mahudhurio na matokeo ya shughuli za hatua kwa hatua yanahifadhiwa kwenye kifaa hiki. Afya ya uzazi ni ya umri wa miaka 15 na zaidi.', wellReport: 'Vipindi vya ustawi havipewi alama. Majibu ya maswali hayahifadhiwi; mahudhurio na matokeo ya shughuli za hatua kwa hatua yanahifadhiwa.' });
 

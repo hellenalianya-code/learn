@@ -3694,6 +3694,8 @@ function lessonVideo(id) { return videoUrls[id] || builtinVideo(id); }
 // A video made for one part of a lesson ("part": index in video/manifest.json) plays inside that part's slide, not before the lesson.
 // manifest: "parts": { "0": file, "1": file } (one clip per lesson part), or the older "part": index
 function partVideo(id, idx) { if (videoUrls[id] || window.LR_FILM) return null; const v = VIDEOS[id]; if (!v) return null; if (v.parts) return v.parts[idx] ? 'video/' + v.parts[idx] : null; return v.part === idx ? builtinVideo(id) : null; }
+// manifest "intro": a short welcome clip that plays after the title slide, before Part 1.
+function introVideo(id) { if (window.LR_FILM) return null; const v = VIDEOS[id]; return v && v.intro ? 'video/' + v.intro : null; }
 function slideVideoFirst(id) { const v = VIDEOS[id] || {}; return videoUrls[id] || (builtinVideo(id) && !Number.isInteger(v.part) && !v.parts); }
 // What a lesson video shows and says, scene by scene (the filming script and the narration recorder both read this).
 window.lrVideoPlan = function (id) {
@@ -5316,7 +5318,7 @@ function present(id) {
   if (id === 'num4') HUNT.reset();
   stopSpeech();
   const l = lesson(id); scLesson = l; const m = mod(l.mod);
-  slides = [{ kind: 'title' }, ...(l.tl && tlHasMedia(l) ? [{ kind: 'embed' }] : slideVideoFirst(id) ? [{ kind: 'video' }] : []), ...bodyWithQuestions(l),  ...(actFor(id) ? [{ kind: 'act' }] : [])];
+  slides = [{ kind: 'title' }, ...(l.tl && tlHasMedia(l) ? [{ kind: 'embed' }] : slideVideoFirst(id) ? [{ kind: 'video' }] : introVideo(id) ? [{ kind: 'video', src: introVideo(id), intro: true }] : []), ...bodyWithQuestions(l),  ...(actFor(id) ? [{ kind: 'act' }] : [])];
   if (isG1(lesson(id)) && actFor(id)) slides = [...slides.filter((x) => x.kind !== 'act'), ...actFor(id).steps.map((_, i) => ({ kind: 'prac', i, pick: null, shown: false }))];
   if (isG1(l) && GAMES[id]) GAMES[id].forEach((g) => { const i = slides.findIndex((x) => x.kind === 'text' && x.p === l.body[g.after]); if (i >= 0) slides.splice(i + 1, 0, { kind: 'game', g }); });
   if (id === 'num4') { const i = slides.findIndex((x) => x.kind === 'text'); if (i > 0) { slides[i].pic = () => HUNT.build(['school']); slides.splice(i + 1, 0, { kind: 'text', p: LL('Shapes are at home and at the market too. Twende, let us go and look!', 'Maumbo yako nyumbani na sokoni pia. Twende tukaangalie!'), pic: () => HUNT.build(['home', 'market']) }); } }
@@ -5403,7 +5405,7 @@ function drawSlide() {
     else if (cov) { st.append(cov); if (lessonVideo(l.id)) cov.querySelector('.sc-cover-txt').append(el('p', 'muted', t('videoNext'))); }
     else st.append(el('span', 'eyebrow', eb), el('h2', null, l.title), el('p', 'big', lessonVideo(l.id) || (l.tl && tlHasMedia(l)) ? t('videoNext') : l.tl ? '' : t('mediaFile')));
   } else if (s.kind === 'video') {
-    const v = el('video'); v.controls = true; v.src = lessonVideo(l.id); v.setAttribute('playsinline', ''); st.append(v);
+    const v = el('video'); v.controls = true; v.src = s.src || lessonVideo(l.id); v.setAttribute('playsinline', ''); if (s.intro) { v.autoplay = true; v.className = 'sc-intro'; v.addEventListener('ended', () => $('#sc-next').classList.add('sc-go')); } st.append(v);
   } else if (s.kind === 'embed') {
     st.append(tlMediaEl(l, true));
   } else if (s.kind === 'game') {

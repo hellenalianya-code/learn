@@ -3403,7 +3403,7 @@ function lessonRow(l, m) {
   const r = el('div', 'lesson-row'); const ttl = el('div', 'ttl');
   const open = el('button', null, l.title); open.type = 'button'; open.style.cssText = 'all:unset;cursor:pointer;font-weight:700;color:var(--ink)';
   open.addEventListener('click', () => openLesson(l.id));
-  ttl.append(open, el('span', 'small muted', `${FORMAT[lang][l.format]} · ${LANGS[lang][l.lang]} · ${l.min} ${t('min')}${lessonVideo(l.id) ? ' · ▶ ' + t('hasVideo') : ''}`));
+  ttl.append(open, el('span', 'small muted', `${FORMAT[lang][l.format]} · ${LANGS[lang][l.lang]} · ${l.min} ${t('min')}${lessonVideo(l.id) || introVideo(l.id) ? ' · ▶ ' + t('hasVideo') : ''}`));
   const acts = el('div', 'acts');
   acts.append(btn(t('startClassBtn'), 'sm' + (m.area === 'well' ? ' rose' : ''), () => startClassFor(l.id)));
   if (l.format === 'Reading') acts.append(btn('♪ ' + t('listen'), 'ghost sm', (e) => toggleListen(l, e.currentTarget)));
@@ -3623,10 +3623,10 @@ function renderLesson(id) {
   const l = lesson(id), m = mod(l.mod), box = $('#lesson-detail'); box.replaceChildren();
   const chips = el('div', 'chips');
   chips.append(el('span', 'chip' + (m.area === 'well' ? ' well' : ''), lessonTag(l)), el('span', 'chip', FORMAT[lang][l.format]), el('span', 'chip line', LANGS[lang][l.lang]), el('span', 'chip line', `${l.min} ${t('min')}`));
-  if (lessonVideo(id)) chips.append(el('span', 'chip av', '▶ ' + t('hasVideo')));
+  if (lessonVideo(id) || introVideo(id)) chips.append(el('span', 'chip av', '▶ ' + t('hasVideo')));
   let media;
   if (l.tl && tlHasMedia(l)) { media = tlMediaEl(l); }
-  else if (lessonVideo(id)) { media = el('video', 'lesson-video'); media.controls = true; media.preload = 'metadata'; media.src = lessonVideo(id); media.setAttribute('playsinline', ''); }
+  else if (lessonVideo(id) || introVideo(id)) { media = el('video', 'lesson-video'); media.controls = true; media.preload = 'metadata'; media.src = lessonVideo(id) || introVideo(id); media.setAttribute('playsinline', ''); }
   else { media = el('div', 'media' + (m.area === 'well' ? ' well' : '')); media.append(el('b', null, l.title), el('span', null, t(l.format === 'Video' ? 'mediaV' : l.format === 'Audio' ? 'mediaA' : 'mediaR')), el('span', null, t('noVideoYet'))); }
   const acts = el('div', 'row'); acts.style.justifyContent = 'flex-start';
   acts.append(btn(t('startClassBtn'), m.area === 'well' ? 'rose' : '', () => startClassFor(l.id)));

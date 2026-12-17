@@ -4930,10 +4930,15 @@ const G1S = (() => {
   const bead = (id, c) => '<radialGradient id="' + id + '" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".25" stop-color="' + c + '"/><stop offset="1" stop-color="' + c + '" stop-opacity=".85"/></radialGradient><circle r="20" fill="url(#' + id + ')" stroke="rgb(0 0 0 / .25)" stroke-width="1.5"/><ellipse cx="0" cy="0" rx="4" ry="4" fill="rgb(0 0 0 / .35)"/>';
   const btop = (c) => '<path d="' + Array.from({ length: 24 }, (_, i) => { const a = i / 24 * Math.PI * 2, r = i % 2 ? 19 : 22; return (i ? 'L' : 'M') + (r * Math.cos(a)).toFixed(1) + ' ' + (r * Math.sin(a)).toFixed(1); }).join(' ') + 'Z" fill="' + c + '" stroke="rgb(0 0 0 / .3)"/><circle r="14" fill="' + c + '" stroke="#fff" stroke-width="1.5" opacity=".9"/><ellipse cx="-5" cy="-6" rx="5" ry="3" fill="#fff" opacity=".45"/>';
   // market things: a tomato, a red onion, a woven basket (bottom centre 0,0)
-  const tomato = (id) => '<radialGradient id="' + id + 'tm" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8a70"/><stop offset=".5" stop-color="#e0402f"/><stop offset="1" stop-color="#a5221a"/></radialGradient><ellipse cx="0" cy="-22" rx="25" ry="21" fill="url(#' + id + 'tm)"/>' +
+  const tomato = (id) => '<radialGradient id="' + id + 'tm" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8a70"/><stop offset=".5" stop-color="#e0402f"/><stop offset="1" stop-color="#a5221a"/></radialGradient><ellipse cx="0" cy="-22" rx="25" ry="21" fill="url(#' + id + 'tm)" stroke="#8f1d14" stroke-width="2"/>' +
     '<path d="M0 -42 l-10 -4 8 -1 -4 -8 7 6 3 -8 2 8 8 -5 -5 8 10 1 -10 3Z" fill="#3f8f3a"/><ellipse cx="-9" cy="-30" rx="6" ry="4" fill="#fff" opacity=".35"/>';
-  const onion = (id) => '<radialGradient id="' + id + 'on" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#e6a8d8"/><stop offset=".55" stop-color="#b0478f"/><stop offset="1" stop-color="#6d2257"/></radialGradient><path d="M0 -58 Q6 -40 22 -30 Q32 -18 22 -6 Q12 2 0 2 Q-12 2 -22 -6 Q-32 -18 -22 -30 Q-6 -40 0 -58Z" fill="url(#' + id + 'on)"/>' +
-    '<path d="M0 -54 Q-10 -30 -8 0 M0 -54 Q10 -30 8 0 M0 -54 V2" stroke="#f3c6e8" stroke-width="1.4" fill="none" opacity=".7"/><path d="M0 -58 q-2 -8 2 -12" stroke="#8a6b3a" stroke-width="2.5" fill="none"/><path d="M-4 2 q4 5 8 0" stroke="#d9c4a0" stroke-width="2" fill="none"/>';
+  // a red onion: a round purple bulb with lighter stripes, dark outline, a shine, a dry papery tip and little roots (bottom at 0)
+  const onion = (id) => '<radialGradient id="' + id + 'on" cx=".38" cy=".35" r=".8"><stop offset="0" stop-color="#e9b3e0"/><stop offset=".5" stop-color="#b54a9a"/><stop offset="1" stop-color="#6b1f5a"/></radialGradient>' +
+    '<path d="M-6 2 q-4 5 -9 5 M-2 3 q0 6 -3 8 M2 3 q2 6 6 7 M6 2 q5 4 9 3" stroke="#c9ab7a" stroke-width="1.8" fill="none" stroke-linecap="round"/>' +
+    '<path d="M0 -48 Q9 -41 21 -36 Q35 -27 31 -12 Q25 3 0 3 Q-25 3 -31 -12 Q-35 -27 -21 -36 Q-9 -41 0 -48Z" fill="url(#' + id + 'on)" stroke="#5a1a4c" stroke-width="2.2"/>' +
+    '<path d="M0 -46 Q-16 -30 -14 2 M0 -46 Q-6 -24 -5 3 M0 -46 Q6 -24 5 3 M0 -46 Q16 -30 14 2" stroke="#f1c9ea" stroke-width="1.5" fill="none" opacity=".75"/>' +
+    '<ellipse cx="-14" cy="-24" rx="5" ry="9" fill="#fff" opacity=".4" transform="rotate(25 -14 -24)"/>' +
+    '<path d="M-5 -46 Q-3 -58 0 -66 Q3 -58 5 -46 Z" fill="#b2558f" stroke="#5a1a4c" stroke-width="1.6"/><path d="M0 -64 Q2 -72 -1 -78 M0 -64 Q5 -70 6 -76" stroke="#c9a46a" stroke-width="2" fill="none" stroke-linecap="round"/>';
   const basketB = (w) => '<ellipse cx="0" cy="' + -w * .55 + '" rx="' + w / 2 + '" ry="' + w * .12 + '" fill="#5b3a1a"/>'; // the inside of the basket (behind what is in it)
   const basketF = (id, w) => { const h = w * .55; let weave = ''; for (let r = 0; r < 4; r++) for (let c = 0; c < 9; c++) { const x = -w / 2 + 6 + c * (w - 12) / 9, y = -h + 8 + r * (h - 10) / 4; weave += '<rect x="' + x + '" y="' + y + '" width="' + ((w - 12) / 9 - 2) + '" height="' + ((h - 10) / 4 - 3) + '" rx="3" fill="' + ((r + c) % 2 ? '#c98d52' : '#b0773f') + '"/>'; }
     return '<ellipse cx="0" cy="2" rx="' + w * .45 + '" ry="7" fill="rgb(70 45 15 / .28)"/><path d="M' + -w / 2 + ' ' + -h + ' L' + w / 2 + ' ' + -h + ' L' + w * .4 + ' 0 L' + -w * .4 + ' 0 Z" fill="#8a5a2b"/>' + weave +
@@ -4970,7 +4975,7 @@ const G1S = (() => {
       { bins: [['circle', LL('circles', 'duara')], ['triangle', LL('triangles', 'pembetatu')]], items: ['circle', 'triangle', 'triangle', 'circle', 'triangle', 'circle'] },
     ][k];
     const nb = sets.bins.length, bw = nb === 3 ? 150 : 178, bx = (i) => nb === 3 ? 92 + i * 166 : 150 + i * 228, by = 350, bh = bw * .58, S = nb === 3 ? 1.2 : 1.35;
-    const base = { tomato: 1, mango: .92, onion: .86, big: 1, small: .5, circle: 1, triangle: 1 }, H = { tomato: 46, mango: 58, onion: 52, big: 60, small: 60, circle: 40, triangle: 42 };
+    const base = { tomato: 1, mango: .7, onion: .86, big: 1, small: .5, circle: 1, triangle: 1 }, H = { tomato: 46, mango: 46, onion: 52, big: 60, small: 60, circle: 40, triangle: 42 };
     const raw = (kind, j) => kind === 'tomato' ? tomato(id + j) : kind === 'mango' ? THING.mango(id + j) : kind === 'onion' ? onion(id + j) : kind === 'big' ? football(id + j) : kind === 'small' ? tennis(id + j) : cutout(kind, kind === 'circle' ? '#f2b632' : '#e0604f');
     const draw = (kind, j, x, y, sc = 1, rot = 0) => '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + rot + ') scale(' + (base[kind] * S * sc).toFixed(3) + ')">' + raw(kind, j) + '</g>';
     // the tray: a scalloped yellow-orange frame, a red cloth, a blue line
@@ -5002,7 +5007,7 @@ const G1S = (() => {
       stick: ['-4 -6 ' + (a + 10) + ' 44', stick(id, a, 24)], bead: ['-24 -24 48 48', bead(id, BEADC[a] || a)], top: ['-24 -24 48 48', btop(BEADC[a] || a)],
       stone: ['-40 -50 80 56', THING.stone(id)], mug: ['-34 -68 84 72', mug(id, 0)], plate: ['-44 -26 88 30', plate()], pencil: ['-40 -50 80 84', pencil()], book: ['-48 -64 96 66', book()],
       hen: ['-46 -80 96 88', hen()], egg: ['-26 -56 52 60', egg(id)], child: ['-26 -104 52 110', child(a || '#e0604f')],
-      tomato: ['-30 -56 60 60', tomato(id)], onion: ['-34 -72 68 78', onion(id)], basket: ['-80 -110 160 116', basketB(150) + basketF(id, 150)], tri: ['-26 -48 52 52', cutout('triangle', '#e0604f')], circ: ['-26 -46 52 50', cutout('circle', '#f2b632')],
+      tomato: ['-30 -56 60 60', tomato(id)], onion: ['-36 -82 72 96', onion(id)], basket: ['-80 -110 160 116', basketB(150) + basketF(id, 150)], tri: ['-26 -48 52 52', cutout('triangle', '#e0604f')], circ: ['-26 -46 52 50', cutout('circle', '#f2b632')],
       mango: ['-40 -88 84 92', THING.mango(id)], leaf: ['-40 -36 80 40', THING.leaf(id)], ball: ['-32 -60 64 64', ball(id)], coin: ['-36 -36 72 76', coin(a || 10, 32)], note: ['-90 -50 186 104', note50(170)],
       football: ['-33 -63 66 66', football(id)], tennis: ['-33 -63 66 66', tennis(id)],
       wbasketB: ['-84 -126 168 136', wBasketB(150)], wbasketF: ['-84 -126 168 136', wBasketF(id, 150)],

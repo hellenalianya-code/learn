@@ -707,6 +707,7 @@ video.lesson-video { width: 100%; max-width: 100%; border-radius: var(--r); back
 .gm-plus { position: absolute; right: -30%; top: 50%; transform: translateY(-50%); font-style: normal; font-weight: 900; font-size: clamp(16px, 2.2vw, 30px); color: #2e7d4f; }
 .gm-rope { position: absolute; height: 4px; background: #8a5a2b; border-radius: 2px; transform: translateY(-50%); z-index: 0; }
 .prac-go { text-align: center; display: grid; gap: 6px; margin-bottom: 10px; justify-items: center; } .prac-go h2 { font-size: clamp(28px, 4vw, 46px); margin: 0; } .prac-go p.big { text-align: center; margin: 0; } .prac-go-pic { width: min(620px, 88%); margin: 0 auto; } .prac-go-pic svg { width: 100%; height: auto; display: block; }
+.ex-qpic { width: min(560px, 92%); margin: 6px auto 10px; } .ex-qpic svg { width: 100%; height: auto; display: block; } .ex-opic { display: block; width: 100%; max-width: 160px; margin: 0 auto 6px; } .ex-opic svg { width: 100%; height: auto; max-height: 90px; }
 .gm-tray { position: absolute; width: 36%; height: 17%; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(ellipse at 50% 45%, #d9a76a 0 30%, transparent 31%), repeating-radial-gradient(ellipse at 50% 50%, #c9955a 0 5px, #a86d36 5px 8px); box-shadow: inset 0 0 0 6px #8a5a2b, inset 0 0 0 9px #d9a76a, 0 8px 12px rgb(60 35 10 / .25); }
 .gm-bar { display: flex; gap: 10px; justify-content: center; }
 .gm-spark i { position: absolute; width: 14px; height: 14px; background: #ffd447; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: gmSpark 1.4s ease-out infinite; z-index: 6; pointer-events: none; }
@@ -2042,7 +2043,7 @@ const SEED_Q = [
   {"id":"w9","lesson":"self2","text":{"sw":"Lengo kubwa hufikiwaje?","en":"How is a big goal reached?"},"type":"mc","opts":{"sw":["Kwa hatua ndogo kila siku","Kwa kusubiri tu","Kwa kuacha shule"],"en":["With small steps every day","By just waiting","By leaving school"]},"a":0},
   {"id":"w10","lesson":"self2","text":{"sw":"Ukipata changamoto, unaweza kufanya nini?","en":"If you meet a challenge, what can you do?"},"type":"mc","opts":{"sw":["Kukata tamaa","Kuficha tatizo","Kuzungumza na mtu mzima unayemwamini"],"en":["Give up","Hide the problem","Talk to an adult you trust"]},"a":2},
   {"id":"mg1","lesson":"num5","type":"mc","text":{"en":"What number comes after 13?","sw":"Namba gani inafuata 13?"},"opts":{"en":["12","14","15"],"sw":["12","14","15"]},"a":1,"after":2,"why":{"en":["12 comes before 13, not after. Count on: 12, 13, 14.","Yes! Count on one more: 13, 14.","15 comes after 14. The number just after 13 is 14."],"sw":["12 inakuja kabla ya 13, si baada. Hesabu mbele: 12, 13, 14.","Ndiyo! Ongeza moja: 13, 14.","15 inakuja baada ya 14. Namba inayofuata 13 ni 14."]}},
-  {"id":"mg2","lesson":"num5","type":"mc","text":{"en":"Count: ● ● ● ● ● ● ●. How many?","sw":"Hesabu: ● ● ● ● ● ● ●. Ni ngapi?"},"opts":{"en":["6","7","8"],"sw":["6","7","8"]},"a":1,"after":3,"why":{"en":["6 is one too few. Touch each dot as you count so you do not miss one.","Yes! Touch each dot once: 1, 2, 3, 4, 5, 6, 7.","8 is one too many. Touch each dot only once so you do not count one twice."],"sw":["6 ni pungufu kwa moja. Gusa kila nukta unapohesabu ili usiruke hata moja.","Ndiyo! Gusa kila nukta mara moja: 1, 2, 3, 4, 5, 6, 7.","8 ni zaidi kwa moja. Gusa kila nukta mara moja tu ili usihesabu mara mbili."]}},
+  {"id":"mg2","lesson":"num5","type":"mc","text":{"en":"Count the balls. How many?","sw":"Hesabu mipira. Ni mingapi?"},"opts":{"en":["6","7","8"],"sw":["6","7","8"]},"a":1,"after":3,"why":{"en":["6 is one too few. Touch each ball as you count so you do not miss one.","Yes! Touch each ball once: 1, 2, 3, 4, 5, 6, 7.","8 is one too many. Touch each ball only once."],"sw":["6 ni pungufu kwa moja. Gusa kila mpira unapohesabu ili usiruke mmoja.","Ndiyo! Gusa kila mpira mara moja: 1, 2, 3, 4, 5, 6, 7.","8 ni zaidi kwa moja. Gusa kila mpira mara moja tu."]}},
   {"id":"mg3","lesson":"num5","type":"mc","text":{"en":"Which number is bigger?","sw":"Namba ipi ni kubwa zaidi?"},"opts":{"en":["18","11","9"],"sw":["18","11","9"]},"a":0,"after":2,"why":{"en":["Yes! 18 is one ten and 8 more. That is the most.","11 is one ten and 1 more. 18 is one ten and 8 more, so 18 is bigger.","9 does not even reach ten. 18 is more than ten, so 18 is bigger."],"sw":["Ndiyo! 18 ni kumi moja na nane zaidi. Hiyo ndiyo nyingi zaidi.","11 ni kumi moja na moja zaidi. 18 ni kumi moja na nane zaidi, kwa hiyo 18 ni kubwa zaidi.","9 haifiki hata kumi. 18 ni zaidi ya kumi, kwa hiyo 18 ni kubwa zaidi."]}},
   {"id":"mg4","lesson":"num5","type":"mc","text":{"en":"How many fingers are on one hand?","sw":"Mkono mmoja una vidole vingapi?"},"opts":{"en":["4","5","10"],"sw":["4","5","10"]},"a":1,"after":1,"why":{"en":["Count again and do not forget the thumb: 1, 2, 3, 4, 5.","Yes! One hand has 5 fingers. Two hands have 10.","10 is the fingers on two hands. One hand has 5."],"sw":["Hesabu tena na usisahau kidole gumba: 1, 2, 3, 4, 5.","Ndiyo! Mkono mmoja una vidole 5. Mikono miwili ina vidole 10.","10 ni vidole vya mikono miwili. Mkono mmoja una vidole 5."]}},
   {"id":"g1m01q1","lesson":"g1m01","type":"mc","text":{"en":"We sort bottle tops by colour. Where does a blue top go?","sw":"Tunapanga vifuniko kwa rangi. Kifuniko cha bluu kinaenda wapi?"},"opts":{"en":["With the red tops","With the blue tops","With the yellow tops"],"sw":["Pamoja na vifuniko vyekundu","Pamoja na vifuniko vya bluu","Pamoja na vifuniko vya manjano"]},"a":1,"after":1,"why":{"en":["Red is a different colour. Same colours go together.","Yes! Blue goes with blue: the same colour goes together.","Yellow is a different colour. Same colours go together."],"sw":["Nyekundu ni rangi tofauti. Rangi zinazofanana zinakaa pamoja.","Ndiyo! Bluu inaenda na bluu: rangi moja inakaa pamoja.","Manjano ni rangi tofauti. Rangi zinazofanana zinakaa pamoja."]}},
@@ -3497,6 +3498,9 @@ function moduleJourney({ subj, m, ls, girls, life, g, termKey }) {
           list.append(li2); });
         card.append(tg, list);
       }
+      if (!isExam) { const i0 = stops.indexOf(st), prevCat = stops.slice(0, i0).map((x, k) => (x.kind === 'cat' ? k : -1)).filter((k) => k >= 0).pop() ?? -1;
+        const ids = stops.slice(prevCat + 1, i0).filter((x) => x.kind === 'lesson').map((x) => x.l.id).filter((id) => quizQs(id).length);
+        if (ids.length && girls.length) { const go = btn('▶ ' + LL('Give ', 'Toa ') + st.name, 'sm', () => openCat(subj.id, g, st.name, ids, term)); go.id = 'mj-cat-' + st.name.replace(/\s+/g, ''); card.append(el('p', 'small muted', LL('Made from the questions of lessons ', 'Kutoka kwa maswali ya masomo ') + (prevCat + 2 > 0 ? '' : '') + ids.map((id) => stops.find((x) => x.l && x.l.id === id).n).join(', ') + ' · ' + catPaper(subj.id, g, term, st.name, ids).qs.length + ' ' + t('exQs') + LL('. Each girl sits it on the tablet; her mark goes on the journey and her report card.', '. Kila msichana anaifanya kwenye tableti; alama yake inaenda kwenye safari na ripoti yake.')), go); } }
       if (isExam) { const go = btn(t('mjGoExams'), 'sm', () => { show('exams'); setTimeout(() => document.getElementById('ex-' + subj.id + '-' + g)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60); }); go.id = 'mj-go-exam'; card.append(go); }
       else card.append(el('p', 'small muted', t('mjCatHow')));
     } else { card.append(el('span', 'mj-k', t('mjFinish')), el('h4', null, st.done ? '🎉 ' + t('mjFinish') : t('mjFinish'))); }
@@ -4309,7 +4313,7 @@ const G1 = (() => {
     m7: () => squareRect(),
     m9: () => squareRect(),
     mg1: () => { const D = 6; let s = ''; [11, 12, 13, 14, 15].forEach((n, i) => { const x = 60 + i * 90; s += '<rect x="' + (x - 34) + '" y="150" width="68" height="64" rx="12" fill="' + (n === 14 ? '#e2f5e9' : '#fff') + '" stroke="' + (n === 14 ? OK : INK) + '" stroke-width="' + (n === 14 ? 5 : 3) + '"/>' + T(x, 196, String(n), 36, n === 13 ? BLUE : n === 14 ? OK : INK); }); s += '<path d="M240 140 Q285 70 330 140" fill="none" stroke="' + ORANGE + '" stroke-width="5" stroke-dasharray="130" stroke-dashoffset="130">' + draw(D, .6, 1.6, 130) + '</path>' + V(D, 1.6, T(390, 96, '+1', 30, ORANGE)) + V(D, 2.2, T(240, 270, LL('After 13 comes 14', 'Baada ya 13 ni 14'), 28, OK)) + '<g>' + AT('translate', D, [[.6, '240 146'], [1.1, '285 96'], [1.6, '330 146'], [D - .3, '330 146']]) + nasAt(0, 0, .26, 'cheer') + '</g>'; return SV(s, LL('Hop one step on from 13 and you land on 14', 'Ruka hatua moja kutoka 13 unafika 14')); },
-    mg2: () => { const D = 8; let s = ''; for (let k = 0; k < 7; k++) { const x = 50 + k * 64, t = .5 + k * .6; s += '<circle cx="' + x + '" cy="140" r="22" fill="' + INK + '"/>' + '<circle cx="' + x + '" cy="140" r="30" fill="none" stroke="' + GLOW + '" stroke-width="6" opacity="0">' + A('opacity', D, [[t, 0], [t, 1], [D - .3, 1], [D - .3, 0]], 'calcMode="discrete"') + '</circle>' + P(x, 200, D, t, badge(x, 200, String(k + 1), OK, 17)); } s += V(D, 5, T(240, 270, LL('7 dots', 'nukta 7'), 34, OK)); return SV(s, LL('Count each dot once: 1 to 7', 'Hesabu kila nukta mara moja: 1 hadi 7')); },
+    // mg2 (count the balls): its picture is on the question board
     mg3: () => { const D = 7; const bar = (n, x, c, t) => '<rect x="' + x + '" y="' + (240 - n * 10) + '" width="80" height="' + (n * 10) + '" rx="6" fill="' + c + '" transform="translate(0 0)"><animate attributeName="height" ' + kt(D, pts(D, [[t, 0], [t + .8, n * 10]])) + '/><animate attributeName="y" ' + kt(D, pts(D, [[t, 240], [t + .8, 240 - n * 10]])) + '/></rect>' + V(D, t + .8, T(x + 40, 270, String(n), 30, INK)); return SV(bar(9, 60, '#9db7d8', .3) + bar(11, 200, '#9db7d8', 1) + bar(18, 340, OK, 1.7) + V(D, 2.8, T(240, 40, LL('18 is the biggest', '18 ni kubwa zaidi'), 26, OK)), LL('Bars for 9, 11 and 18: 18 is the tallest', 'Nguzo za 9, 11 na 18: 18 ni ndefu zaidi'), '0 0 480 290'); },
     mg4: () => { const D = 6; return SV(hand(240, 190, false, D, .4, .6) + V(D, 3.6, T(240, 60, LL('5 fingers on one hand', 'Vidole 5 kwenye mkono mmoja'), 28, OK)), LL('One hand: count the fingers 1 to 5', 'Mkono mmoja: hesabu vidole 1 hadi 5')); },
   };
@@ -4696,6 +4700,7 @@ const G1VIEW = (() => {
     take: (k, a, b) => { const pts = grid(a, Math.ceil(a / 2), 30, 50, 420, 170); return pts.map(([x, y], i) => { const away = i >= a - b; return P(away ? '<g class="gf" style="animation-delay:' + (1.4 + (i - (a - b)) * .3) + 's">' + ic(k, x, y, 70) + '</g>' : ic(k, x, y, 70), i * .15); }).join('') + eq(a + ' − ' + b + ' = ' + (a - b), 270, OKC, 2.2 + b * .3, 40); },
     // an older hand-made picture (Shapes around us, Counting 1 to 20), set on the board as it is: it has its own Naserian
     raw: (svg) => svg.replace('<svg class="g1a"', '<svg class="g1in"').replace('<svg ', '<svg x="0" y="0" width="480" height="300" '),
+    balls: (n) => grid(n, Math.min(n, 4), 30, 40, 420, 200).map(([x, y], i) => P(G1S._art('football', ['#2f6fd0', '#e0402f', '#f2b632', '#8e44ad', '#2f9e4a', '#1d2326'][i % 6]).replace('<svg ', '<svg x="' + (x - 40) + '" y="' + (y - 40) + '" width="80" height="80" overflow="visible" '), .2 + i * .25, 'gp gdrop')).join(''),
     show: (items) => { const xs = row(items.length, 10, 470, 150); return items.map(([k, cap, sc = 1], i) => P(ic(k, xs[i][0], 210 - (items.length === 1 ? 190 : 130) * sc / 2, (items.length === 1 ? 190 : 130) * sc, true), i * .3) + (cap ? P(T(xs[i][0], 262, cap, 24, INKC), .3 + i * .3) : '')).join('') + '<line x1="10" y1="212" x2="470" y2="212" stroke="#c9b98f" stroke-width="4"/>'; },
     kanga: () => { let s = '<rect x="40" y="30" width="400" height="250" rx="6" fill="#f2a516" stroke="' + INKC + '" stroke-width="4"/><rect x="70" y="60" width="340" height="190" fill="#c0504d"/><rect x="120" y="100" width="240" height="110" fill="#f6c453"/>'; for (let i = 0; i < 10; i++) s += P('<path d="M' + (50 + i * 38) + ' 56 l19 -20 l19 20 Z" fill="#2f6fd1"/>', i * .1) + P('<circle cx="' + (69 + i * 38) + '" cy="266" r="8" fill="#1f7a4d"/>', .5 + i * .1); s += P('<circle cx="240" cy="155" r="38" fill="#2f6fd1" stroke="#fff" stroke-width="4"/>', 1.4); return s + P(T(240, 300, LL('triangles · circles · rectangles', 'pembetatu · duara · mistatili'), 16, INKC), 2); },
   };
@@ -4984,11 +4989,11 @@ const G1S = (() => {
   const cutout = (k, c) => k === 'circle' ? '<circle cx="0" cy="-22" r="20" fill="' + c + '" stroke="#14302d" stroke-width="3"/>' : '<path d="M0 -44 L22 -4 H-22Z" fill="' + c + '" stroke="#14302d" stroke-width="3" stroke-linejoin="round"/>';
   // Sort it out at the market: things hop one by one from the mat into the right basket
   // a football: white leather, black pentagon patches, seams and a shine (bottom at 0, 60 high)
-  const football = (id) => { const pent = (cx, cy, r, rot) => 'M' + Array.from({ length: 5 }, (_, i) => { const a = (rot + i * 72 - 90) * Math.PI / 180; return (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1); }).join(' L') + 'Z';
+  const football = (id, pc = '#1d2326') => { const pent = (cx, cy, r, rot) => 'M' + Array.from({ length: 5 }, (_, i) => { const a = (rot + i * 72 - 90) * Math.PI / 180; return (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1); }).join(' L') + 'Z';
     const outer = [0, 72, 144, 216, 288].map((d) => { const a = (d - 90) * Math.PI / 180; return [Math.cos(a) * 27, -30 + Math.sin(a) * 27, d + 36]; });
     return '<radialGradient id="' + id + 'fb" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#eceff1"/><stop offset="1" stop-color="#9aa3aa"/></radialGradient><clipPath id="' + id + 'fc"><circle cx="0" cy="-30" r="30"/></clipPath>' +
       '<circle cx="0" cy="-30" r="30" fill="url(#' + id + 'fb)"/><g clip-path="url(#' + id + 'fc)">' + outer.map(([x, y]) => '<path d="M0 -30 L' + x.toFixed(1) + ' ' + y.toFixed(1) + '" stroke="#555" stroke-width="1.3"/>').join('') +
-      '<path d="' + pent(0, -30, 10, 0) + '" fill="#1d2326"/>' + outer.map(([x, y, r]) => '<path d="' + pent(x, y, 10, r) + '" fill="#1d2326"/>').join('') + '<circle cx="0" cy="-30" r="30" fill="url(#' + id + 'fs)" opacity=".55"/></g>' +
+      '<path d="' + pent(0, -30, 10, 0) + '" fill="' + pc + '"/>' + outer.map(([x, y, r]) => '<path d="' + pent(x, y, 10, r) + '" fill="' + pc + '"/>').join('') + '<circle cx="0" cy="-30" r="30" fill="url(#' + id + 'fs)" opacity=".55"/></g>' +
       '<radialGradient id="' + id + 'fs" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>' +
       '<circle cx="0" cy="-30" r="29.2" fill="none" stroke="#3a4248" stroke-width="1.6"/><ellipse cx="-11" cy="-44" rx="7" ry="4" fill="#fff" opacity=".8" transform="rotate(-30 -11 -44)"/>'; };
   // a tennis ball: fuzzy yellow-green with the two white curved seams
@@ -5107,7 +5112,7 @@ const G1S = (() => {
       hen: ['-46 -80 96 88', hen()], egg: ['-26 -56 52 60', egg(id)], child: ['-26 -104 52 110', child(a || '#e0604f')],
       tomato: ['-30 -56 60 60', tomato(id)], onion: ['-36 -82 72 96', onion(id)], basket: ['-80 -110 160 116', basketB(150) + basketF(id, 150)], tri: ['-26 -48 52 52', cutout('triangle', '#e0604f')], circ: ['-26 -46 52 50', cutout('circle', '#f2b632')],
       mango: ['-50 -98 104 106', THING.mango(id)], leaf: ['-40 -36 80 40', THING.leaf(id)], ball: ['-32 -60 64 64', ball(id)], coin: ['-36 -36 72 76', coin(a || 10, 32)], note: ['-90 -50 186 104', note50(170)],
-      football: ['-33 -63 66 66', football(id)], tennis: ['-33 -63 66 66', tennis(id)],
+      football: ['-33 -63 66 66', football(id, a)], tennis: ['-33 -63 66 66', tennis(id)],
       wbasketB: ['-84 -126 168 136', wBasketB(150)], wbasketF: ['-84 -126 168 136', wBasketF(id, 150)],
       tray: ['-14 -14 428 138', (() => { let sc = ''; const tw = 400, th = 110, per = 2 * (tw + th), nS = Math.round(per / 22); for (let i = 0; i < nS; i++) { let d = i / nS * per, x, y; if (d < tw) { x = d; y = 0; } else if ((d -= tw) < th) { x = tw; y = d; } else if ((d -= th) < tw) { x = tw - d; y = th; } else { d -= tw; x = 0; y = th - d; } sc += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="12" fill="' + (i % 2 ? '#ffd34d' : '#f39a2b') + '"/>'; }
         return '<rect x="-12" y="-12" width="424" height="134" rx="26" fill="#fff"/>' + sc + '<rect x="6" y="6" width="388" height="98" rx="16" fill="#f25f5c" stroke="#24356e" stroke-width="5"/><rect x="16" y="16" width="368" height="78" rx="10" fill="none" stroke="#ff8f8a" stroke-width="2" stroke-dasharray="6 6"/>'; })()],
@@ -5615,6 +5620,7 @@ const QSEQ = {
 // The picture beside a Grade 1 question: the NEW example the question asks about, drawn without its answer (G1VIEW question mode).
 // Never the lesson slide, which shows the example just taught and often its answer.
 const QV = {
+  mg2: ["balls", 7],
   m9: ["show", [["window", ""]]],
   g1m01q1: ["beads", "b", ""],
   g1m01q2: ["show", [["mango", "", 0.72]]],
@@ -5949,11 +5955,23 @@ function examPaper(subj, g, term) {
   const letter = (i, k) => String.fromCharCode(65 + orders[i].indexOf(k));
   return { qs, maxes, orders, letter, src, subj, g, term };
 }
+// A CAT: a short test made from the questions of the lessons before it on the term's journey (taught or not), sat on the tablet like the exam
+function catPaper(subj, g, term, name, ids) {
+  const seed = 'cat|' + term + '|' + subj + '|' + g + '|' + name;
+  const qs = ids.flatMap((id) => quizQs(id)).map((q) => ({ q, k: hashStr(seed + '|' + q.id) })).sort((a, b) => a.k - b.k).map((x) => x.q).slice(0, 10);
+  const n = qs.length || 1, base = Math.floor(100 / n), extra = 100 - base * n, maxes = qs.map((_, i) => base + (i < extra ? 1 : 0));
+  const orders = qs.map((q) => q.opts.map((_, k) => k).sort((a, b) => hashStr(seed + '|o|' + q.id + '|' + a) - hashStr(seed + '|o|' + q.id + '|' + b)));
+  return { qs, maxes, orders, letter: (i, k) => String.fromCharCode(65 + orders[i].indexOf(k)), src: { ids, taught: true }, subj, g, term, cat: name };
+}
+const catOf = (s, subj, term, name) => { const r = rowByKey(s.id); return ((r && r.marks) || []).filter((m) => m.kind === 'cat' && m.name === name && m.subject === subj && m.date && termOf(m.date) === term).slice(-1)[0] || null; };
+function openCat(subj, g, name, ids, term) { ex = { paper: catPaper(subj, g, term || exTermNow(), name, ids), girl: null, i: -1, answers: {} }; setScene($('#ex'), sceneOf({ grade: g })); $('#ex').hidden = false; drawExam(); }
 const examOf = (s, subj, term) => { const r = rowByKey(s.id); return ((r && r.marks) || []).filter((m) => m.kind === 'exam' && m.subject === subj && m.date && termOf(m.date) === term).slice(-1)[0] || null; };
 function saveExam(s, paper, answers, mode) {
   const r = rowByKey(s.id); if (!r) return null;
   const score = paper.qs.reduce((a, q, i) => a + (mode === 'paper' ? (answers[q.id] === 'r' ? paper.maxes[i] : 0) : (answers[q.id] === q.a ? paper.maxes[i] : 0)), 0);
   // tablet exams wait for the teacher to approve them; paper exams were marked by the teacher, so they count at once
+  if (paper.cat) { const mc = { id: 'cat-' + paper.term + '-' + paper.subj + '-' + paper.cat.replace(/\s+/g, '') + '-' + s.id, kind: 'cat', subject: paper.subj, name: paper.cat, out_of: 100, date: todayIso(), score, grade: paper.g, mode, status: 'approved', approved_at: todayIso(), qids: paper.qs.map((q) => q.id), maxes: paper.maxes, answers: { ...answers } };
+    savePupil(r.id, { marks: [...(r.marks || []).filter((x) => !(x.kind === 'cat' && x.name === paper.cat && x.subject === paper.subj && x.date && termOf(x.date) === paper.term)), mc] }); return mc; }
   const m = { id: 'ext-' + paper.term + '-' + paper.subj + '-' + s.id, kind: 'exam', subject: paper.subj, name: t('exName'), out_of: 100, date: todayIso(), score, grade: paper.g, mode, status: mode === 'tablet' ? 'pending' : 'approved', ...(mode === 'tablet' ? {} : { approved_at: todayIso() }), qids: paper.qs.map((q) => q.id), maxes: paper.maxes, answers: { ...answers } };
   const keep = (r.marks || []).filter((x) => !(x.kind === 'exam' && x.subject === paper.subj && x.date && termOf(x.date) === paper.term));
   savePupil(r.id, { marks: [...keep, m] }); return m;
@@ -6073,11 +6091,12 @@ let ex = null;
 function openExam(subj, g) { ex = { paper: examPaper(subj, g, exTermNow()), girl: null, i: -1, answers: {} }; setScene($('#ex'), sceneOf({ grade: g })); $('#ex').hidden = false; drawExam(); }
 function drawExam() {
   const st = $('#ex-stage'), next = $('#ex-next'), prev = $('#ex-prev'), P = ex.paper; st.replaceChildren(); prev.hidden = true;
-  $('#ex-who').textContent = t('exName') + ' · ' + subjName(P.subj) + ' · ' + t('grade') + ' ' + P.g + (ex.girl ? ' · ' + ex.girl.name : '');
+  const tName = P.cat || t('exName'), doneOf = (s) => (P.cat ? catOf(s, P.subj, P.term, P.cat) : examOf(s, P.subj, P.term));
+  $('#ex-who').textContent = tName + ' · ' + subjName(P.subj) + ' · ' + t('grade') + ' ' + P.g + (ex.girl ? ' · ' + ex.girl.name : '');
   if (!ex.girl) {
-    st.append(el('span', 'eyebrow', t('exName')), el('h2', null, t('exPick')));
+    st.append(el('span', 'eyebrow', tName), el('h2', null, P.cat ? LL('Who is sitting ', 'Nani anafanya ') + P.cat + '?' : t('exPick')));
     const list = el('div', 'ex-pick');
-    girlsIn(P.g).forEach((s) => { const m = examOf(s, P.subj, P.term); const b = el('button', 'ex-pk' + (m ? ' done' : '')); b.type = 'button'; b.id = 'exp-' + s.id; b.disabled = !!m;
+    girlsIn(P.g).forEach((s) => { const m = doneOf(s); const b = el('button', 'ex-pk' + (m ? ' done' : '')); b.type = 'button'; b.id = 'exp-' + s.id; b.disabled = !!m;
       b.append(avatarEl(s.name, rowByKey(s.id) || {}, 'mini-av'), el('b', null, s.name), el('span', 'small', m ? '✓ ' + t('exDone') + ' · ' + t('exLocked') : t('exNotYet')));
       b.addEventListener('click', () => { ex.girl = s; ex.i = -1; ex.answers = {}; drawExam(); }); list.append(b); });
     st.append(list); $('#ex-step').textContent = ''; next.hidden = true; return;
@@ -6087,8 +6106,10 @@ function drawExam() {
   if (ex.i >= P.qs.length) { st.append(el('span', 'eyebrow', t('exSaved')), el('h2', null, t('exThanks').replace('{n}', ex.girl.name.split(' ')[0]))); next.disabled = false; next.textContent = t('exBackList'); $('#ex-step').textContent = ''; return; }
   const q = P.qs[ex.i]; prev.hidden = ex.i === 0;
   st.append(el('span', 'eyebrow', t('exQ') + ' ' + (ex.i + 1) + ' / ' + P.qs.length + ' · ' + P.maxes[ex.i] + ' ' + t('ppMarks')), el('h2', null, q.text));
+  // Grade 1: the question's own picture, and pictures on the answers
+  if (typeof QV !== 'undefined' && QV[q.id]) { const pv = el('div', 'ex-qpic sc-pic g1 g1s-box'); pv.innerHTML = G1VIEW(QV[q.id], '', true); st.append(pv); }
   const opts = el('div', 'qz-opts');
-  P.orders[ex.i].forEach((k, pos) => { const o = q.opts[k]; const b = el('button', null, String.fromCharCode(65 + pos) + '. ' + o); b.type = 'button'; b.setAttribute('aria-pressed', String(ex.answers[q.id] === k));
+  P.orders[ex.i].forEach((k, pos) => { const o = q.opts[k]; const b = el('button', null, String.fromCharCode(65 + pos) + '. ' + o); const qp = typeof QPIC !== 'undefined' && QPIC[q.id] && QPIC[q.id][k]; if (qp) { const pic = el('span', 'ex-opic'); pic.innerHTML = qPicSvg(qp); b.prepend(pic); } b.type = 'button'; b.setAttribute('aria-pressed', String(ex.answers[q.id] === k));
     b.addEventListener('click', () => { ex.answers[q.id] = k; opts.querySelectorAll('button').forEach((o2) => o2.setAttribute('aria-pressed', String(o2 === b))); next.disabled = false; }); opts.append(b); });
   st.append(opts); $('#ex-step').textContent = t('noRightWrong');
   next.disabled = !(q.id in ex.answers); next.textContent = ex.i === P.qs.length - 1 ? t('exSubmit') : t('next');
@@ -6097,7 +6118,7 @@ $('#ex-next').addEventListener('click', () => {
   if (!ex) return; const P = ex.paper;
   if (ex.i >= P.qs.length) { ex.girl = null; ex.i = -1; ex.answers = {}; drawExam(); return; }
   ex.i++;
-  if (ex.i === P.qs.length) { saveExam(ex.girl, P, ex.answers, 'tablet'); renderExams(); renderClass(); }
+  if (ex.i === P.qs.length) { saveExam(ex.girl, P, ex.answers, 'tablet'); renderExams(); renderClass(); if (P.cat && typeof renderModules === 'function') renderModules(); }
   drawExam();
 });
 $('#ex-prev').addEventListener('click', () => { if (ex && ex.i > 0) { ex.i--; drawExam(); } });
@@ -6545,12 +6566,19 @@ const FADE = (inner, d = 0) => '<g class="k k-fade" style="animation-delay:' + d
 const MOVE = (cls, inner, d = 0) => '<g class="k ' + cls + '" style="animation-delay:' + d + 's">' + inner + '</g>';
 const range = (n) => Array.from({ length: n }, (_, i) => i);
 // Mangoes and baskets
-const MANGO = (x, y, r = 13) => '<ellipse cx="' + x + '" cy="' + y + '" rx="' + r + '" ry="' + (r * .82) + '" fill="#f2a93b" stroke="#b8741a" stroke-width="2"/><path d="M' + x + ',' + (y - r * .8) + ' q6,-9 13,-5 q-6,7 -13,5z" fill="#4c9a2a"/>';
-const BASKET = (x, y, w = 160) => '<path d="M' + (x - w / 2) + ',' + y + ' H' + (x + w / 2) + ' L' + (x + w / 2 - 16) + ',' + (y + 54) + ' H' + (x - w / 2 + 16) + 'Z" fill="#c98b4f" stroke="#7a4d24" stroke-width="3" stroke-linejoin="round"/><path d="M' + (x - w / 2 + 8) + ',' + (y + 18) + ' H' + (x + w / 2 - 8) + ' M' + (x - w / 2 + 12) + ',' + (y + 36) + ' H' + (x + w / 2 - 12) + '" stroke="#7a4d24" stroke-width="2" opacity=".55"/>';
+// pictures inside the step-by-step activities, drawn with the same art as the lessons (Hellen's mango, woven basket, coloured balls)
+const ARTAT = (kind, cx, cy, size, a) => { const svg = G1S._art(kind, a); return svg.replace('<svg ', '<svg x="' + (cx - size / 2).toFixed(1) + '" y="' + (cy - size / 2).toFixed(1) + '" width="' + size + '" height="' + size + '" preserveAspectRatio="xMidYMid meet" overflow="visible" '); };
+const BALLC = ['#2f6fd0', '#e0402f', '#f2b632', '#8e44ad', '#2f9e4a', '#1d2326'];
+const MANGO = (x, y, r = 13) => ARTAT('mango', x, y - r * 1.1, r * 3.9);
+const MANGO_OLD = (x, y, r = 13) => '<ellipse cx="' + x + '" cy="' + y + '" rx="' + r + '" ry="' + (r * .82) + '" fill="#f2a93b" stroke="#b8741a" stroke-width="2"/><path d="M' + x + ',' + (y - r * .8) + ' q6,-9 13,-5 q-6,7 -13,5z" fill="#4c9a2a"/>';
+const BASKET = (x, y, w = 160) => { const k = w / 150 * .86; return G1S._art('wbasketF').replace('<svg ', '<svg x="' + (x - 84 * k).toFixed(1) + '" y="' + (y - 39 * k).toFixed(1) + '" width="' + (168 * k).toFixed(1) + '" height="' + (136 * k).toFixed(1) + '" overflow="visible" '); };
+const BASKET_OLD = (x, y, w = 160) => '<path d="M' + (x - w / 2) + ',' + y + ' H' + (x + w / 2) + ' L' + (x + w / 2 - 16) + ',' + (y + 54) + ' H' + (x - w / 2 + 16) + 'Z" fill="#c98b4f" stroke="#7a4d24" stroke-width="3" stroke-linejoin="round"/><path d="M' + (x - w / 2 + 8) + ',' + (y + 18) + ' H' + (x + w / 2 - 8) + ' M' + (x - w / 2 + 12) + ',' + (y + 36) + ' H' + (x + w / 2 - 12) + '" stroke="#7a4d24" stroke-width="2" opacity=".55"/>';
 const mangoSpots = (x, y, n, gap = 30) => { const front = Math.min(n, 4), back = n - front; const pts = range(front).map((i) => [x - (front - 1) * gap / 2 + i * gap, y]); range(back).forEach((i) => pts.push([x - (back - 1) * gap / 2 + i * gap, y - 22])); return pts; };
-const basketOf = (x, y, n, w = 160) => mangoSpots(x, y - 4, n).map(([a, b]) => MANGO(a, b)).join('') + BASKET(x, y, w);
+const BASKET_IN = (x, y, w = 160) => { const k = w / 150 * .86; return G1S._art('wbasketB').replace('<svg ', '<svg x="' + (x - 84 * k).toFixed(1) + '" y="' + (y - 39 * k).toFixed(1) + '" width="' + (168 * k).toFixed(1) + '" height="' + (136 * k).toFixed(1) + '" overflow="visible" '); };
+const basketOf = (x, y, n, w = 160) => BASKET_IN(x, y, w) + mangoSpots(x, y - 4, n).map(([a, b]) => MANGO(a, b)).join('') + BASKET(x, y, w);
 // Number cards with dots
-const NUMCARD = (n) => range(+n).map((i) => '<circle cx="' + (60 - (Math.min(+n, 4) - 1) * 13 + (i % 4) * 26) + '" cy="' + (45 - (Math.ceil(+n / 4) - 1) * 12 + Math.floor(i / 4) * 24) + '" r="10" fill="#f2a93b" stroke="#b8741a" stroke-width="2"/>').join('');
+// counters: coloured balls (Hellen, 17 Dec) instead of small dots
+const NUMCARD = (n) => range(+n).map((i) => ARTAT('football', 60 - (Math.min(+n, 4) - 1) * 13 + (i % 4) * 26, 45 - (Math.ceil(+n / 4) - 1) * 12 + Math.floor(i / 4) * 24, 25, BALLC[i % BALLC.length])).join('');
 const WORDCARD = (s, size = 22) => TXT(60, 46, s, size);
 // Shapes
 const SHAPE = { circle: '<circle cx="60" cy="45" r="30" fill="#bfe3f0" stroke="#2a6f8f" stroke-width="3"/>', triangle: '<path d="M60,12 L94,76 H26Z" fill="#f6d28b" stroke="#c9963b" stroke-width="3" stroke-linejoin="round"/>', square: '<rect x="30" y="15" width="60" height="60" fill="#cfe8b9" stroke="#6f8f3a" stroke-width="3"/>' };
@@ -6615,7 +6643,7 @@ const SH_WIN = (hl) => '<rect x="85" y="18" width="150" height="150" fill="#cfe8
 const SH_SCENES = [() => SH_HOUSE(true), () => SH_TRI(true), () => SH_PLATE(true), () => SH_WIN(true)];
 const M1 = [
   () => G1_BASKET(4) + countUp(mangoSpots(160, 126, 4)) + POP(TXT(160, 205, '4', 28), 2.6),
-  () => mangoSpots(160, 126, 6).map(([x, y], i) => i < 4 ? MANGO(x, y) : MOVE('k-dropin', MANGO(x, y), .2 + (i - 4) * .5)).join('') + BASKET(160, 130, 190) + POP(TXT(160, 205, '4 + 2 = 6', 24), 1.6),
+  () => BASKET_IN(160, 130, 190) + mangoSpots(160, 126, 6).map(([x, y], i) => i < 4 ? MANGO(x, y) : MOVE('k-dropin', MANGO(x, y), .2 + (i - 4) * .5)).join('') + BASKET(160, 130, 190) + POP(TXT(160, 205, '4 + 2 = 6', 24), 1.6),
   () => G1_BASKET(6) + countUp(mangoSpots(160, 126, 6), .2, .45, -24) + POP(TXT(160, 205, '6', 28), 3.1),
   () => MOVE('k-slidel', '<circle cx="160" cy="112" r="78" fill="#bfe3f0" stroke="#2a6f8f" stroke-width="4"/>' + mangoSpots(160, 118, 6, 34).map(([x, y]) => MANGO(x, y, 14)).join(''), .1) + POP(TXT(160, 206, L('circle', 'duara')[lang], 24, '#2a6f8f'), 1.2),
 ];

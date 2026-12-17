@@ -754,6 +754,7 @@ video.lesson-video { width: 100%; max-width: 100%; border-radius: var(--r); back
   .g1v-svg .gf { transform-box: fill-box; animation: gFly 1.2s ease-in forwards; }
   .g1v-svg .gpulse { animation: gPulse 1.1s ease-in-out infinite; }
   .g1v-svg .gbob { transform-box: fill-box; animation: gBob 3s ease-in-out infinite; }
+  .cowtail { transform-box: fill-box; transform-origin: 100% 100%; animation: cowTail 1.8s ease-in-out infinite; } @keyframes cowTail { 50% { transform: rotate(-16deg); } }
   .g1v-svg .gdrop { animation: gDrop .7s cubic-bezier(.3, 1.4, .5, 1) both; transform-origin: center bottom; }
   .g1v-svg .gbig { animation: gDrop .7s cubic-bezier(.3, 1.4, .5, 1) both, gBig 1.6s 1.4s ease-in-out infinite; }
   @keyframes gBob { 50% { transform: translateY(-3px); } }
@@ -4559,7 +4560,7 @@ const G1VIEW = (() => {
   // real drawings (the savanna scenes' art) for things that have one; they bob gently once they are in place
   const ARTK = { tomato: 'tomato', mango: 'mango', onion: 'onion', egg: 'egg', hen: 'hen', chicken: 'hen', goat: 'goat', stone: 'stone', leaf: 'leaf', book: 'book', notebook: 'book', pencil: 'pencil', plate: 'plate', ball: 'football', football: 'football', tennis: 'tennis', cup: 'mug', jug: 'jug', person: 'child', girl: 'child', cow: 'cow', milk: 'milk', bird: 'bird', bucket: 'bucket', basin: 'basin', bus: 'bus', clock: 'clock', door: 'door', feather: 'feather', hand: 'hand', jerrycan: 'jerrycan', rainbow: 'rainbow', ruler: 'ruler', snake: 'snake', spoon: 'spoon', wheel: 'wheel', window: 'window' };
   const KIDC = ['#e0604f', '#2f6fd0', '#f2b632', '#3f9a4a', '#9b59b6', '#e67e22'];
-  const ic = (k, cx, cy, size) => { const a = ARTK[k]; if (a && typeof G1S !== 'undefined' && G1S._art) { const svg = G1S._art(a, a === 'child' ? KIDC[Math.round(cx / 37) % KIDC.length] : undefined); if (svg && svg.startsWith('<svg')) return '<g class="gbob" style="animation-delay:-' + ((cx * 7 + cy * 3) % 30 / 10).toFixed(1) + 's">' + svg.replace('<svg ', '<svg x="' + (cx - size / 2).toFixed(1) + '" y="' + (cy - size / 2).toFixed(1) + '" width="' + size + '" height="' + size + '" preserveAspectRatio="xMidYMid meet" overflow="visible" ') + '</g>'; }
+  const ic = (k, cx, cy, size, onGround) => { const a = ARTK[k]; if (a && typeof G1S !== 'undefined' && G1S._art) { const svg = G1S._art(a, a === 'child' ? KIDC[Math.round(cx / 37) % KIDC.length] : undefined); if (svg && svg.startsWith('<svg')) return '<g class="gbob" style="animation-delay:-' + ((cx * 7 + cy * 3) % 30 / 10).toFixed(1) + 's">' + svg.replace('<svg ', '<svg x="' + (cx - size / 2).toFixed(1) + '" y="' + (cy - size / 2).toFixed(1) + '" width="' + size + '" height="' + size + '" preserveAspectRatio="xMid' + (onGround ? 'YMax' : 'YMid') + ' meet" overflow="visible" ') + '</g>'; }
     return icFlat(k, cx, cy, size); };
   const icFlat = (k, cx, cy, size) => IC[k] ? g(IC[k](), size / 100, cx - size / 2, cy - size / 2) : '<circle cx="' + cx + '" cy="' + cy + '" r="' + size / 3 + '" fill="#f6c453" stroke="' + INKC + '" stroke-width="3"/>';
   const badge = (x, y, n, c = OKC, r = 13) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c + '" stroke="#fff" stroke-width="2"/>' + T(x, y + r * .42, n, r * 1.15, '#fff');
@@ -4645,7 +4646,7 @@ const G1VIEW = (() => {
     take: (k, a, b) => { const pts = grid(a, Math.ceil(a / 2), 30, 50, 420, 170); return pts.map(([x, y], i) => { const away = i >= a - b; return P(away ? '<g class="gf" style="animation-delay:' + (1.4 + (i - (a - b)) * .3) + 's">' + ic(k, x, y, 70) + '</g>' : ic(k, x, y, 70), i * .15); }).join('') + eq(a + ' − ' + b + ' = ' + (a - b), 270, OKC, 2.2 + b * .3, 40); },
     // an older hand-made picture (Shapes around us, Counting 1 to 20), set on the board as it is: it has its own Naserian
     raw: (svg) => svg.replace('<svg class="g1a"', '<svg class="g1in"').replace('<svg ', '<svg x="0" y="0" width="480" height="300" '),
-    show: (items) => { const xs = row(items.length, 10, 470, 150); return items.map(([k, cap, sc = 1], i) => P(ic(k, xs[i][0], items.length === 1 ? 120 : 140, (items.length === 1 ? 190 : 130) * sc), i * .3) + (cap ? P(T(xs[i][0], 262, cap, 24, INKC), .3 + i * .3) : '')).join('') + '<line x1="10" y1="212" x2="470" y2="212" stroke="#c9b98f" stroke-width="4"/>'; },
+    show: (items) => { const xs = row(items.length, 10, 470, 150); return items.map(([k, cap, sc = 1], i) => P(ic(k, xs[i][0], 210 - (items.length === 1 ? 190 : 130) * sc / 2, (items.length === 1 ? 190 : 130) * sc, true), i * .3) + (cap ? P(T(xs[i][0], 262, cap, 24, INKC), .3 + i * .3) : '')).join('') + '<line x1="10" y1="212" x2="470" y2="212" stroke="#c9b98f" stroke-width="4"/>'; },
     kanga: () => { let s = '<rect x="40" y="30" width="400" height="250" rx="6" fill="#f2a516" stroke="' + INKC + '" stroke-width="4"/><rect x="70" y="60" width="340" height="190" fill="#c0504d"/><rect x="120" y="100" width="240" height="110" fill="#f6c453"/>'; for (let i = 0; i < 10; i++) s += P('<path d="M' + (50 + i * 38) + ' 56 l19 -20 l19 20 Z" fill="#2f6fd1"/>', i * .1) + P('<circle cx="' + (69 + i * 38) + '" cy="266" r="8" fill="#1f7a4d"/>', .5 + i * .1); s += P('<circle cx="240" cy="155" r="38" fill="#2f6fd1" stroke="#fff" stroke-width="4"/>', 1.4); return s + P(T(240, 300, LL('triangles · circles · rectangles', 'pembetatu · duara · mistatili'), 16, INKC), 2); },
   };
   const say = (text) => { const words = text.split(' '), ls = ['']; words.forEach((w) => { if ((ls[ls.length - 1] + ' ' + w).trim().length > 14) ls.push(w); else ls[ls.length - 1] = (ls[ls.length - 1] + ' ' + w).trim(); }); const w = Math.max(...ls.map((l) => l.length)) * 10.5 + 28, h = ls.length * 23 + 16, x = Math.min(612 - w, 552 - w / 2), y = 144 - h; return '<g class="nas-say gp" style="animation-delay:.3s"><path d="M545 ' + (y + h - 2) + ' L552 157 L561 ' + (y + h - 2) + 'Z"/><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="15"/>' + ls.map((l, i) => '<text x="' + (x + w / 2) + '" y="' + (y + 25 + i * 23) + '" text-anchor="middle">' + escX(l) + '</text>').join('') + '<path d="M546.5 ' + (y + h - 3.5) + ' H559.5" stroke="#fff" stroke-width="4"/></g>'; };
@@ -5002,15 +5003,33 @@ const G1S = (() => {
   // ---- everyday things, drawn like the rest of the savanna art: soft gradients, a dark outline, a shine (bottom at y = 0) ----
   const OUT = '#2e2418';
   const XART = {
-    cow: (id) => '<linearGradient id="' + id + 'cw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4ddd2"/></linearGradient>' +
-      '<path d="M-48 -30 q-14 4 -16 22" stroke="' + OUT + '" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-64 -8 q-3 6 2 9 q4 -4 -2 -9Z" fill="#3b2a1e"/>' +
-      [[-36, -2], [-22, 0], [16, 0], [30, -2]].map(([x, y], i) => '<rect x="' + (x - 5) + '" y="-30" width="10" height="' + (30 + y) + '" rx="4" fill="' + (i % 2 ? '#f2ede4' : '#e8e0d4') + '" stroke="' + OUT + '" stroke-width="2"/><rect x="' + (x - 5.5) + '" y="' + (y - 7) + '" width="11" height="7" rx="2" fill="#3b2a1e"/>').join('') +
-      '<path d="M-6 -22 q8 10 16 0" fill="#f3a7b5" stroke="' + OUT + '" stroke-width="1.6"/>' +
-      '<ellipse cx="-6" cy="-44" rx="46" ry="24" fill="url(#' + id + 'cw)" stroke="' + OUT + '" stroke-width="2.4"/>' +
-      '<path d="M-30 -62 q14 -4 18 8 q-2 14 -18 12 q-10 -8 0 -20Z M4 -50 q12 -8 20 2 q2 12 -12 14 q-12 -4 -8 -16Z M-44 -42 q8 2 6 12 q-8 4 -10 -4Z" fill="#2b2421"/>' +
-      '<g transform="translate(46 -60)"><path d="M-8 -14 q-10 -12 -4 -16 M10 -14 q10 -12 4 -16" stroke="#d9c7a0" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M-20 -8 q-10 -2 -12 4 q6 6 14 2Z M20 -8 q10 -2 12 4 q-6 6 -14 2Z" fill="#2b2421"/>' +
-      '<rect x="-15" y="-16" width="30" height="34" rx="14" fill="#fff" stroke="' + OUT + '" stroke-width="2.2"/><path d="M-15 -4 q8 -10 0 -12 q14 2 15 12Z" fill="#2b2421"/><ellipse cx="0" cy="16" rx="15" ry="10" fill="#f3a7b5" stroke="' + OUT + '" stroke-width="2"/><ellipse cx="-5" cy="16" rx="2.2" ry="3" fill="#8a3b4b"/><ellipse cx="5" cy="16" rx="2.2" ry="3" fill="#8a3b4b"/>' +
-      '<circle cx="-7" cy="-2" r="3.6" fill="#2b2421"/><circle cx="7" cy="-2" r="3.6" fill="#2b2421"/><circle cx="-6" cy="-3" r="1.2" fill="#fff"/><circle cx="8" cy="-3" r="1.2" fill="#fff"/></g>',
+    // a friendly cartoon cow (Hellen's pick, 17 Dec): big head with big eyes and a smiling pink muzzle, cream horns, pink ears, black patches, pink udder, a swishing tail
+    cow: (id) => { const W = '#fffdf8', K = '#26201c', PK = '#f2a3ae', PKd = '#d9707f';
+      const leg = (x, back) => '<path d="M' + (x - 7) + ' -40 V-8 Q' + (x - 7) + ' -2 ' + (x - 2) + ' -2 H' + (x + 2) + ' Q' + (x + 7) + ' -2 ' + (x + 7) + ' -8 V-40 Z" fill="' + (back ? '#ece6dc' : W) + '" stroke="' + K + '" stroke-width="2.4"/><path d="M' + (x - 7.5) + ' -9 H' + (x + 7.5) + ' V-3 Q' + (x + 7.5) + ' 1 ' + (x + 3) + ' 1 H' + (x - 3) + ' Q' + (x - 7.5) + ' 1 ' + (x - 7.5) + ' -3 Z" fill="' + K + '"/>';
+      return '<radialGradient id="' + id + 'cw" cx=".4" cy=".3" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ece5da"/></radialGradient>' +
+        '<ellipse cx="0" cy="1" rx="58" ry="6" fill="rgb(40 25 5 / .18)"/>' +
+        // tail (swishes)
+        '<g class="cowtail"><path d="M-54 -66 Q-72 -78 -66 -100" stroke="' + K + '" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M-54 -66 Q-72 -78 -66 -100" stroke="' + W + '" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-66 -98 q-9 -6 -4 -16 q5 6 10 2 q2 9 -6 14Z" fill="' + K + '"/></g>' +
+        leg(-40, 1) + leg(4, 1) +
+        // body with patches
+        '<path d="M-58 -64 Q-60 -86 -36 -90 H8 Q30 -90 32 -68 Q34 -42 14 -36 H-44 Q-60 -40 -58 -64Z" fill="url(#' + id + 'cw)" stroke="' + K + '" stroke-width="2.6"/>' +
+        '<path d="M-44 -86 q14 -4 18 8 q2 14 -14 14 q-14 -4 -4 -22Z M-6 -76 q14 -6 20 4 q2 14 -14 14 q-12 -6 -6 -18Z M-56 -58 q10 0 10 10 q-6 8 -12 2Z M10 -48 q10 -2 14 6 q-6 6 -14 2Z" fill="' + K + '"/>' +
+        // udder
+        '<path d="M-28 -38 Q-28 -26 -18 -24 Q-8 -26 -8 -38 Z" fill="' + PK + '" stroke="' + PKd + '" stroke-width="1.8"/><path d="M-24 -26 v6 M-18 -25 v7 M-12 -26 v6" stroke="' + PKd + '" stroke-width="3" stroke-linecap="round"/>' +
+        leg(-28, 0) + leg(16, 0) +
+        // head
+        '<g transform="translate(40 -88)">' +
+          '<path d="M-14 -26 q-6 -14 -14 -14 q6 -2 14 6Z M14 -26 q6 -14 14 -14 q-6 -2 -14 6Z" fill="#efd9a8" stroke="#9c7a3c" stroke-width="1.6"/>' +
+          '<g transform="rotate(-24 -26 -12)"><ellipse cx="-34" cy="-12" rx="14" ry="8" fill="' + W + '" stroke="' + K + '" stroke-width="2.2"/><ellipse cx="-35" cy="-12" rx="9" ry="4.5" fill="' + PK + '"/></g>' +
+          '<g transform="rotate(24 26 -12)"><ellipse cx="34" cy="-12" rx="14" ry="8" fill="' + W + '" stroke="' + K + '" stroke-width="2.2"/><ellipse cx="35" cy="-12" rx="9" ry="4.5" fill="' + PK + '"/></g>' +
+          '<path d="M-24 -6 Q-26 -32 0 -32 Q26 -32 24 -6 Q24 10 14 16 H-14 Q-24 10 -24 -6Z" fill="url(#' + id + 'cw)" stroke="' + K + '" stroke-width="2.6"/>' +
+          '<path d="M-24 -10 Q-24 -30 -4 -31 Q-14 -22 -12 -8 Q-16 2 -24 -2Z" fill="' + K + '"/><path d="M-4 -32 q4 -8 8 0 q4 -6 6 2" stroke="' + K + '" stroke-width="2" fill="' + W + '"/>' +
+          '<ellipse cx="-9" cy="-10" rx="5.6" ry="7" fill="#fff"/><ellipse cx="-8.5" cy="-9" rx="4.4" ry="5.6" fill="#2a1d14"/><circle cx="-7" cy="-11.5" r="1.8" fill="#fff"/>' +
+          '<ellipse cx="9" cy="-10" rx="5.6" ry="7" fill="#fff" stroke="' + K + '" stroke-width="1"/><ellipse cx="9.5" cy="-9" rx="4.4" ry="5.6" fill="#2a1d14"/><circle cx="11" cy="-11.5" r="1.8" fill="#fff"/>' +
+          '<path d="M-14 -19 q4 -3 8 -1 M5 -20 q4 -2 8 1" stroke="' + K + '" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
+          '<ellipse cx="0" cy="10" rx="21" ry="13" fill="' + PK + '" stroke="' + K + '" stroke-width="2.4"/><ellipse cx="-8" cy="6" rx="3" ry="4" fill="' + PKd + '"/><ellipse cx="8" cy="6" rx="3" ry="4" fill="' + PKd + '"/>' +
+          '<path d="M-9 14 Q0 22 9 14" stroke="#7a3340" stroke-width="2" fill="#b8475a"/><ellipse cx="-17" cy="2" rx="4" ry="2.5" fill="' + PK + '" opacity=".7"/><ellipse cx="17" cy="2" rx="4" ry="2.5" fill="' + PK + '" opacity=".7"/>' +
+        '</g>'; },
     milk: (id) => '<linearGradient id="' + id + 'gl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dfe9f2"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#cdd9e4"/></linearGradient>' +
       '<ellipse cx="0" cy="0" rx="22" ry="5" fill="rgb(40 25 5 / .2)"/><path d="M-20 -66 L-16 -2 Q-15 2 -11 2 H11 Q15 2 16 -2 L20 -66 Z" fill="#e8f1f8" stroke="#7f97ab" stroke-width="2"/>' +
       '<path d="M-19.4 -60 L-16 -3 Q-15 1 -11 1 H11 Q15 1 16 -3 L19.4 -60 Z" fill="url(#' + id + 'gl)"/><ellipse cx="0" cy="-60" rx="19.4" ry="5" fill="#fff" stroke="#c9d6e2" stroke-width="1.5"/><path d="M-12 -46 L-10 -8" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/><ellipse cx="0" cy="-66" rx="20" ry="5" fill="none" stroke="#7f97ab" stroke-width="2"/>',
@@ -5062,7 +5081,7 @@ const G1S = (() => {
       '<rect x="-36" y="-78" width="72" height="74" rx="4" fill="#8a5a2b" stroke="' + OUT + '" stroke-width="2"/><rect x="-30" y="-72" width="60" height="62" fill="url(#' + id + 'wn)"/><path d="M0 -72 V-10 M-30 -41 H30" stroke="#8a5a2b" stroke-width="6"/>' +
       '<path d="M-24 -50 l12 -16 M-22 -40 l6 -8 M8 -20 l14 -18" stroke="#fff" stroke-width="3" opacity=".75" stroke-linecap="round"/><rect x="-40" y="-6" width="80" height="7" rx="2" fill="#a86d36" stroke="' + OUT + '" stroke-width="1.6"/>',
   };
-  const XVB = { cow: '-72 -104 156 110', milk: '-28 -74 56 80', bird: '-46 -54 88 58', bucket: '-38 -80 76 86', basin: '-60 -48 120 54', bus: '-82 -64 164 70', clock: '-38 -74 76 78', door: '-34 -102 68 106', feather: '-40 -88 80 94', hand: '-40 -94 80 98', jerrycan: '-36 -88 72 92', rainbow: '-74 -66 148 74', ruler: '-82 -60 164 64', snake: '-76 -48 156 56', spoon: '-36 -86 64 92', wheel: '-42 -82 84 86', window: '-44 -84 88 90' };
+  const XVB = { cow: '-80 -136 162 142', milk: '-28 -74 56 80', bird: '-46 -54 88 58', bucket: '-38 -80 76 86', basin: '-60 -48 120 54', bus: '-82 -64 164 70', clock: '-38 -74 76 78', door: '-34 -102 68 106', feather: '-40 -88 80 94', hand: '-40 -94 80 98', jerrycan: '-36 -88 72 92', rainbow: '-74 -66 148 74', ruler: '-82 -60 164 64', snake: '-76 -48 156 56', spoon: '-36 -86 64 92', wheel: '-42 -82 84 86', window: '-44 -84 88 90' };
   let an = 0;
   // kind -> [viewBox, inner]; every picture has its own ids
   const art = (kind, a) => { const id = 'ga' + (++an), d = defs(id);

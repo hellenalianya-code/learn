@@ -7,7 +7,7 @@ const PAGE = new URL('index.html', self.registration.scope).href;
 const CONFIG = new URL('../supabase-config.js', self.registration.scope).href;
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll([PAGE, CONFIG, new URL('naserian-walk-hd.webp', self.registration.scope).href, new URL('savanna-hd.webp', self.registration.scope).href, new URL('cow.webp', self.registration.scope).href, ...['mug', 'book', 'pencil', 'plate', 'hen', 'egg'].map((k) => new URL('art-' + k + '.webp', self.registration.scope).href)]).catch(() => {})).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll([PAGE, CONFIG, new URL('naserian-walk-hd.webp', self.registration.scope).href, new URL('savanna-hd.webp', self.registration.scope).href, new URL('cow.webp', self.registration.scope).href, ...['mug', 'book', 'pencil', 'plate', 'hen', 'egg', 'coin-1', 'coin-5', 'coin-10', 'coin-20', 'coin-40', 'note-50'].map((k) => new URL('art-' + k + '.webp', self.registration.scope).href)]).catch(() => {})).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('learnreach-portal-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));

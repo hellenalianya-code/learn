@@ -74,7 +74,7 @@ try {
       check(w[0] && w[1] && w[2] > 1000, 'portal: Naserian walks in using the frames cut from the walking animation (' + JSON.stringify(w) + ')'); }
     {
       const n1 = await p.evaluate(() => LESSONS.filter((l) => l.mod === 'num' && l.grade === 1).length);
-      check(n1 === 33, `portal: Grade 1 Maths has the whole year: ${n1} lessons`);
+      check(n1 === 35, `portal: Grade 1 Maths has the whole year: ${n1} lessons`);
       const bad = await p.evaluate(() => LESSONS.filter((l) => l.mod === 'num' && l.grade === 1 && l.id.startsWith('g1m')).filter((l) => !G1V[l.id] || G1V[l.id].length !== l.body.length || questions.filter((q) => q.lesson === l.id).length !== 3).map((l) => l.id));
       check(!bad.length, 'portal: every new Grade 1 lesson has a picture for each part and 3 questions' + (bad.length ? ' (missing: ' + bad.join(', ') + ')' : ''));
       const qpics = await p.evaluate(() => { const show = (q) => { present(q.slice(0, 5)); si = slides.findIndex((x) => x.kind === 'q' && x.q.id === q); drawSlide(); }; show('g1m24q1'); const a = document.querySelectorAll('#sc-stage .sc-opt .sc-opic > svg').length; show('g1m18q1'); const b = !!document.querySelector('#sc-stage .sc-qpic svg'); present('num4'); return [a, b]; });
@@ -84,7 +84,7 @@ try {
       check(rv[0].startsWith('Correct!') && !rv[0].includes('Which is longer') && rv[1] && rv[2].startsWith('Not quite'), 'portal: after Reveal the voice says Correct / Not quite and the reason once, never the question again, and Next glows (' + rv[0].slice(0, 60) + ')');
       const qpx = await p.evaluate(() => { const g1q = questions.filter((q) => /^g1m/.test(q.lesson)); const noPic = g1q.filter((q) => !QV[q.id] && !QPIC[q.id] && !QSEQ[q.id]).map((q) => q.id);
         const shows = Object.entries(QV).filter(([, v]) => G1VIEW(v, '', true).replace(/<[^>]+>/g, '\n').split('\n').some((t) => /=\s*\d/.test(t) && !t.includes('?'))).map(([k]) => k); return [g1q.length, noPic, shows]; });
-      check(qpx[0] === 93 && !qpx[1].length && !qpx[2].length, 'portal: every Grade 1 question has its own picture of a new example, and no question picture shows the answer (' + JSON.stringify(qpx) + ')');
+      check(qpx[0] === 99 && !qpx[1].length && !qpx[2].length, 'portal: every Grade 1 question has its own picture of a new example, and no question picture shows the answer (' + JSON.stringify(qpx) + ')');
       const n5 = await p.evaluate(() => { const keep = VIDEOS; VIDEOS = { num5: { intro: 'num5-intro-en.mp4' } }; present('num5'); const k = slides.map((x) => x.kind); si = k.indexOf('pracgo'); drawSlide(); const r = [k[1], k.indexOf('pracgo') > k.lastIndexOf('text'), k[k.indexOf('pracgo') + 1], !!document.querySelector('#sc-stage .prac-go')]; VIDEOS = keep; present('num4'); return r; });
       check(n5[0] === 'video' && n5[1] && n5[2] === 'prac' && n5[3], 'portal: Counting 1 to 20 opens with its clip, and its activity comes after the lesson as practice, after a Practice time slide (' + JSON.stringify(n5) + ')');
       const dr = await p.evaluate(() => { const r = ['g1m13', 'g1m14', 'g1m16'].map((id) => [lesson(id).body.length, !!G1V[id].find((x) => ['chalk', 'column', 'tensdraw'].includes(x.v[0]))]); present('g1m13'); si = slides.findIndex((x) => x.kind === 'game' && x.g.type === 'draw'); drawSlide(); const pads = document.querySelectorAll('.gm-pad').length; si = slides.findIndex((x) => x.kind === 'text' && /Step 1/.test(x.p)); drawSlide(); const steps = document.querySelectorAll('#sc-stage .sc-steps li').length; $('#sc-close').click(); return [r, pads, steps]; });

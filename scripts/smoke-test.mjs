@@ -111,7 +111,7 @@ try {
     check(await p.isVisible('#hunt') && (await p.textContent('#hunt-prompt')).includes('triangle'), 'portal: Shapes around us opens with a shape hunt (Find a triangle!)');
     await p.locator('#hunt [data-obj="door"]').click({ force: true });
     check((await p.textContent('#hunt-msg')).includes('rectangle'), 'portal: a wrong tap in the hunt says what shape it is');
-    await p.locator('#hunt [data-obj="roof"]').click({ position: { x: 120, y: 100 } });
+    { const roof = p.locator('#hunt [data-obj="roof"]'), bb = await roof.boundingBox(); await roof.click({ position: { x: bb.width * .22, y: bb.height * .75 } }); }
     check((await p.textContent('#hunt-prompt')).includes('circle') && (await p.locator('#hunt [data-obj="roof"].found').count()) === 1, 'portal: finding the roof moves on to the next shape');
     for (const id of ['clock', 'win1', 'door']) await p.locator(`#hunt [data-obj="${id}"]`).click({ force: true });
     check(await p.isVisible('#hunt-next'), 'portal: finding all 4 shapes at school unlocks the home scene');

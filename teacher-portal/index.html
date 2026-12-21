@@ -141,7 +141,7 @@ td.n, th.n { text-align: center; }
 .screen { position: fixed; inset: 0; z-index: 30; background: var(--screen-bg); color: var(--screen-fg); display: flex; flex-direction: column;
   padding: calc(16px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); }
 .screen-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--screen-muted); }
-.screen-stage { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 24px; max-width: 1100px; width: 100%; margin: 0 auto; padding-block: 20px; min-height: 0; overflow: auto; }
+.screen-stage { flex: 1; display: flex; flex-direction: column; justify-content: safe center; gap: 24px; max-width: 1100px; width: 100%; margin: 0 auto; padding-block: 20px; min-height: 0; overflow: auto; }
 .screen-stage h2 { font-size: clamp(1.6rem, 4.5vw, 3.4rem); }
 .screen-stage p.big { font-size: clamp(1.25rem, 3.2vw, 2.4rem); line-height: 1.35; max-width: 30ch; }
 
@@ -551,6 +551,20 @@ video.lesson-video { width: 100%; max-width: 100%; border-radius: var(--r); back
 /* the savanna scenes keep their shape beside a question */
 .sc-qpic:has(.g1s-box) { width: min(52%, 660px); height: auto; aspect-ratio: 16 / 9; background: none; box-shadow: 0 4px 14px rgb(20 48 45 / .18); }
 .sc-qpic .g1s-box svg.g1s, .sc-qpic .g1s-box svg.g1v-scene { width: 100%; height: 100%; max-height: none; box-shadow: none; }
+/* a question fits the screen on a tablet, a laptop or a big desktop: the picture takes the height that is left */
+.screen-stage.qfit { justify-content: flex-start; gap: clamp(8px, 1.8vh, 22px); padding-block: clamp(4px, 1.2vh, 16px); }
+.screen-stage.qfit > .sc-qhead { flex: 1 1 0; min-height: 110px; }
+.screen-stage.qfit .sc-qpic:has(.g1s-box) { height: 100%; width: auto; max-width: 62%; max-height: min(640px, calc((100vw - 60px) * .6 * 9 / 16)); }
+.screen-stage.qfit h2 { font-size: clamp(1.4rem, min(4.5vw, 6.4vh), 3.4rem); }
+.screen-stage.qfit .qbox { margin: 0; padding: clamp(4px, 1vh, 10px) 1em; }
+.screen-stage.qfit .qseq { margin: 0; }
+.screen-stage.qfit .sc-opic { height: clamp(52px, 13vh, 150px); }
+.screen-stage.qfit .screen-opts button.sc-opt { font-size: clamp(1rem, min(2.6vw, 4vh), 1.8rem); padding-block: clamp(6px, 1.3vh, 14px); }
+.screen-stage.qfit .screen-opts button.sc-opt.has-pic { padding-block: clamp(6px, 1vh, 12px); }
+.screen-stage.qfit .sc-feedback, .screen-stage.qfit .sc-why { margin: 0; }
+.screen-stage.qfit:has(.sc-why) .sc-opic { height: clamp(40px, 8vh, 100px); }
+.screen-stage.qfit .sc-why { flex: none; padding-block: clamp(6px, 1vh, 16px); }
+.screen-stage.qfit .sc-why .sc-pic svg { max-height: clamp(110px, 24vh, 300px); }
 .screen-opts button.sc-opt { all: unset; box-sizing: border-box; cursor: pointer; border: 3px solid rgb(20 48 45 / .2); background: rgb(255 255 255 / .88); border-radius: 16px; padding: 14px 18px; font-size: clamp(1.1rem, 2.6vw, 1.8rem); font-weight: 700; display: flex; align-items: center; gap: 12px; transition: transform .12s, background .12s; }
 .screen-opts button.sc-opt:hover:not(:disabled) { transform: translateY(-2px); }
 .screen-opts button.sc-opt:focus-visible { outline: 3px solid #136f63; outline-offset: 3px; }
@@ -573,7 +587,7 @@ video.lesson-video { width: 100%; max-width: 100%; border-radius: var(--r); back
 .sc-why-txt p { margin: 0 0 10px; font-size: clamp(1rem, 2vw, 1.35rem); line-height: 1.35; color: #14302d; }
 .sc-why-txt p:last-child { margin-bottom: 0; }
 .sc-why-no b { color: #b3261e; } .sc-why-ok b { color: #1f7a4d; }
-@media (max-width: 760px), (orientation: portrait) { .sc-why { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .sc-why { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: no-preference) { .sc-why { animation: whyIn .45s cubic-bezier(.2, .9, .3, 1.2) both; } @keyframes whyIn { from { opacity: 0; transform: translateY(18px) scale(.97); } } }
 .sc-pic.g1 svg { max-height: 60vh; }
 /* Naserian, the Grade 1 Maths explorer (picture cut into parts) */
@@ -613,7 +627,7 @@ video.lesson-video { width: 100%; max-width: 100%; border-radius: var(--r); back
 .g1wide .sc-vis.g1v .sc-pic svg { max-height: 68vh; }
 .g1wide .sc-vis.g1v p.big { font-size: clamp(1.2rem, 2.4vw, 2.1rem); }
 .g1-title { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 48px); align-items: center; min-height: 66vh; }
-.g1-title h2 { font-size: clamp(2.2rem, 6vw, 4.6rem); margin: 6px 0 4px; }
+.g1-title h2 { font-size: clamp(2rem, min(6vw, 7.5vh), 4.6rem); margin: 6px 0 4px; }
 .g1t-with { font-size: clamp(1.1rem, 2.2vw, 1.6rem); font-weight: 700; color: #8a2f1c; margin: 0 0 18px; }
 .g1t-goals { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
 .g1t-goals li { display: flex; align-items: center; gap: 14px; background: rgb(255 255 255 / .86); border-radius: 18px; padding: 12px 18px; font-size: clamp(1.05rem, 2vw, 1.45rem); font-weight: 700; color: #14302d; box-shadow: 0 4px 14px rgb(20 48 45 / .1); }
@@ -621,7 +635,8 @@ video.lesson-video { width: 100%; max-width: 100%; border-radius: var(--r); back
 .g1t-ic b { font-size: 1.15rem; color: #1f7a4d; }
 .g1t-art { position: relative; }
 .g1t-float { transform-box: fill-box; transform-origin: center; }
-.g1t-art svg { display: block; width: 100%; max-height: 70vh; overflow: visible; }
+.g1t-art svg { display: block; width: 100%; max-height: min(70vh, calc(100dvh - 240px)); overflow: visible; }
+@media (max-height: 820px) { .g1-title { min-height: 0; } .g1t-goals { gap: 8px; } .g1t-goals li { padding-block: 8px; } .g1t-with { margin-bottom: 10px; } }
 .g1t-say { position: absolute; top: 2%; left: 0; right: 0; margin: 0 auto; width: fit-content; max-width: 92%; background: #fff; border: 3px solid #14302d; border-radius: 22px; padding: 12px 20px; font-weight: 800; font-size: clamp(1.05rem, 2vw, 1.5rem); color: #14302d; text-align: center; }
 /* ---- hand-made lesson scenes (G1S) ---- */
 .g1s { width: 100%; height: auto; display: block; border-radius: 18px; font-family: Inter, system-ui, sans-serif; }
@@ -706,7 +721,7 @@ video.lesson-video { width: 100%; max-width: 100%; border-radius: var(--r); back
 .gm-slot.row { border-radius: 10px; }
 .gm-plus { position: absolute; right: -30%; top: 50%; transform: translateY(-50%); font-style: normal; font-weight: 900; font-size: clamp(16px, 2.2vw, 30px); color: #2e7d4f; }
 .gm-rope { position: absolute; height: 4px; background: #8a5a2b; border-radius: 2px; transform: translateY(-50%); z-index: 0; }
-.prac-go { text-align: center; display: grid; gap: 6px; margin-bottom: 10px; justify-items: center; } .prac-go h2 { font-size: clamp(28px, 4vw, 46px); margin: 0; } .prac-go p.big { text-align: center; margin: 0; } .prac-go-pic { width: min(620px, 88%); margin: 0 auto; } .prac-go-pic svg { width: 100%; height: auto; display: block; }
+.prac-go { text-align: center; display: grid; gap: 6px; margin-bottom: 10px; justify-items: center; } .prac-go h2 { font-size: clamp(28px, 4vw, 46px); margin: 0; } .prac-go p.big { text-align: center; margin: 0; } .prac-go-pic { width: min(620px, 88%); margin: 0 auto; } .prac-go-pic svg { width: 100%; height: auto; display: block; max-height: calc(100dvh - 420px); }
 .ex-qpic { width: min(560px, 92%); margin: 6px auto 10px; } .ex-qpic svg { width: 100%; height: auto; display: block; } .ex-opic { display: block; width: 100%; max-width: 160px; margin: 0 auto 6px; } .ex-opic svg { width: 100%; height: auto; max-height: 90px; }
 .gm-snum, .gm-op, .gm-ans { position: absolute; transform: translate(-50%, -50%); font-weight: 800; line-height: 1; z-index: 2; }
 .gm-snum { font-size: clamp(30px, 6vw, 70px); color: #24356e; } .gm-op { font-size: clamp(26px, 5vw, 58px); color: #e67e22; }
@@ -731,11 +746,11 @@ video.lesson-video { width: 100%; max-width: 100%; border-radius: var(--r); back
 @keyframes g1eFall { from { transform: translateY(0) rotate(0); } to { transform: translateY(470px) rotate(540deg); } }
 .g1t-say::after { content: ''; position: absolute; left: 50%; bottom: -16px; border: 12px solid transparent; border-top: 16px solid #14302d; transform: translateX(-50%); }
 .prac { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 40px); align-items: center; }
-.prac .act-art svg { max-height: 60vh; }
-.prac-r h2 { font-size: clamp(1.4rem, 3vw, 2.3rem); margin: 0 0 14px; }
+.prac .act-art svg { max-height: min(60vh, calc(100dvh - 330px)); }
+.prac-r h2 { font-size: clamp(1.3rem, min(3vw, 4.4vh), 2.3rem); margin: 0 0 clamp(6px, 1.4vh, 14px); }
 .prac-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .prac-opt { all: unset; box-sizing: border-box; cursor: pointer; background: #fff; border: 3px solid rgb(20 48 45 / .18); border-radius: 18px; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 800; font-size: clamp(1rem, 1.8vw, 1.3rem); color: #14302d; text-align: center; }
-.prac-opt .act-ico svg { width: 100%; max-height: 90px; }
+.prac-opt .act-ico svg { width: 100%; max-height: clamp(46px, 10vh, 90px); }
 .prac-opt[aria-pressed="true"] { border-color: #2f6fd1; background: #e4eefc; }
 .prac-opt.ans { border-color: #1f7a4d; background: #e2f5e9; } .prac-opt.no { border-color: #b3261e; background: #fbe3e1; }
 .prac-opt:focus-visible { outline: 3px solid #136f63; outline-offset: 3px; }
@@ -745,7 +760,8 @@ video.lesson-video { width: 100%; max-width: 100%; border-radius: var(--r); back
 .prac-say { margin: 0 0 30px; background: #fff; border: 3px solid #14302d; border-radius: 18px 18px 18px 4px; padding: 10px 16px; font-weight: 800; font-size: clamp(1rem, 1.8vw, 1.3rem); color: #14302d; }
 .prac-why { background: rgb(255 255 255 / .9); border-radius: 18px; padding: 12px 16px; margin-bottom: 10px; }
 .prac-why p { margin: 0 0 6px; font-size: clamp(1rem, 1.8vw, 1.3rem); } .prac-done { font-weight: 800; color: #1f7a4d; }
-@media (max-width: 760px), (orientation: portrait) { .g1-title, .prac { grid-template-columns: 1fr; } .g1wide .sc-vis.g1v { grid-template-columns: 1fr; } }
+@media (max-width: 760px), (orientation: portrait) { .g1-title, .prac { grid-template-columns: 1fr; } .g1wide .sc-vis.g1v { grid-template-columns: 1fr; }
+  .g1-title { min-height: 0; } .g1-title svg { max-height: 36vh; } .prac .act-art svg { max-height: 34vh; } }
 @media (prefers-reduced-motion: no-preference) {
   .g1t-float { animation: g1tFloat 4s ease-in-out infinite; }
   .g1t-say { animation: huntPop .45s 2.8s cubic-bezier(.3, 1.6, .5, 1) both; }
@@ -823,7 +839,7 @@ video.lesson-video { width: 100%; max-width: 100%; border-radius: var(--r); back
 .hunt-t { width: 36px !important; height: 36px !important; }
 .hunt-t { width: 42px; height: 42px; border-radius: 50%; background: #fff; display: grid; place-items: center; border: 3px dashed #cfc6ae; opacity: .55; filter: grayscale(1); }
 .hunt-t.got { opacity: 1; filter: none; border: 3px solid #1f7a4d; }
-.g1-hunt .hunt-svg { max-height: max(220px, min(54vh, calc(100vh - 370px))); width: 100%; height: auto; border-radius: 16px; touch-action: manipulation; }
+.sc-pic.g1-hunt svg.hunt-svg { max-height: max(200px, min(54vh, calc(100dvh - 450px))); width: 100%; height: auto; border-radius: 16px; touch-action: manipulation; }
 .hunt-obj { cursor: pointer; outline: none; }
 .hunt-hl { stroke: transparent; transition: stroke .2s; }
 .hunt-obj:hover .hunt-hl { stroke: rgb(20 48 45 / .25); stroke-dasharray: 8 6; }
@@ -5817,7 +5833,7 @@ function stepText(p) { const parts = String(p).split(/\s*(?:Step|Hatua ya)\s+(\d
   const box = el('div', 'big sc-steps'); if (parts[0].trim()) box.append(el('p', null, parts[0].trim()));
   const ol = el('ol'); for (let i = 1; i < parts.length; i += 2) { const li = el('li'); const tx_ = parts[i + 1].trim(); li.append(el('b', 'sc-stepn', parts[i]), el('span', null, tx_.charAt(0).toUpperCase() + tx_.slice(1))); ol.append(li); } box.append(ol); return box; }
 function drawSlide() {
-  const l = scLesson, m = mod(l.mod), s = slides[si], st = $('#sc-stage'); st.replaceChildren(); st.classList.toggle('g1wide', isG1(l));
+  const l = scLesson, m = mod(l.mod), s = slides[si], st = $('#sc-stage'); st.replaceChildren(); st.classList.toggle('g1wide', isG1(l)); st.classList.toggle('qfit', !!s.q);
   setScene($('#screen'), sceneOf(l)); $('#screen').classList.toggle('on-title', s.kind === 'title');
   $('#sc-title').textContent = `${lessonTag(l)} · ${l.title}`;
   $('#sc-voice').textContent = t(narrate ? 'narrOn' : 'narrOff');
